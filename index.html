@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SKRIBBL VN! v1.4 — Vẽ Tranh Đoán Chữ Online</title>
+  <title>SKRIBBL VN! v1.4.1 — Vẽ Tranh Đoán Chữ Online</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
@@ -65,7 +65,7 @@
         </div>
         <div class="truncate">
           <h1 class="text-base sm:text-lg font-black tracking-tight bg-gradient-to-r from-[#38bdf8] via-[#a78bfa] to-[#f472b6] bg-clip-text text-transparent leading-tight">
-            SKRIBBL VN! <span class="text-[10px] font-bold text-emerald-400">v1.4</span>
+            SKRIBBL VN! <span class="text-[10px] font-bold text-emerald-400">v1.4.1</span>
           </h1>
           <p class="text-[11px] text-slate-400 truncate">Vẽ Tranh Đoán Chữ Online • Nét Vẽ Mượt & AI Bot</p>
         </div>
@@ -1214,7 +1214,7 @@
       clearAllTimers();
       state.phase = 'game'; state.currentRound = round; state.turnIdx = tIdx;
       state.currentDrawerId = drawerId; state.guessedMap = {}; state.revealedIndices = [];
-      state.currentWord = ''; state.undoStack = []; state.remoteUndoStack = [];
+      state.currentWord = ''; state.undoStack = []; state.remoteUndoStack = []; state.remoteStrokeLastPt = {};
       clearDrawCanvas(false);
 
       $('gameRoundText').textContent = `VÒNG ${round} / ${state.settings.rounds}`;
@@ -1471,6 +1471,7 @@
     const dctx = drawCanvas.getContext('2d', { willReadFrequently: true });
 
     function clearDrawCanvas(broadcast = true) {
+      state.remoteStrokeLastPt = {};
       dctx.fillStyle = '#ffffff';
       dctx.fillRect(0, 0, drawCanvas.width, drawCanvas.height);
       if (broadcast) sendNet('draw_clear', {});
@@ -1654,7 +1655,7 @@
       if (state.tool === 'fill') { floodFillCanvas(x, y, state.color, true); return; }
 
       state.isDrawing = true; state.startX = x; state.startY = y; state.lastX = x; state.lastY = y;
-      state.activeStrokeId++;
+      state.activeStrokeId = `${state.myId}_${state.currentRound}_${state.turnIdx}_${Date.now()}_${Math.random().toString(36).slice(2,5)}`;
       state.pts = [{ x, y }];
       state.netBatchPts = [{ x, y }];
 
@@ -1671,6 +1672,7 @@
 
     function onDrawMove(e) {
       if (!state.isDrawing || state.currentDrawerId !== state.myId) return;
+      if (e.type === 'mousemove' && e.buttons === 0) { onDrawUp(); return; }
       e.preventDefault();
       const { x, y } = getCanvasCoords(e);
       const col = state.tool === 'eraser' ? '#ffffff' : state.color;
@@ -1722,6 +1724,7 @@
     drawCanvas.addEventListener('mousedown', onDrawDown);
     window.addEventListener('mousemove', onDrawMove);
     window.addEventListener('mouseup', onDrawUp);
+    window.addEventListener('blur', onDrawUp);
     drawCanvas.addEventListener('touchstart', onDrawDown, { passive: false });
     drawCanvas.addEventListener('touchmove', onDrawMove, { passive: false });
     drawCanvas.addEventListener('touchend', onDrawUp);
