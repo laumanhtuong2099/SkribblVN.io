@@ -6,7 +6,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#090d1e" />
-  <title>SKRIBBL VN! v1.6.3 — Lớp Học 3D, Ra Chơi Đồ Chơi &amp; Mobile App</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>SKRIBBL VN! v1.6.4 &amp; Mobile App</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -76,26 +79,35 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     @media (max-width: 1023px) and (orientation: landscape), (max-height: 560px) and (min-width: 600px) {
-      #skribblUiWrap { padding: 6px 10px 14px !important; gap: 6px !important; }
-      #skribblTopBar { padding: 5px 12px !important; border-radius: 14px !important; }
-      #skribblTimerBox { width: 34px !important; height: 34px !important; }
-      #skribblTimerBox svg { width: 34px !important; height: 34px !important; }
-      #gameTimer { font-size: 11px !important; }
-      #wordHintDisplay { font-size: 15px !important; letter-spacing: 0.16em !important; }
+      #skribblUiWrap { padding: 4px 8px 10px !important; gap: 4px !important; }
+      #skribblTopBar { padding: 4px 10px !important; border-radius: 12px !important; }
+      #skribblTimerBox { width: 30px !important; height: 30px !important; }
+      #skribblTimerBox svg { width: 30px !important; height: 30px !important; }
+      #gameTimer { font-size: 10px !important; }
+      #gameRoundText, #gameDrawerText { font-size: 10px !important; line-height: 1.15 !important; }
+      #wordHintLabel { font-size: 8px !important; }
+      #wordHintDisplay { font-size: 14px !important; letter-spacing: 0.14em !important; }
       #skribblArenaGrid {
         display: grid !important;
-        grid-template-columns: 23% 51% 26% !important;
-        gap: 6px !important;
+        grid-template-columns: 17% 61% 22% !important;
+        gap: 5px !important;
         align-items: stretch !important;
       }
-      #colPlayers { order: 1 !important; padding: 6px !important; border-radius: 14px !important; max-height: calc(100dvh - 64px) !important; }
-      #colCanvas { order: 2 !important; gap: 5px !important; }
-      #colChat { order: 3 !important; padding: 6px !important; border-radius: 14px !important; max-height: calc(100dvh - 64px) !important; }
-      #drawCanvasCard { padding: 5px !important; border-radius: 14px !important; }
-      #drawCanvas { max-height: calc(100dvh - 150px) !important; width: auto !important; max-width: 100% !important; margin: 0 auto !important; }
-      #drawerToolbar { padding: 6px 8px !important; gap: 5px !important; border-radius: 14px !important; }
-      #gamePlayerList { max-height: calc(100dvh - 110px) !important; }
-      #gameChatLog { min-height: 60px !important; max-height: calc(100dvh - 135px) !important; }
+      #colPlayers { order: 1 !important; padding: 5px !important; border-radius: 12px !important; max-height: calc(100dvh - 54px) !important; }
+      #colPlayers h3 { font-size: 9px !important; }
+      #throwPickerBar button { padding: 2px 4px !important; font-size: 10px !important; }
+      #colCanvas { order: 2 !important; gap: 4px !important; justify-content: flex-start !important; }
+      #colChat { order: 3 !important; padding: 5px !important; border-radius: 12px !important; max-height: calc(100dvh - 54px) !important; }
+      #colChat h3 { font-size: 9px !important; }
+      #drawCanvasCard { padding: 4px !important; border-radius: 12px !important; display: flex !important; justify-content: center !important; align-items: center !important; }
+      #drawCanvasCard .canvas-wrap { width: min(100%, calc((100dvh - 122px) * 800 / 540)) !important; margin: 0 auto !important; }
+      #colCanvas.is-viewer #drawCanvasCard .canvas-wrap { width: min(100%, calc((100dvh - 86px) * 800 / 540)) !important; }
+      #drawCanvas { width: 100% !important; height: auto !important; aspect-ratio: 800 / 540 !important; }
+      #drawerToolbar { padding: 4px 6px !important; gap: 4px !important; border-radius: 12px !important; }
+      #drawerToolbar .tool-btn, #drawerToolbar button { padding: 3px 6px !important; font-size: 11px !important; }
+      #gamePlayerList { max-height: calc(100dvh - 96px) !important; }
+      #gameChatLog { min-height: 50px !important; max-height: calc(100dvh - 116px) !important; font-size: 10px !important; }
+      #gameChatForm input, #gameChatForm button { padding: 4px 6px !important; font-size: 10px !important; }
     }
     @media (max-width: 639px) and (orientation: portrait) {
       #drawCanvas { max-height: 36dvh !important; width: auto !important; max-width: 100% !important; margin: 0 auto !important; }
@@ -113,7 +125,7 @@
         </div>
         <div class="truncate">
           <h1 class="text-base sm:text-lg font-black tracking-tight bg-gradient-to-r from-[#38bdf8] via-[#a78bfa] to-[#f472b6] bg-clip-text text-transparent leading-tight">
-            SKRIBBL VN! <span class="text-[10px] font-black text-[#060813] bg-gradient-to-r from-amber-300 via-rose-300 to-cyan-300 px-2 py-0.5 rounded-md shadow">v1.6.3</span>
+            SKRIBBL VN! <span class="text-[10px] font-black text-[#060813] bg-gradient-to-r from-amber-300 via-rose-300 to-cyan-300 px-2 py-0.5 rounded-md shadow">v1.6.4</span>
           </h1>
           <p class="text-[11px] text-slate-300 truncate">Lớp Học 3D • Ra Chơi Đồ Chơi • Súng Chuối Ragdoll • Bục Vinh Quang 3D</p>
         </div>
@@ -479,13 +491,13 @@
       <!-- Recess & Entrance Overlay (Controls, Joystick, Timer) -->
       <div id="recessHudLayer" class="hidden absolute inset-0 z-10 pointer-events-none">
         <canvas id="recessOverlayCanvas" class="absolute inset-0 w-full h-full pointer-events-auto touch-none"></canvas>
-        <div class="absolute top-3 left-1/2 -translate-x-1/2 flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-[#090d1e]/90 border border-sky-400/40 shadow-xl">
-          <span id="recessPhaseBadge" class="text-xs sm:text-sm font-black text-amber-300 uppercase tracking-wide">🔔 GIỜ RA CHƠI!</span>
-          <span id="recessTimerPill" class="px-2.5 py-0.5 rounded-xl bg-sky-500/25 text-sky-200 text-xs sm:text-sm font-black tabular-nums">35s</span>
+        <div class="absolute top-1.5 sm:top-3 left-1/2 -translate-x-1/2 flex items-center gap-2 px-3 py-1 sm:px-4 sm:py-2 rounded-2xl bg-[#090d1e]/85 border border-sky-400/40 shadow-xl max-w-[92vw]">
+          <span id="recessPhaseBadge" class="text-[10px] sm:text-sm font-black text-amber-300 uppercase tracking-wide truncate">🔔 GIỜ RA CHƠI!</span>
+          <span id="recessTimerPill" class="px-2 py-0.5 rounded-xl bg-sky-500/25 text-sky-200 text-[10px] sm:text-sm font-black tabular-nums shrink-0">35s</span>
         </div>
-        <div class="absolute top-14 left-1/2 -translate-x-1/2 flex flex-wrap justify-center gap-1.5">
-          <div id="recessHoldPill" class="hidden px-3 py-1 rounded-full bg-[#090d1e]/90 border border-amber-400/50 text-[11px] font-black text-amber-200"></div>
-          <div id="recessPromptPill" class="hidden px-3 py-1 rounded-full bg-[#090d1e]/90 border border-emerald-400/60 text-[11px] font-black text-emerald-200"></div>
+        <div class="absolute top-9 sm:top-14 left-1/2 -translate-x-1/2 flex flex-wrap justify-center gap-1">
+          <div id="recessHoldPill" class="hidden px-2.5 py-0.5 rounded-full bg-[#090d1e]/85 border border-amber-400/50 text-[10px] sm:text-[11px] font-black text-amber-200"></div>
+          <div id="recessPromptPill" class="hidden px-2.5 py-0.5 rounded-full bg-[#090d1e]/85 border border-emerald-400/60 text-[10px] sm:text-[11px] font-black text-emerald-200"></div>
         </div>
         <div class="hidden sm:block absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-xl bg-[#090d1e]/80 border border-white/10 text-[11px] text-slate-300">
           WASD: Đi • [Shift]: Chạy nhanh • [E]: Nhặt/Dùng/Leo lên đầu • [Q]: Ném • [Space]: Nhảy / Xuống
@@ -719,8 +731,8 @@
 
     const AV_COLORS = ['#38bdf8', '#f472b6', '#a78bfa', '#34d399', '#fbbf24', '#fb7185', '#60a5fa', '#f97316', '#2dd4bf', '#e879f9', '#facc15', '#4ade80'];
     const BOT_NAMES = ['Bot Picasso', 'Bot Mèo Nguệch', 'Bot Nét Mượt', 'Bot Tay Run', 'Bot Thần Bút', 'Bot Bút Chì', 'Bot Tẩy Trắng', 'Bot Cọ Lông', 'Bot Vẽ Bậy', 'Bot Họa Sĩ', 'Bot Sơn Dầu'];
-    const MQTT_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
-    const TOPIC_PREFIX = 'skribbl_vn_v163';
+    const MQTT_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+    const TOPIC_PREFIX = 'skribbl_vn_v164';
     const DIR_TOPIC = `${TOPIC_PREFIX}/lobby_directory`;
 
     function getPersistentId() {
@@ -768,7 +780,7 @@
       keys: {},
       isTouchDevice: ('ontouchstart' in window) || (navigator.maxTouchPoints > 0),
       joyMove: { active: false, touchId: null, baseX: 80, baseY: 0, curX: 80, curY: 0, dx: 0, dy: 0 },
-      joyBtns: { act: { x: 0, y: 0, r: 30, label: 'DÙNG', color: '#10b981', pressed: false }, thr: { x: 0, y: 0, r: 24, label: 'NÉM', color: '#f43f5e', pressed: false }, jump: { x: 0, y: 0, r: 26, label: 'NHẢY', color: '#f59e0b', pressed: false } },
+      joyBtns: { act: { x: 0, y: 0, r: 22, label: 'DÙNG', color: '#10b981', pressed: false }, thr: { x: 0, y: 0, r: 18, label: 'NÉM', color: '#f43f5e', pressed: false }, jump: { x: 0, y: 0, r: 19, label: 'NHẢY', color: '#f59e0b', pressed: false } },
       revealedIndices: [],
       guessedMap: {},
       turnStartTime: 0,
@@ -1472,7 +1484,7 @@
       let idx = 0, resolved = false;
       const tryConn = () => {
         if (typeof mqtt === 'undefined') { setConnBadge('err', 'Offline (Bot)'); state.mqttConnected = false; if (!resolved) { resolved = true; onReady(false); } return; }
-        const client = mqtt.connect(MQTT_BROKERS[idx], { clientId: 'sk_' + state.myId + '_' + Math.random().toString(36).slice(2, 5), clean: true, connectTimeout: 5500, reconnectPeriod: 4000 });
+        const client = mqtt.connect(MQTT_BROKERS[idx], { clientId: 'sk_' + state.myId + '_' + Math.random().toString(36).slice(2, 5), clean: true, keepalive: 20, connectTimeout: 3500, reconnectPeriod: 1500 });
         state.mqttClient = client;
         const t = setTimeout(() => {
           if (!resolved && !client.connected) {
@@ -1483,7 +1495,7 @@
         }, 6000);
         client.on('connect', () => {
           clearTimeout(t); state.mqttConnected = true; setConnBadge('ok', `Online • ${roomCode}`);
-          client.subscribe(`${TOPIC_PREFIX}/${roomCode}/#`, (err) => { if (!resolved) { resolved = true; onReady(!err); } });
+          client.subscribe(`${TOPIC_PREFIX}/${roomCode}/#`, { qos: 0 }, (err) => { if (!resolved) { resolved = true; onReady(!err); } });
         });
         client.on('message', (topic, payload) => {
           try { const msg = JSON.parse(payload.toString()); if (msg && msg.senderId !== state.myId) handleNet(msg); } catch (_) {}
@@ -1494,7 +1506,7 @@
 
     function sendNet(type, data = {}) {
       if (!state.mqttClient || !state.mqttConnected || !state.roomCode) return;
-      state.mqttClient.publish(`${TOPIC_PREFIX}/${state.roomCode}/bus`, JSON.stringify({ type, senderId: state.myId, ts: Date.now(), ...data }));
+      state.mqttClient.publish(`${TOPIC_PREFIX}/${state.roomCode}/bus`, JSON.stringify({ type, senderId: state.myId, ...data }), { qos: 0, retain: false });
     }
 
     function startHeartbeat() {
@@ -1940,6 +1952,7 @@
       $('turnEndOverlay').classList.add('hidden');
       const isMe = (drawerId === state.myId);
       $('drawerToolbar').classList.toggle('hidden', !isMe);
+      if ($('colCanvas')) $('colCanvas').classList.toggle('is-viewer', !isMe);
       $('drawCanvas').classList.toggle('touch-none', isMe);
       $('drawCanvas').classList.toggle('touch-pan-y', !isMe);
       $('viewerReactBar').classList.toggle('hidden', isMe);
@@ -2495,7 +2508,8 @@
       dctx.strokeStyle = col; dctx.lineWidth = state.size; dctx.lineCap = 'round'; dctx.lineJoin = 'round';
       dctx.beginPath(); dctx.moveTo(mid0x, mid0y); dctx.quadraticCurveTo(p1.x, p1.y, mid1x, mid1y); dctx.stroke();
       state.pts.push({ x, y });
-      state.netBatchPts.push({ x, y });
+      const lastNet = state.netBatchPts.length ? state.netBatchPts[state.netBatchPts.length - 1] : p1;
+      if (Math.hypot(x - lastNet.x, y - lastNet.y) >= 2.2) state.netBatchPts.push({ x, y });
       state.lastX = x; state.lastY = y;
     }
 
@@ -3461,11 +3475,11 @@
               me.isMoving = false;
             }
           }
-          const mvKey = `${me.x.toFixed(2)}|${(me.y || 0).toFixed(2)}|${me.z.toFixed(2)}|${me.rotY.toFixed(2)}|${me.isMoving ? 1 : 0}`;
-          if (state.mqttConnected && now - (state.lastRecessMove || 0) > 100 && mvKey !== state._lastMvKey) {
+          const mvKey = `${me.x.toFixed(1)}|${(me.y || 0).toFixed(1)}|${me.z.toFixed(1)}|${me.rotY.toFixed(1)}|${me.isMoving ? 1 : 0}`;
+          if (state.mqttConnected && now - (state.lastRecessMove || 0) > 120 && mvKey !== state._lastMvKey) {
             state.lastRecessMove = now;
             state._lastMvKey = mvKey;
-            sendNet('recess_move', { pid: state.myId, x: Number(me.x.toFixed(2)), y: Number((me.y || 0).toFixed(2)), z: Number(me.z.toFixed(2)), rotY: Number(me.rotY.toFixed(2)), mv: me.isMoving });
+            sendNet('recess_move', { pid: state.myId, x: Number(me.x.toFixed(1)), y: Number((me.y || 0).toFixed(1)), z: Number(me.z.toFixed(1)), rotY: Number(me.rotY.toFixed(1)), mv: me.isMoving });
           }
         }
         // Remote player interpolation
@@ -3545,14 +3559,19 @@
               }
             }
           });
-          if (state.mqttConnected && now - (state.lastRecessSync || 0) > 100) {
-            state.lastRecessSync = now;
+          if (state.mqttConnected && now - (state.lastRecessSync || 0) > 120) {
             const hold = {}, ride = {};
             Object.values(state.players).forEach(p => {
               hold[p.id] = p.holding || null;
               ride[p.id] = { r: p.ridingId || null, c: p.riderId || null, hi: Number((p.headInflateTimer || 0).toFixed(1)), sl: Number((p.slipTimer || 0).toFixed(1)), sw: Number((p.swingTimer || 0).toFixed(2)) };
             });
-            sendNet('recess_sync', { hold, ride, items: state.recessItems.map(i => ({ id: i.id, type: i.type, x: i.x, z: i.z })), peels: state.bananaPeels.map(b => ({ id: b.id, x: b.x, z: b.z, ownerId: b.ownerId })) });
+            const syncObj = { hold, ride, items: state.recessItems.map(i => ({ id: i.id, type: i.type, x: Number(i.x.toFixed(1)), z: Number(i.z.toFixed(1)) })), peels: state.bananaPeels.map(b => ({ id: b.id, x: Number(b.x.toFixed(1)), z: Number(b.z.toFixed(1)), ownerId: b.ownerId })) };
+            const syncKey = JSON.stringify(syncObj);
+            if (syncKey !== state._lastRecessSyncKey || now - (state.lastRecessSync || 0) > 900) {
+              state.lastRecessSync = now;
+              state._lastRecessSyncKey = syncKey;
+              sendNet('recess_sync', syncObj);
+            }
           }
         }
         // Player-vs-Player / NPC solid hitboxes
@@ -3682,27 +3701,27 @@
             octx.restore();
           }
           if (state.isTouchDevice || oc.width < 820) {
-            const jm = state.joyMove; jm.baseX = 76; jm.baseY = oc.height - 74;
+            const jm = state.joyMove; jm.baseX = 56; jm.baseY = oc.height - 52;
             if (!jm.active) { jm.curX = jm.baseX; jm.curY = jm.baseY; }
-            const baseGrad = octx.createRadialGradient(jm.baseX, jm.baseY, 8, jm.baseX, jm.baseY, 48);
+            const baseGrad = octx.createRadialGradient(jm.baseX, jm.baseY, 6, jm.baseX, jm.baseY, 36);
             baseGrad.addColorStop(0, 'rgba(56, 189, 248, 0.22)');
-            baseGrad.addColorStop(1, 'rgba(15, 23, 42, 0.72)');
-            octx.fillStyle = baseGrad; octx.strokeStyle = '#38bdf8'; octx.lineWidth = 3;
-            octx.beginPath(); octx.arc(jm.baseX, jm.baseY, 48, 0, Math.PI * 2); octx.fill(); octx.stroke();
-            const knobGrad = octx.createLinearGradient(jm.curX - 20, jm.curY - 20, jm.curX + 20, jm.curY + 20);
+            baseGrad.addColorStop(1, 'rgba(15, 23, 42, 0.65)');
+            octx.fillStyle = baseGrad; octx.strokeStyle = '#38bdf8'; octx.lineWidth = 2.5;
+            octx.beginPath(); octx.arc(jm.baseX, jm.baseY, 36, 0, Math.PI * 2); octx.fill(); octx.stroke();
+            const knobGrad = octx.createLinearGradient(jm.curX - 15, jm.curY - 15, jm.curX + 15, jm.curY + 15);
             knobGrad.addColorStop(0, '#38bdf8'); knobGrad.addColorStop(1, '#a855f7');
-            octx.fillStyle = knobGrad; octx.strokeStyle = '#ffffff'; octx.lineWidth = 2.5;
-            octx.beginPath(); octx.arc(jm.curX, jm.curY, 21, 0, Math.PI * 2); octx.fill(); octx.stroke();
+            octx.fillStyle = knobGrad; octx.strokeStyle = '#ffffff'; octx.lineWidth = 2;
+            octx.beginPath(); octx.arc(jm.curX, jm.curY, 15, 0, Math.PI * 2); octx.fill(); octx.stroke();
 
-            const ba = state.joyBtns.act; ba.x = oc.width - 62; ba.y = oc.height - 70;
-            const bj = state.joyBtns.jump; bj.x = oc.width - 128; bj.y = oc.height - 52;
-            const bt = state.joyBtns.thr; bt.x = oc.width - 120; bt.y = oc.height - 114;
+            const ba = state.joyBtns.act; ba.x = oc.width - 42; ba.y = oc.height - 50;
+            const bj = state.joyBtns.jump; bj.x = oc.width - 92; bj.y = oc.height - 38;
+            const bt = state.joyBtns.thr; bt.x = oc.width - 88; bt.y = oc.height - 84;
             const btnsToDraw = me.holding ? [ba, bj, bt] : [ba, bj];
             btnsToDraw.forEach(b => {
-              octx.fillStyle = b.pressed ? b.color : 'rgba(15, 23, 42, 0.78)';
-              octx.strokeStyle = b.color; octx.lineWidth = 3;
+              octx.fillStyle = b.pressed ? b.color : 'rgba(15, 23, 42, 0.72)';
+              octx.strokeStyle = b.color; octx.lineWidth = 2.5;
               octx.beginPath(); octx.arc(b.x, b.y, b.r, 0, Math.PI * 2); octx.fill(); octx.stroke();
-              octx.fillStyle = '#ffffff'; octx.font = '900 10px Inter, sans-serif';
+              octx.fillStyle = '#ffffff'; octx.font = '900 9px Inter, sans-serif';
               octx.textAlign = 'center'; octx.textBaseline = 'middle'; octx.fillText(b.label, b.x, b.y);
             });
           }
@@ -3741,8 +3760,8 @@
     if (recOv) {
       const updJoy = (tx, ty) => {
         const jm = state.joyMove; const dx = tx - jm.baseX, dy = ty - jm.baseY, d = Math.hypot(dx, dy);
-        if (d > 48) { jm.curX = jm.baseX + (dx / d) * 48; jm.curY = jm.baseY + (dy / d) * 48; } else { jm.curX = tx; jm.curY = ty; }
-        jm.dx = d > 6 ? dx / Math.max(48, d) : 0; jm.dy = d > 6 ? dy / Math.max(48, d) : 0;
+        if (d > 36) { jm.curX = jm.baseX + (dx / d) * 36; jm.curY = jm.baseY + (dy / d) * 36; } else { jm.curX = tx; jm.curY = ty; }
+        jm.dx = d > 5 ? dx / Math.max(36, d) : 0; jm.dy = d > 5 ? dy / Math.max(36, d) : 0;
       };
       recOv.addEventListener('touchstart', (e) => {
         if (state.classroomMode !== 'recess') return;
@@ -4001,6 +4020,20 @@
       pd.raf = requestAnimationFrame(loopPodium);
     }
 
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').then((reg) => {
+          reg.addEventListener('updatefound', () => {
+            const nw = reg.installing;
+            if (nw) nw.addEventListener('statechange', () => {
+              if (nw.state === 'activated' && navigator.serviceWorker.controller) {
+                console.log('App updated from GitHub!');
+              }
+            });
+          });
+        }).catch(() => {});
+      });
+    }
     showView('viewHome');
   })();
   </script>
