@@ -1,9 +1,13 @@
+```html
 <!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SKRIBBL VN! v1.6</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#090d1e" />
+  <title>SKRIBBL VN! v1.6.3 — Lớp Học 3D, Ra Chơi Đồ Chơi &amp; Mobile App</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -65,6 +69,38 @@
     .classroom-blur { filter: blur(7px) brightness(0.72); transform: scale(1.02); }
     .skribbl-ui-slide { transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease; }
     .skribbl-ui-hidden { transform: translateY(108%); opacity: 0; pointer-events: none !important; }
+    #skribblUiWrap {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media (max-width: 1023px) and (orientation: landscape), (max-height: 560px) and (min-width: 600px) {
+      #skribblUiWrap { padding: 6px 10px 14px !important; gap: 6px !important; }
+      #skribblTopBar { padding: 5px 12px !important; border-radius: 14px !important; }
+      #skribblTimerBox { width: 34px !important; height: 34px !important; }
+      #skribblTimerBox svg { width: 34px !important; height: 34px !important; }
+      #gameTimer { font-size: 11px !important; }
+      #wordHintDisplay { font-size: 15px !important; letter-spacing: 0.16em !important; }
+      #skribblArenaGrid {
+        display: grid !important;
+        grid-template-columns: 23% 51% 26% !important;
+        gap: 6px !important;
+        align-items: stretch !important;
+      }
+      #colPlayers { order: 1 !important; padding: 6px !important; border-radius: 14px !important; max-height: calc(100dvh - 64px) !important; }
+      #colCanvas { order: 2 !important; gap: 5px !important; }
+      #colChat { order: 3 !important; padding: 6px !important; border-radius: 14px !important; max-height: calc(100dvh - 64px) !important; }
+      #drawCanvasCard { padding: 5px !important; border-radius: 14px !important; }
+      #drawCanvas { max-height: calc(100dvh - 150px) !important; width: auto !important; max-width: 100% !important; margin: 0 auto !important; }
+      #drawerToolbar { padding: 6px 8px !important; gap: 5px !important; border-radius: 14px !important; }
+      #gamePlayerList { max-height: calc(100dvh - 110px) !important; }
+      #gameChatLog { min-height: 60px !important; max-height: calc(100dvh - 135px) !important; }
+    }
+    @media (max-width: 639px) and (orientation: portrait) {
+      #drawCanvas { max-height: 36dvh !important; width: auto !important; max-width: 100% !important; margin: 0 auto !important; }
+    }
   </style>
 </head>
 <body class="flex flex-col min-h-screen">
@@ -78,9 +114,9 @@
         </div>
         <div class="truncate">
           <h1 class="text-base sm:text-lg font-black tracking-tight bg-gradient-to-r from-[#38bdf8] via-[#a78bfa] to-[#f472b6] bg-clip-text text-transparent leading-tight">
-            SKRIBBL VN! <span class="text-[10px] font-black text-[#060813] bg-gradient-to-r from-amber-300 via-rose-300 to-cyan-300 px-2 py-0.5 rounded-md shadow">v1.6</span>
+            SKRIBBL VN! <span class="text-[10px] font-black text-[#060813] bg-gradient-to-r from-amber-300 via-rose-300 to-cyan-300 px-2 py-0.5 rounded-md shadow">v1.6.3</span>
           </h1>
-          <p class="text-[11px] text-slate-300 truncate">Lớp Học 3D • Minigame Sinh Tồn • Súng Chuối Ragdoll • Bục Vinh Quang 3D</p>
+          <p class="text-[11px] text-slate-300 truncate">Lớp Học 3D • Ra Chơi Đồ Chơi • Súng Chuối Ragdoll • Bục Vinh Quang 3D</p>
         </div>
       </div>
 
@@ -157,6 +193,112 @@
             <div class="flex items-center gap-1.5">
               <button id="btnTabStyle3D" type="button" class="px-2.5 py-1 rounded-xl bg-sky-400 text-[#060813] text-[11px] font-black">Kiểu Dáng</button>
               <button id="btnTabPaint3D" type="button" class="px-2.5 py-1 rounded-xl bg-white/10 text-slate-200 text-[11px] font-bold">Vẽ Mặt/Áo</button>
+              <button id="btnRandAv" type="button" class="px-2.5 py-1 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/30 text-[11px] font-bold text-amber-300">🎲</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-12 gap-3 items-center bg-gradient-to-br from-[#0d132b] to-[#171c3d] border border-white/10 rounded-2xl p-3">
+            <div class="col-span-5 relative h-36 rounded-xl overflow-hidden bg-[#090d1e] border border-white/10">
+              <canvas id="home3dCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing touch-none"></canvas>
+              <span class="absolute bottom-1 left-1/2 -translate-x-1/2 text-[9px] text-slate-300/80 bg-black/50 px-1.5 py-0.5 rounded-full whitespace-nowrap pointer-events-none">Kéo xoay 3D</span>
+            </div>
+            <div class="col-span-7 space-y-2 min-w-0">
+              <label for="inputName" class="block text-[10px] font-bold uppercase tracking-wider text-sky-300">Tên học sinh / họa sĩ</label>
+              <input id="inputName" type="text" maxlength="16" placeholder="VD: Picasso Lớp 10A"
+                class="w-full px-3 py-2 rounded-xl bg-[#090d1e]/90 border border-white/15 text-xs sm:text-sm text-white font-bold focus:outline-none focus:border-sky-400 transition" />
+              <div class="flex items-center justify-between gap-1.5 pt-1">
+                <span class="text-[11px] font-bold text-slate-300">Màu:</span>
+                <div id="avColorRow" class="flex gap-1 flex-wrap"></div>
+                <input id="avColorWheel" type="color" value="#38bdf8" class="w-5 h-5 shrink-0" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Style Pane -->
+          <div id="studioStylePane" class="space-y-2.5 text-xs">
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label for="selCharBody" class="block text-[10px] font-bold text-slate-400 mb-1">Dáng Người</label>
+                <select id="selCharBody" class="w-full px-2 py-1.5 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-semibold text-white">
+                  <option value="bean">Hạt Đậu</option>
+                  <option value="chubby">Mũm Mĩm</option>
+                  <option value="tall">Cao Kều</option>
+                  <option value="robot">Người Máy</option>
+                  <option value="cat">Mèo Béo</option>
+                </select>
+              </div>
+              <div>
+                <label for="selCharHat" class="block text-[10px] font-bold text-slate-400 mb-1">Mũ / Tóc</label>
+                <select id="selCharHat" class="w-full px-2 py-1.5 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-semibold text-white">
+                  <option value="chef">Mũ Họa Sĩ</option>
+                  <option value="crown">Vương Miện</option>
+                  <option value="cat">Tai Mèo</option>
+                  <option value="headphones">Tai Nghe</option>
+                  <option value="cap">Mũ Lưỡi Trai</option>
+                  <option value="straw">Mũ Rơm</option>
+                  <option value="halo">Thiên Thần</option>
+                  <option value="horns">Sừng Quỷ</option>
+                  <option value="none">Không</option>
+                </select>
+              </div>
+              <div>
+                <label for="selCharAcc" class="block text-[10px] font-bold text-slate-400 mb-1">Phụ Kiện</label>
+                <select id="selCharAcc" class="w-full px-2 py-1.5 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-semibold text-white">
+                  <option value="none">Không</option>
+                  <option value="backpack">Ba Lô Đi Học</option>
+                  <option value="tie">Cà Vạt</option>
+                  <option value="glasses">Kính Ngầu</option>
+                  <option value="cape">Áo Choàng</option>
+                  <option value="apron">Tạp Dề Vẽ</option>
+                  <option value="wings">Cánh Tiên</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 bg-[#090d1e]/50 p-2 rounded-xl border border-white/5">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] text-slate-400 font-bold">Cỡ Đầu:</span>
+                <input id="rngHeadScale" type="range" min="80" max="130" value="100" class="flex-1 accent-sky-400" />
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] text-slate-400 font-bold">Cỡ Tay:</span>
+                <input id="rngHandScale" type="range" min="80" max="140" value="100" class="flex-1 accent-pink-400" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Smooth Paint Face & Shirt Pane (256x256, no pixelation, no yellow grid!) -->
+          <div id="studioPaintPane" class="hidden space-y-2 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex gap-1">
+                <button id="tabPaintFace" type="button" class="px-2.5 py-1 rounded-lg bg-sky-400 text-[#060813] font-black">Mặt 3D</button>
+                <button id="tabPaintShirt" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 text-slate-200 font-bold">Áo Trước</button>
+              </div>
+              <label class="flex items-center gap-1 text-[11px] font-bold text-sky-300 cursor-pointer">
+                <input id="chkSymmetry" type="checkbox" checked class="accent-sky-400" />
+                Đối xứng
+              </label>
+              <label class="px-2.5 py-1 rounded-lg bg-indigo-500/25 hover:bg-indigo-500/40 border border-indigo-400/40 text-indigo-200 font-bold cursor-pointer">
+                📷 Tải Ảnh
+                <input id="inpCharImg" type="file" accept="image/*" class="hidden" />
+              </label>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <canvas id="paintCanvas" width="256" height="256" class="w-28 h-28 rounded-2xl border-2 border-sky-400/50 bg-[#090d1e] cursor-crosshair touch-none shrink-0"></canvas>
+              <div class="flex-1 space-y-1.5 min-w-0">
+                <div class="flex items-center gap-1 flex-wrap">
+                  <button id="pToolBrush" type="button" class="px-2 py-1 rounded-lg bg-sky-400 text-[#060813] font-black">Cọ</button>
+                  <button id="pToolEraser" type="button" class="px-2 py-1 rounded-lg bg-white/10 text-white font-bold">Tẩy</button>
+                  <button id="pToolBucket" type="button" class="px-2 py-1 rounded-lg bg-white/10 text-white font-bold">Đổ</button>
+                  <button id="btnClearCharPaint" type="button" class="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold">Reset</button>
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap" id="charQuickPalette">
+                  <button data-ccol="#0f172a" type="button" class="w-4 h-4 rounded-full bg-[#0f172a] border border-white/50"></button>
+                  <button data-ccol="#ffffff" type="button" class="w-4 h-4 rounded-full bg-white border border-white/50"></button>
+                  <button data-ccol="#ef4444" type="button" class="w-4 h-4 rounded-full bg-[#ef4444] border border-white/50"></button>
+                  <button data-ccol="#f472b6" type="button" class="w-4 h-4 rounded-full bg-[#f472b6] border border-white/50"></button>
+                  <button data-ccol="#38bdf8" type="button" class="w-4 h-4 rounded-full bg-[#38bdf8] border border-white/50"></button>
+                  <button data-ccol="#facc1unded-xl bg-white/10 text-slate-200 text-[11px] font-bold">Vẽ Mặt/Áo</button>
               <button id="btnRandAv" type="button" class="px-2.5 py-1 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/30 text-[11px] font-bold text-amber-300">🎲</button>
             </div>
           </div>
