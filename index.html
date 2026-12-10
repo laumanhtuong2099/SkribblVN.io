@@ -297,112 +297,6 @@
                   <button data-ccol="#ef4444" type="button" class="w-4 h-4 rounded-full bg-[#ef4444] border border-white/50"></button>
                   <button data-ccol="#f472b6" type="button" class="w-4 h-4 rounded-full bg-[#f472b6] border border-white/50"></button>
                   <button data-ccol="#38bdf8" type="button" class="w-4 h-4 rounded-full bg-[#38bdf8] border border-white/50"></button>
-                  <button data-ccol="#facc1unded-xl bg-white/10 text-slate-200 text-[11px] font-bold">Vẽ Mặt/Áo</button>
-              <button id="btnRandAv" type="button" class="px-2.5 py-1 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/30 text-[11px] font-bold text-amber-300">🎲</button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-12 gap-3 items-center bg-gradient-to-br from-[#0d132b] to-[#171c3d] border border-white/10 rounded-2xl p-3">
-            <div class="col-span-5 relative h-36 rounded-xl overflow-hidden bg-[#090d1e] border border-white/10">
-              <canvas id="home3dCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing touch-none"></canvas>
-              <span class="absolute bottom-1 left-1/2 -translate-x-1/2 text-[9px] text-slate-300/80 bg-black/50 px-1.5 py-0.5 rounded-full whitespace-nowrap pointer-events-none">Kéo xoay 3D</span>
-            </div>
-            <div class="col-span-7 space-y-2 min-w-0">
-              <label for="inputName" class="block text-[10px] font-bold uppercase tracking-wider text-sky-300">Tên học sinh / họa sĩ</label>
-              <input id="inputName" type="text" maxlength="16" placeholder="VD: Picasso Lớp 10A"
-                class="w-full px-3 py-2 rounded-xl bg-[#090d1e]/90 border border-white/15 text-xs sm:text-sm text-white font-bold focus:outline-none focus:border-sky-400 transition" />
-              <div class="flex items-center justify-between gap-1.5 pt-1">
-                <span class="text-[11px] font-bold text-slate-300">Màu:</span>
-                <div id="avColorRow" class="flex gap-1 flex-wrap"></div>
-                <input id="avColorWheel" type="color" value="#38bdf8" class="w-5 h-5 shrink-0" />
-              </div>
-            </div>
-          </div>
-
-          <!-- Style Pane -->
-          <div id="studioStylePane" class="space-y-2.5 text-xs">
-            <div class="grid grid-cols-3 gap-2">
-              <div>
-                <label for="selCharBody" class="block text-[10px] font-bold text-slate-400 mb-1">Dáng Người</label>
-                <select id="selCharBody" class="w-full px-2 py-1.5 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-semibold text-white">
-                  <option value="bean">Hạt Đậu</option>
-                  <option value="chubby">Mũm Mĩm</option>
-                  <option value="tall">Cao Kều</option>
-                  <option value="robot">Người Máy</option>
-                  <option value="cat">Mèo Béo</option>
-                </select>
-              </div>
-              <div>
-                <label for="selCharHat" class="block text-[10px] font-bold text-slate-400 mb-1">Mũ / Tóc</label>
-                <select id="selCharHat" class="w-full px-2 py-1.5 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-semibold text-white">
-                  <option value="chef">Mũ Họa Sĩ</option>
-                  <option value="crown">Vương Miện</option>
-                  <option value="cat">Tai Mèo</option>
-                  <option value="headphones">Tai Nghe</option>
-                  <option value="cap">Mũ Lưỡi Trai</option>
-                  <option value="straw">Mũ Rơm</option>
-                  <option value="halo">Thiên Thần</option>
-                  <option value="horns">Sừng Quỷ</option>
-                  <option value="none">Không</option>
-                </select>
-              </div>
-              <div>
-                <label for="selCharAcc" class="block text-[10px] font-bold text-slate-400 mb-1">Phụ Kiện</label>
-                <select id="selCharAcc" class="w-full px-2 py-1.5 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-semibold text-white">
-                  <option value="none">Không</option>
-                  <option value="backpack">Ba Lô Đi Học</option>
-                  <option value="tie">Cà Vạt</option>
-                  <option value="glasses">Kính Ngầu</option>
-                  <option value="cape">Áo Choàng</option>
-                  <option value="apron">Tạp Dề Vẽ</option>
-                  <option value="wings">Cánh Tiên</option>
-                </select>
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-2 bg-[#090d1e]/50 p-2 rounded-xl border border-white/5">
-              <div class="flex items-center gap-2">
-                <span class="text-[10px] text-slate-400 font-bold">Cỡ Đầu:</span>
-                <input id="rngHeadScale" type="range" min="80" max="130" value="100" class="flex-1 accent-sky-400" />
-              </div>
-              <div class="flex items-center gap-2">
-                <span class="text-[10px] text-slate-400 font-bold">Cỡ Tay:</span>
-                <input id="rngHandScale" type="range" min="80" max="140" value="100" class="flex-1 accent-pink-400" />
-              </div>
-            </div>
-          </div>
-
-          <!-- Smooth Paint Face & Shirt Pane (256x256, no pixelation, no yellow grid!) -->
-          <div id="studioPaintPane" class="hidden space-y-2 text-xs">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex gap-1">
-                <button id="tabPaintFace" type="button" class="px-2.5 py-1 rounded-lg bg-sky-400 text-[#060813] font-black">Mặt 3D</button>
-                <button id="tabPaintShirt" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 text-slate-200 font-bold">Áo Trước</button>
-              </div>
-              <label class="flex items-center gap-1 text-[11px] font-bold text-sky-300 cursor-pointer">
-                <input id="chkSymmetry" type="checkbox" checked class="accent-sky-400" />
-                Đối xứng
-              </label>
-              <label class="px-2.5 py-1 rounded-lg bg-indigo-500/25 hover:bg-indigo-500/40 border border-indigo-400/40 text-indigo-200 font-bold cursor-pointer">
-                📷 Tải Ảnh
-                <input id="inpCharImg" type="file" accept="image/*" class="hidden" />
-              </label>
-            </div>
-
-            <div class="flex items-center gap-3">
-              <canvas id="paintCanvas" width="256" height="256" class="w-28 h-28 rounded-2xl border-2 border-sky-400/50 bg-[#090d1e] cursor-crosshair touch-none shrink-0"></canvas>
-              <div class="flex-1 space-y-1.5 min-w-0">
-                <div class="flex items-center gap-1 flex-wrap">
-                  <button id="pToolBrush" type="button" class="px-2 py-1 rounded-lg bg-sky-400 text-[#060813] font-black">Cọ</button>
-                  <button id="pToolEraser" type="button" class="px-2 py-1 rounded-lg bg-white/10 text-white font-bold">Tẩy</button>
-                  <button id="pToolBucket" type="button" class="px-2 py-1 rounded-lg bg-white/10 text-white font-bold">Đổ</button>
-                  <button id="btnClearCharPaint" type="button" class="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold">Reset</button>
-                </div>
-                <div class="flex items-center gap-1.5 flex-wrap" id="charQuickPalette">
-                  <button data-ccol="#0f172a" type="button" class="w-4 h-4 rounded-full bg-[#0f172a] border border-white/50"></button>
-                  <button data-ccol="#ffffff" type="button" class="w-4 h-4 rounded-full bg-white border border-white/50"></button>
-                  <button data-ccol="#ef4444" type="button" class="w-4 h-4 rounded-full bg-[#ef4444] border border-white/50"></button>
-                  <button data-ccol="#f472b6" type="button" class="w-4 h-4 rounded-full bg-[#f472b6] border border-white/50"></button>
-                  <button data-ccol="#38bdf8" type="button" class="w-4 h-4 rounded-full bg-[#38bdf8] border border-white/50"></button>
                   <button data-ccol="#facc15" type="button" class="w-4 h-4 rounded-full bg-[#facc15] border border-white/50"></button>
                   <input id="charBrushColor" type="color" value="#0f172a" class="w-5 h-5" />
                 </div>
@@ -501,10 +395,10 @@
               <h3 class="text-sm font-extrabold text-white">⚙️ Cài Đặt Phòng (Chỉ Chủ Phòng)</h3>
               <label class="flex items-center gap-2 text-xs font-bold text-emerald-300 cursor-pointer bg-emerald-500/10 px-3 py-1.5 rounded-xl border border-emerald-400/30">
                 <input id="chkRecessEnabled" type="checkbox" checked class="w-4 h-4 accent-emerald-400" />
-                🔔 Bật Giờ Ra Chơi 3D &amp; Minigame
+                🔔 Bật Giờ Ra Chơi 3D (Đồ Chơi Vui)
               </label>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
               <div>
                 <label for="selRounds" class="block text-[11px] font-bold text-slate-400 mb-1">Số Vòng</label>
                 <select id="selRounds" class="w-full px-3 py-2 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-bold text-white">
@@ -537,6 +431,14 @@
                   <option value="2" selected>Mở 2 chữ</option>
                   <option value="3">Mở 3 chữ</option>
                   <option value="0">Tắt gợi ý</option>
+                </select>
+              </div>
+              <div>
+                <label for="selRecessTime" class="block text-[11px] font-bold text-slate-400 mb-1">Giờ Ra Chơi</label>
+                <select id="selRecessTime" class="w-full px-3 py-2 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-bold text-white">
+                  <option value="15">15 giây</option>
+                  <option value="25">25 giây</option>
+                  <option value="35" selected>35 giây</option>
                 </select>
               </div>
             </div>
@@ -590,27 +492,13 @@
         </div>
       </div>
 
-      <!-- Recess Minigame Interactive Overlay -->
-      <div id="minigameOverlay" class="hidden absolute inset-0 z-25 bg-[#090d1e]/78 backdrop-blur-sm flex flex-col items-center justify-center p-4">
-        <div class="glass-card rounded-3xl p-5 sm:p-6 max-w-xl w-full flex flex-col gap-3 border border-amber-400/35 shadow-2xl">
-          <div class="flex items-center justify-between gap-2">
-            <span id="mgBadge" class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs font-black uppercase">🎮 MINIGAME RA CHƠI</span>
-            <span id="mgTimerPill" class="px-3 py-1 rounded-xl bg-rose-500/25 border border-rose-400/40 text-rose-200 text-xs font-black tabular-nums">20s</span>
-          </div>
-          <h3 id="mgTitle" class="text-xl font-black text-white">---</h3>
-          <p id="mgDesc" class="text-xs text-slate-300">---</p>
-          <div id="mgStage" class="rounded-2xl bg-[#090d1e]/85 border border-white/10 p-4 min-h-[210px] flex flex-col items-center justify-center gap-3"></div>
-          <div id="mgStatus" class="text-xs font-bold text-sky-300 text-center min-h-[18px]"></div>
-        </div>
-      </div>
-
       <!-- Sliding Skribbl Drawing UI -->
-      <div id="skribblUiWrap" class="skribbl-ui-slide skribbl-ui-hidden relative z-20 w-full h-full overflow-y-auto custom-scroll px-2 sm:px-4 py-2 flex flex-col gap-2 max-w-7xl mx-auto">
+      <div id="skribblUiWrap" class="skribbl-ui-slide skribbl-ui-hidden relative z-20 w-full h-full overflow-y-auto custom-scroll px-2 sm:px-4 py-2 pb-6 flex flex-col gap-2 max-w-7xl mx-auto">
 
       <!-- Top Status Bar with SVG Circular Timer + Glowing Word Pill -->
-      <div class="glass-card rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div id="skribblTopBar" class="glass-card rounded-2xl px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-3">
-          <div class="relative w-12 h-12 flex items-center justify-center shrink-0">
+          <div id="skribblTimerBox" class="relative w-11 h-11 flex items-center justify-center shrink-0">
             <svg class="w-12 h-12 -rotate-90" viewBox="0 0 44 44">
               <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="4" />
               <circle id="timerRing" cx="22" cy="22" r="18" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="0" />
@@ -635,9 +523,9 @@
       </div>
 
       <!-- 3-Column Arena -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 min-h-0">
+      <div id="skribblArenaGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 flex-1 min-h-0">
         <!-- Left: Live Players -->
-        <div class="lg:col-span-3 glass-card rounded-2xl p-3 flex flex-col gap-2 order-2 lg:order-1">
+        <div id="colPlayers" class="lg:col-span-3 glass-card rounded-2xl p-3 flex flex-col gap-2 order-2 lg:order-1">
           <div class="flex items-center justify-between gap-1 px-1">
             <h3 class="text-xs font-black uppercase tracking-wider text-slate-400">🏆 Bảng Điểm</h3>
             <div id="throwPickerBar" class="flex items-center gap-1" title="Chọn đồ rồi bấm nút ném ở người chơi">
@@ -650,10 +538,10 @@
         </div>
 
         <!-- Center: Canvas & Studio Toolbar -->
-        <div class="lg:col-span-6 flex flex-col gap-2.5 order-1 lg:order-2">
-          <div class="glass-card rounded-2xl p-2.5 relative overflow-hidden">
+        <div id="colCanvas" class="lg:col-span-6 flex flex-col gap-2 order-1 lg:order-2">
+          <div id="drawCanvasCard" class="glass-card rounded-2xl p-2 relative overflow-hidden">
             <div class="canvas-wrap rounded-xl overflow-hidden bg-white relative">
-              <canvas id="drawCanvas" width="800" height="540" class="w-full aspect-[800/540] bg-white block touch-none cursor-crosshair"></canvas>
+              <canvas id="drawCanvas" width="800" height="540" class="w-full aspect-[800/540] bg-white block touch-pan-y cursor-crosshair"></canvas>
               <div id="canvasReactLayer" class="inset-0 absolute pointer-events-none overflow-hidden"></div>
             </div>
 
@@ -681,8 +569,8 @@
 
           <!-- Pro Drawing Toolbar -->
           <div id="drawerToolbar" class="hidden glass-card rounded-2xl p-3 flex flex-col gap-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-1 flex-wrap">
+            <div class="flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar">
+              <div class="flex items-center gap-1 shrink-0">
                 <button data-tool="brush" type="button" title="Cọ mượt (B)" class="tool-btn px-2.5 py-1.5 rounded-xl bg-sky-400 text-[#060813] text-xs font-black">🖌️</button>
                 <button data-tool="eraser" type="button" title="Tẩy (E)" class="tool-btn px-2.5 py-1.5 rounded-xl bg-white/10 text-white text-xs font-bold">🧽</button>
                 <button data-tool="fill" type="button" title="Đổ màu (G)" class="tool-btn px-2.5 py-1.5 rounded-xl bg-white/10 text-white text-xs font-bold">🪣</button>
@@ -693,7 +581,7 @@
                 <button data-tool="eyedrop" type="button" title="Hút màu" class="tool-btn px-2.5 py-1.5 rounded-xl bg-white/10 text-white text-xs font-bold">💉</button>
               </div>
 
-              <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-1 shrink-0">
                 <!-- Quick Size Dots -->
                 <button data-size="4" type="button" class="size-dot w-6 h-6 rounded-lg bg-white/10 flex items-center justify-center"><span class="w-1.5 h-1.5 rounded-full bg-white"></span></button>
                 <button data-size="9" type="button" class="size-dot w-6 h-6 rounded-lg bg-sky-400/30 border border-sky-400 flex items-center justify-center"><span class="w-2.5 h-2.5 rounded-full bg-white"></span></button>
@@ -704,9 +592,10 @@
               </div>
             </div>
 
-            <div class="flex items-center gap-1.5 flex-wrap pt-1.5 border-t border-white/10">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1.5 border-t border-white/10">
+              
               <input id="drawColorWheel" type="color" value="#0f172a" title="Vòng tròn màu" class="w-6 h-6 shrink-0 mr-1" />
-              <div id="drawPalette" class="flex items-center gap-1.5 flex-wrap"></div>
+              <div id="drawPalette" class="flex items-center gap-1.5 shrink-0"></div>
             </div>
           </div>
 
@@ -720,7 +609,7 @@
         </div>
 
         <!-- Right: Guess & Chat Box -->
-        <div class="lg:col-span-3 glass-card rounded-2xl p-3 flex flex-col gap-2 order-3">
+        <div id="colChat" class="lg:col-span-3 glass-card rounded-2xl p-3 flex flex-col gap-2 order-3">
           <h3 class="text-xs font-black uppercase tracking-wider text-slate-400 px-1">💬 Đoán Từ & Chat</h3>
           <div id="gameChatLog" class="flex-1 min-h-[120px] max-h-[240px] lg:max-h-[380px] overflow-y-auto custom-scroll space-y-1.5 pr-1 text-xs"></div>
           <form id="gameChatForm" class="flex gap-1.5">
@@ -831,7 +720,7 @@
     const AV_COLORS = ['#38bdf8', '#f472b6', '#a78bfa', '#34d399', '#fbbf24', '#fb7185', '#60a5fa', '#f97316', '#2dd4bf', '#e879f9', '#facc15', '#4ade80'];
     const BOT_NAMES = ['Bot Picasso', 'Bot Mèo Nguệch', 'Bot Nét Mượt', 'Bot Tay Run', 'Bot Thần Bút', 'Bot Bút Chì', 'Bot Tẩy Trắng', 'Bot Cọ Lông', 'Bot Vẽ Bậy', 'Bot Họa Sĩ', 'Bot Sơn Dầu'];
     const MQTT_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
-    const TOPIC_PREFIX = 'skribbl_vn_v16';
+    const TOPIC_PREFIX = 'skribbl_vn_v163';
     const DIR_TOPIC = `${TOPIC_PREFIX}/lobby_directory`;
 
     function getPersistentId() {
@@ -859,7 +748,7 @@
       mqttConnected: false,
       sfxMuted: false,
 
-      settings: { rounds: 3, drawTime: 60, lang: 'vi', hints: 2, recessEnabled: true, onlyCustomWords: false, customWords: [] },
+      settings: { rounds: 3, drawTime: 60, lang: 'vi', hints: 2, recessTime: 35, recessEnabled: true, onlyCustomWords: false, customWords: [] },
       players: {},
       phase: 'home',
       turnOrder: [],
@@ -879,7 +768,7 @@
       keys: {},
       isTouchDevice: ('ontouchstart' in window) || (navigator.maxTouchPoints > 0),
       joyMove: { active: false, touchId: null, baseX: 80, baseY: 0, curX: 80, curY: 0, dx: 0, dy: 0 },
-      joyBtns: { act: { x: 0, y: 0, r: 32, label: 'DÙNG/LEO', color: '#38bdf8', pressed: false }, jump: { x: 0, y: 0, r: 28, label: 'NHẢY/XUỐNG', color: '#f472b6', pressed: false } },
+      joyBtns: { act: { x: 0, y: 0, r: 30, label: 'DÙNG', color: '#10b981', pressed: false }, thr: { x: 0, y: 0, r: 24, label: 'NÉM', color: '#f43f5e', pressed: false }, jump: { x: 0, y: 0, r: 26, label: 'NHẢY', color: '#f59e0b', pressed: false } },
       revealedIndices: [],
       guessedMap: {},
       turnStartTime: 0,
@@ -897,7 +786,7 @@
       netBatchPts: [],
       netFlushTimer: null,
       activeStrokeId: 0,
-      remoteStrokeLastPt: {}, remoteStrokePrevMid: {}, remoteStrokeSeq: {}, netBatchSeq: 0, selectedThrow: 'tomato', lastThrowAt: 0, playerSplats: {}, thrownProps: [], bananaProjectiles: [], balloonProjectiles: [], recessCount: 0, mg: null, podium3d: null, currentTurnReactions: 0,
+      remoteStrokeLastPt: {}, remoteStrokePrevMid: {}, remoteStrokeSeq: {}, netBatchSeq: 0, selectedThrow: 'tomato', lastThrowAt: 0, playerSplats: {}, thrownProps: [], bananaProjectiles: [], balloonProjectiles: [], recessCount: 0, usedMinigames: [], mg: null, podium3d: null, currentTurnReactions: 0, mg3dGroup: null,
       startX: 0, startY: 0, lastX: 0, lastY: 0,
       snapshotBeforeShape: null,
       undoStack: [],
@@ -1764,10 +1653,6 @@
           if (!state.isHost) { state.players = msg.players; triggerEndGameWalkout(msg.players); }
           break;
         }
-        case 'start_minigame': { if (!state.isHost) startMinigameClient(msg); break; }
-        case 'mg_act': { if (state.isHost && state.mg) handleMinigameAction(msg.pid, msg.act); break; }
-        case 'mg_sync': { if (!state.isHost && state.mg) applyMinigameSync(msg); break; }
-        case 'mg_end': { if (!state.isHost) finishMinigameClient(msg); break; }
         case 'react': { spawnCanvasReact(msg.emoji); break; }
         case 'throw_item': { launchThrowAnim(msg.fromId, msg.toId, msg.kind); break; }
         case 'play_again': { if (!state.isHost) resetToLobby(); break; }
@@ -1796,6 +1681,7 @@
         drawTime: parseInt($('selDrawTime').value, 10) || 60,
         lang: $('selLang').value || 'vi',
         hints: parseInt($('selHints').value, 10) || 2,
+        recessTime: parseInt($('selRecessTime')?.value, 10) || 35,
         recessEnabled: $('chkRecessEnabled') ? $('chkRecessEnabled').checked : true,
         onlyCustomWords: false, customWords: []
       };
@@ -1862,7 +1748,7 @@
     function renderLobby() {
       $('lobbyRoomCode').textContent = state.roomCode;
       const langMap = { vi: 'Tiếng Việt', en: 'English', mix: 'Việt + Anh' };
-      $('lobbySettingsText').textContent = `${state.settings.rounds} Vòng • ${state.settings.drawTime}s/lượt • ${langMap[state.settings.lang] || 'Việt'} • ${state.settings.recessEnabled !== false ? '🔔 Ra chơi 3D' : '⚡ Không ra chơi'}`;
+      $('lobbySettingsText').textContent = `${state.settings.rounds} Vòng • ${state.settings.drawTime}s/lượt • ${langMap[state.settings.lang] || 'Việt'} • ${state.settings.recessEnabled !== false ? `🔔 Ra chơi ${state.settings.recessTime || 35}s` : '⚡ Không ra chơi'}`;
       const list = Object.values(state.players);
       $('lobbyPlayerCount').textContent = list.length;
 
@@ -1903,6 +1789,7 @@
           $('selDrawTime').value = String(state.settings.drawTime);
           $('selLang').value = state.settings.lang;
           $('selHints').value = String(state.settings.hints);
+          if ($('selRecessTime')) $('selRecessTime').value = String(state.settings.recessTime || 35);
           if ($('chkRecessEnabled')) $('chkRecessEnabled').checked = (state.settings.recessEnabled !== false);
         }
       }
@@ -1915,11 +1802,12 @@
       state.settings.drawTime = parseInt($('selDrawTime').value, 10) || 60;
       state.settings.lang = $('selLang').value || 'vi';
       state.settings.hints = parseInt($('selHints').value, 10) || 0;
+      if ($('selRecessTime')) state.settings.recessTime = parseInt($('selRecessTime').value, 10) || 35;
       if ($('chkRecessEnabled')) state.settings.recessEnabled = $('chkRecessEnabled').checked;
       renderLobby();
       sendNet('room_sync', { hostId: state.hostId, settings: state.settings, players: state.players, phase: state.phase });
     }
-    ['selRounds', 'selDrawTime', 'selLang', 'selHints', 'chkRecessEnabled'].forEach(id => {
+    ['selRounds', 'selDrawTime', 'selLang', 'selHints', 'selRecessTime', 'chkRecessEnabled'].forEach(id => {
       if ($(id)) $(id).addEventListener('change', syncLobbySettingsFromHost);
     });
 
@@ -1990,7 +1878,8 @@
 
       Object.values(state.players).forEach(p => { p.score = 0; });
       state.turnOrder = Object.keys(state.players);
-      state.currentRound = 1; state.turnIdx = 0; state.recessCount = 0; state.gallery = []; $('gameChatLog').innerHTML = '';
+      state.currentRound = 1; state.turnIdx = 0; state.recessCount = 0; state.gallery = [];
+      tryRequestLandscapeFullscreen(); $('gameChatLog').innerHTML = '';
       sendNet('start_countdown', { turnOrder: state.turnOrder, settings: state.settings });
       runClassCountdown(state.turnOrder);
     });
@@ -2051,6 +1940,8 @@
       $('turnEndOverlay').classList.add('hidden');
       const isMe = (drawerId === state.myId);
       $('drawerToolbar').classList.toggle('hidden', !isMe);
+      $('drawCanvas').classList.toggle('touch-none', isMe);
+      $('drawCanvas').classList.toggle('touch-pan-y', !isMe);
       $('viewerReactBar').classList.toggle('hidden', isMe);
 
       if (isMe) {
@@ -2937,13 +2828,27 @@
       // 12 student desks + chair backs
       ...SEATS.map(s => ({ x: s.x, z: s.z - 0.65, hw: 0.72, hd: 0.43 })),
       ...SEATS.map(s => ({ x: s.x, z: s.z + 0.34, hw: 0.36, hd: 0.14 })),
-      // Teacher's desk
+      // Podium (Bục giảng) + Teacher's desk
+      { x: 0.0, z: -5.2, hw: 5.75, hd: 1.30 },
       { x: -4.2, z: -4.8, hw: 1.22, hd: 0.60 },
       // Bookshelf on right wall
       { x: 9.3, z: -2.5, hw: 0.50, hd: 1.78 },
       // Classroom corner plant / trash bin
       { x: 8.6, z: -5.8, hw: 0.48, hd: 0.48 }
     ];
+
+    function tryRequestLandscapeFullscreen() {
+      if (!state.isTouchDevice && window.innerWidth > 900) return;
+      try {
+        const el = document.documentElement;
+        if (!document.fullscreenElement && el.requestFullscreen) {
+          el.requestFullscreen().catch(() => {});
+        }
+        if (screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock('landscape').catch(() => {});
+        }
+      } catch (_) {}
+    }
 
     function checkRotateHint() {
       const hint = $('rotatePhoneHint'); if (!hint) return;
@@ -2954,7 +2859,7 @@
       }
     }
     window.addEventListener('resize', checkRotateHint);
-    if ($('btnDismissRotate')) $('btnDismissRotate').addEventListener('click', () => { state._dismissedRotate = true; $('rotatePhoneHint').classList.add('hidden'); });
+    if ($('btnDismissRotate')) $('btnDismissRotate').addEventListener('click', () => { state._dismissedRotate = true; $('rotatePhoneHint').classList.add('hidden'); tryRequestLandscapeFullscreen(); });
 
     function setClassroomVisualMode(mode) {
       state.classroomMode = mode;
@@ -2989,8 +2894,8 @@
       if (!canvas || typeof THREE === 'undefined') return;
       let renderer = null;
       try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); } catch (_) { return; }
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
-      renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.15));
+      renderer.shadowMap.enabled = !state.isTouchDevice; renderer.shadowMap.type = THREE.BasicShadowMap;
 
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0xbae6fd);
@@ -3242,30 +3147,21 @@
       sendNet('start_recess', { items: spots, recessCount: state.recessCount });
       enterRecessPhase(spots, state.recessCount);
 
-      const triggerMinigame = (state.settings.rounds === 3 && state.recessCount === 2)
-        || (state.settings.rounds === 5 && state.recessCount === 4)
-        || (state.recessCount === 2 && state.settings.rounds === 4);
-      if (triggerMinigame) {
-        setTimeout(() => {
-          if (state.phase === 'game' && state.classroomMode === 'recess') hostPickAndStartMinigame();
-        }, 1200);
-      }
     }
 
     function enterRecessPhase(items, rCount = 1) {
       clearAllTimers();
       clearRecessEntities();
       state.recessCount = rCount;
-      state.mg = null;
-      if ($('minigameOverlay')) $('minigameOverlay').classList.add('hidden');
       setClassroomVisualMode('recess');
       playSfx('bell');
       $('recessPhaseBadge').textContent = '🔔 GIỜ RA CHƠI! (Shift Chạy • Space Nhảy • E Dùng • Q Ném)';
-      state.recessTimeLeft = 35;
-      $('recessTimerPill').textContent = '35s';
+      const rDur = state.settings.recessTime || 35;
+      state.recessTimeLeft = rDur;
+      $('recessTimerPill').textContent = `${rDur}s`;
       Object.values(state.players).forEach(p => {
         p.isSitting = false; p.holding = null; p.ridingId = null; p.riderId = null;
-        p.slipTimer = 0; p.headInflateTimer = 0; p.headInflateBoost = 0; p.bananaCd = 0; p.swingTimer = 0; p.recoilTimer = 0;
+        p.slipTimer = 0; p.slipVx = 0; p.slipVz = 0; p.slipRollAngle = 0; p.slipRollDir = 0; p.headInflateTimer = 0; p.headInflateBoost = 0; p.bananaCd = 0; p.gloveCd = 0; p.swingTimer = 0; p.recoilTimer = 0; p.castTimer = 0;
         p.y = 0; p.vy = 0;
         const seat = SEATS[p.seatIdx];
         if (seat) { p.x = seat.x; p.z = seat.z + 0.1; p.tx = p.x; p.tz = p.z; p.ty = 0; }
@@ -3284,8 +3180,6 @@
     }
 
     function triggerRecessReturn() {
-      state.mg = null;
-      if ($('minigameOverlay')) $('minigameOverlay').classList.add('hidden');
       if (state.recessTimerInterval) { clearInterval(state.recessTimerInterval); state.recessTimerInterval = null; }
       playSfx('bell');
       setClassroomVisualMode('recess_return');
@@ -3412,17 +3306,20 @@
         return;
       }
       if (p.holding === 'air_hammer') {
-        p.swingTimer = 0.36;
-        const target = Object.values(state.players).find(o => o.id !== p.id && Math.hypot(o.x - p.x, o.z - p.z) < 2.45);
-        if (target) {
-          target.headInflateBoost = Math.min(0.35, (target.headInflateBoost || 0) + 0.05);
-          target.headInflateTimer = 15.0;
-          playSfx('boing');
-          const pct = Math.round(target.headInflateBoost * 100);
-          state.recessFloatingTexts.push({ text: `🔨 BỐP! Đầu ${target.name} +${pct}%`, life: 1.1, color: '#f472b6' });
-        } else {
-          playSfx('whoosh');
-        }
+        if ((p.swingTimer || 0) > 0) return;
+        p.swingTimer = 0.40;
+        playSfx('whoosh');
+        setTimeout(() => {
+          if (state.classroomMode !== 'recess') return;
+          const target = Object.values(state.players).find(o => o.id !== p.id && Math.hypot(o.x - p.x, o.z - p.z) < 2.45);
+          if (target) {
+            target.headInflateBoost = Math.min(0.35, (target.headInflateBoost || 0) + 0.05);
+            target.headInflateTimer = 15.0;
+            playSfx('boing');
+            const pct = Math.round(target.headInflateBoost * 100);
+            state.recessFloatingTexts.push({ text: `🔨 BỐP! Đầu ${target.name} +${pct}%`, life: 1.1, color: '#f472b6' });
+          }
+        }, 150);
         return;
       }
       if (p.holding === 'water_balloon') {
@@ -3433,17 +3330,28 @@
         return;
       }
       if (p.holding === 'spring_glove') {
-        p.swingTimer = 0.32;
-        const target = Object.values(state.players).find(o => o.id !== p.id && Math.hypot(o.x - p.x, o.z - p.z) < 2.5);
-        if (target) {
-          const ang = Math.atan2(target.x - p.x, target.z - p.z);
-          moveClassroomCollision(target, target.x + Math.sin(ang) * 2.8, target.z + Math.cos(ang) * 2.8);
-          target.slipTimer = 1.1;
-          playSfx('boom');
-          state.recessFloatingTexts.push({ text: `🥊 ĐẤM BAY ${target.name}!`, life: 1.1, color: '#ef4444' });
-        } else {
-          playSfx('whoosh');
+        if ((p.gloveCd || 0) > 0) {
+          playSfx('click');
+          state.recessFloatingTexts.push({ text: `🥊 Hồi chiêu (${p.gloveCd.toFixed(1)}s)...`, life: 0.7, color: '#94a3b8' });
+          return;
         }
+        p.gloveCd = 4.5;
+        p.swingTimer = 0.42;
+        setTimeout(() => {
+          if (state.classroomMode !== 'recess') return;
+          const target = Object.values(state.players).find(o => o.id !== p.id && Math.hypot(o.x - p.x, o.z - p.z) < 2.55);
+          if (target) {
+            const ang = Math.atan2(target.x - p.x, target.z - p.z);
+            target.slipTimer = 1.8;
+            target.slipRollDir = ang;
+            target.slipVx = Math.sin(ang) * 6.5;
+            target.slipVz = Math.cos(ang) * 6.5;
+            playSfx('boom');
+            state.recessFloatingTexts.push({ text: `🥊 ĐẤM BAY ${target.name}!`, life: 1.1, color: '#ef4444' });
+          } else {
+            playSfx('whoosh');
+          }
+        }, 120);
         return;
       }
 
@@ -3530,7 +3438,11 @@
           }
           if (me.slipTimer > 0) {
             me.slipTimer = Math.max(0, me.slipTimer - dt);
-            me.rotY += 12 * dt;
+            me.slipRollAngle = (me.slipRollAngle || 0) + 11 * dt;
+            if (me.slipVx || me.slipVz) {
+              moveClassroomCollision(me, me.x + me.slipVx * dt, me.z + me.slipVz * dt);
+              me.slipVx *= Math.exp(-2.8 * dt); me.slipVz *= Math.exp(-2.8 * dt);
+            }
             me.isMoving = false;
           } else if (!me.ridingId) {
             let dx = state.joyMove.dx, dz = state.joyMove.dy;
@@ -3549,8 +3461,10 @@
               me.isMoving = false;
             }
           }
-          if (state.mqttConnected && now - (state.lastRecessMove || 0) > 65) {
+          const mvKey = `${me.x.toFixed(2)}|${(me.y || 0).toFixed(2)}|${me.z.toFixed(2)}|${me.rotY.toFixed(2)}|${me.isMoving ? 1 : 0}`;
+          if (state.mqttConnected && now - (state.lastRecessMove || 0) > 100 && mvKey !== state._lastMvKey) {
             state.lastRecessMove = now;
+            state._lastMvKey = mvKey;
             sendNet('recess_move', { pid: state.myId, x: Number(me.x.toFixed(2)), y: Number((me.y || 0).toFixed(2)), z: Number(me.z.toFixed(2)), rotY: Number(me.rotY.toFixed(2)), mv: me.isMoving });
           }
         }
@@ -3607,6 +3521,7 @@
         if (state.isHost) {
           Object.values(state.players).forEach(p => {
             if (p.bananaCd > 0) p.bananaCd = Math.max(0, p.bananaCd - dt);
+            if (p.gloveCd > 0) p.gloveCd = Math.max(0, p.gloveCd - dt);
             if (p.headInflateTimer > 0) { p.headInflateTimer = Math.max(0, p.headInflateTimer - dt); if (p.headInflateTimer === 0) p.headInflateBoost = 0; }
             if (p.slipTimer > 0 && p.id !== state.myId) p.slipTimer = Math.max(0, p.slipTimer - dt);
             if (p.isBot && !p.ridingId && p.slipTimer <= 0) {
@@ -3620,6 +3535,9 @@
               const hitPeel = state.bananaPeels.find(bp => bp.ownerId !== p.id && Math.hypot(bp.x - p.x, bp.z - p.z) < 0.72);
               if (hitPeel) {
                 p.slipTimer = 3.0;
+                p.slipRollDir = p.rotY || 0;
+                p.slipVx = Math.sin(p.slipRollDir) * 5.2;
+                p.slipVz = Math.cos(p.slipRollDir) * 5.2;
                 if (c3.scene) { c3.scene.remove(hitPeel.mesh); AssetManager.disposeObject(hitPeel.mesh); }
                 state.bananaPeels = state.bananaPeels.filter(x => x.id !== hitPeel.id);
                 playSfx('slip');
@@ -3655,7 +3573,7 @@
         Object.values(state.players).forEach(p => {
           if (p.ridingId && state.players[p.ridingId]) {
             const carrier = state.players[p.ridingId];
-            p.x = carrier.x; p.z = carrier.z; p.y = carrier.y || 0;
+            p.x = carrier.x; p.z = carrier.z; p.y = carrier.y || 0; p.rotY = carrier.rotY || 0;
           }
         });
       }
@@ -3670,9 +3588,14 @@
         const carrier = p.ridingId ? state.players[p.ridingId] : null;
         const baseY = carrier ? ((carrier.headInflateTimer > 0) ? 2.55 : 1.75) + (carrier.y || 0) : (p.y || 0);
         if (p.slipTimer > 0) {
-          m.position.set(p.x, 0.32 + Math.abs(Math.sin(now * 0.015)) * 0.14, p.z);
-          m.rotation.set(Math.PI / 2, p.rotY || 0, now * 0.009);
+          p.slipRollAngle = (p.slipRollAngle || 0) + 10 * dt;
+          m.rotation.order = 'YXZ';
+          m.position.set(p.x, 0.34, p.z);
+          m.rotation.set(Math.PI / 2, p.slipRollDir || p.rotY || 0, p.slipRollAngle);
+          ud.leftArm.shoulder.rotation.x = -1.6; ud.rightArm.shoulder.rotation.x = -1.6;
+          ud.leftLeg.rotation.x = 0.4; ud.rightLeg.rotation.x = -0.4;
         } else {
+          m.rotation.order = 'XYZ';
           m.position.set(p.x, baseY, p.z);
           m.rotation.set(0, p.rotY || 0, 0);
         }
@@ -3725,7 +3648,7 @@
             banana_gun: (me.bananaCd || 0) > 0 ? `🍌 Nạp đạn (${me.bananaCd.toFixed(1)}s)` : '🍌 Súng Chuối (Sẵn sàng)',
             air_hammer: '🔨 Búa Hơi (+5% Đầu)',
             water_balloon: '🎈 Bóng Nước',
-            spring_glove: '🥊 Găng Lò Xo'
+            spring_glove: (me.gloveCd || 0) > 0 ? `🥊 Hồi chiêu (${me.gloveCd.toFixed(1)}s)` : '🥊 Găng Lò Xo (Sẵn sàng)'
           };
           hp.textContent = (lblMap[me.holding] || me.holding) + ' [Q ném]';
         } else hp.classList.add('hidden');
@@ -3758,17 +3681,29 @@
             octx.fillStyle = ft.color || '#facc15'; octx.fillText(ft.text, oc.width / 2, oc.height * 0.25 - (1 - ft.life) * 35);
             octx.restore();
           }
-          if (state.isTouchDevice || oc.width < 760) {
-            const jm = state.joyMove; jm.baseX = 80; jm.baseY = oc.height - 78; if (!jm.active) { jm.curX = jm.baseX; jm.curY = jm.baseY; }
-            octx.strokeStyle = 'rgba(255,255,255,0.4)'; octx.lineWidth = 3; octx.fillStyle = 'rgba(9,13,30,0.45)';
+          if (state.isTouchDevice || oc.width < 820) {
+            const jm = state.joyMove; jm.baseX = 76; jm.baseY = oc.height - 74;
+            if (!jm.active) { jm.curX = jm.baseX; jm.curY = jm.baseY; }
+            const baseGrad = octx.createRadialGradient(jm.baseX, jm.baseY, 8, jm.baseX, jm.baseY, 48);
+            baseGrad.addColorStop(0, 'rgba(56, 189, 248, 0.22)');
+            baseGrad.addColorStop(1, 'rgba(15, 23, 42, 0.72)');
+            octx.fillStyle = baseGrad; octx.strokeStyle = '#38bdf8'; octx.lineWidth = 3;
             octx.beginPath(); octx.arc(jm.baseX, jm.baseY, 48, 0, Math.PI * 2); octx.fill(); octx.stroke();
-            octx.fillStyle = '#38bdf8'; octx.beginPath(); octx.arc(jm.curX, jm.curY, 20, 0, Math.PI * 2); octx.fill();
-            const ba = state.joyBtns.act; ba.x = oc.width - 70; ba.y = oc.height - 68; ba.label = 'DÙNG [E]';
-            const bj = state.joyBtns.jump; bj.x = oc.width - 142; bj.y = oc.height - 58; bj.label = 'NHẢY';
-            [ba, bj].forEach(b => {
-              octx.fillStyle = b.pressed ? b.color : 'rgba(9,13,30,0.6)'; octx.strokeStyle = b.color; octx.lineWidth = 3;
+            const knobGrad = octx.createLinearGradient(jm.curX - 20, jm.curY - 20, jm.curX + 20, jm.curY + 20);
+            knobGrad.addColorStop(0, '#38bdf8'); knobGrad.addColorStop(1, '#a855f7');
+            octx.fillStyle = knobGrad; octx.strokeStyle = '#ffffff'; octx.lineWidth = 2.5;
+            octx.beginPath(); octx.arc(jm.curX, jm.curY, 21, 0, Math.PI * 2); octx.fill(); octx.stroke();
+
+            const ba = state.joyBtns.act; ba.x = oc.width - 62; ba.y = oc.height - 70;
+            const bj = state.joyBtns.jump; bj.x = oc.width - 128; bj.y = oc.height - 52;
+            const bt = state.joyBtns.thr; bt.x = oc.width - 120; bt.y = oc.height - 114;
+            const btnsToDraw = me.holding ? [ba, bj, bt] : [ba, bj];
+            btnsToDraw.forEach(b => {
+              octx.fillStyle = b.pressed ? b.color : 'rgba(15, 23, 42, 0.78)';
+              octx.strokeStyle = b.color; octx.lineWidth = 3;
               octx.beginPath(); octx.arc(b.x, b.y, b.r, 0, Math.PI * 2); octx.fill(); octx.stroke();
-              octx.fillStyle = '#fff'; octx.font = 'bold 9px Inter, sans-serif'; octx.textAlign = 'center'; octx.textBaseline = 'middle'; octx.fillText(b.label, b.x, b.y);
+              octx.fillStyle = '#ffffff'; octx.font = '900 10px Inter, sans-serif';
+              octx.textAlign = 'center'; octx.textBaseline = 'middle'; octx.fillText(b.label, b.x, b.y);
             });
           }
         }
@@ -3817,6 +3752,9 @@
           if (Math.hypot(tx - state.joyBtns.act.x, ty - state.joyBtns.act.y) <= 44) {
             state.joyBtns.act.pressed = true;
             if (state.isHost) handleRecessAction(me, 'act'); else sendNet('recess_act', { pid: state.myId, kind: 'act' });
+          } else if (me.holding && Math.hypot(tx - state.joyBtns.thr.x, ty - state.joyBtns.thr.y) <= 32) {
+            state.joyBtns.thr.pressed = true;
+            if (state.isHost) handleRecessAction(me, 'throw'); else sendNet('recess_act', { pid: state.myId, kind: 'throw' });
           } else if (Math.hypot(tx - state.joyBtns.jump.x, ty - state.joyBtns.jump.y) <= 40) {
             state.joyBtns.jump.pressed = true;
             if (state.isHost) handleRecessAction(me, 'jump'); else sendNet('recess_act', { pid: state.myId, kind: 'jump' });
@@ -3834,320 +3772,11 @@
         Array.from(e.changedTouches).forEach(t => {
           if (state.joyMove.active && t.identifier === state.joyMove.touchId) { state.joyMove.active = false; state.joyMove.dx = 0; state.joyMove.dy = 0; }
         });
-        state.joyBtns.act.pressed = false; state.joyBtns.jump.pressed = false;
+        state.joyBtns.act.pressed = false; state.joyBtns.jump.pressed = false; state.joyBtns.thr.pressed = false;
       };
       recOv.addEventListener('touchend', endJoy); recOv.addEventListener('touchcancel', endJoy);
     }
 
-
-    // ==================== RECESS MINIGAMES (CẦU KÍNH, KÉO CO, TÁCH KẸO, ĐÈN ĐỎ ĐÈN XANH) ====================
-    function hostPickAndStartMinigame() {
-      if (!state.isHost) return;
-      const pIds = Object.keys(state.players);
-      const pool = (pIds.length % 2 === 0)
-        ? ['glass_bridge', 'tug_of_war', 'dalgona', 'red_light']
-        : ['glass_bridge', 'dalgona', 'red_light'];
-      const kind = pool[Math.floor(Math.random() * pool.length)];
-      const seed = Math.floor(Math.random() * 99999);
-      const payload = { kind, seed, players: pIds };
-      sendNet('start_minigame', payload);
-      startMinigameClient(payload);
-    }
-
-    function startMinigameClient(payload) {
-      const { kind, seed, players } = payload;
-      const mgOv = $('minigameOverlay');
-      if (mgOv) mgOv.classList.remove('hidden');
-      let rngState = seed || 12345;
-      const rand = () => { rngState = (rngState * 1664525 + 1013904223) % 4294967296; return rngState / 4294967296; };
-
-      const mg = { kind, players, done: false, status: {}, winners: [], startAt: performance.now(), timer: null };
-      players.forEach(pid => { mg.status[pid] = { step: 0, prog: 0, alive: true, finished: false, finishAt: 0, crack: 0, team: 0, streak: 0 }; });
-
-      if (kind === 'glass_bridge') {
-        mg.safeSide = Array.from({ length: 5 }, () => rand() < 0.5 ? 'L' : 'R');
-        $('mgTitle').textContent = '🪟 NHẢY CẦU KÍNH!';
-        $('mgDesc').textContent = 'Chọn Trái hoặc Phải qua 5 ô kính! Ai qua đích nhận ngay +100đ. Rơi hết cả lớp +15đ!';
-        mg.timeLeft = 18;
-      } else if (kind === 'tug_of_war') {
-        players.forEach((pid, i) => { mg.status[pid].team = (i % 2 === 0) ? 0 : 1; });
-        mg.rope = 0; // -100 Team Đỏ wins, +100 Team Xanh wins
-        mg.countdown = 3;
-        mg.cursor = 50; mg.dir = 1;
-        $('mgTitle').textContent = '🪢 KÉO CO ĐỒNG ĐỘI!';
-        $('mgDesc').textContent = 'Đếm ngược 3s rồi căn thanh chạy vào vùng XANH để kéo! Sau 20s chưa phân thắng bại dây sẽ ĐỨT PHỰT (Hòa +15đ)!';
-        mg.timeLeft = 23;
-      } else if (kind === 'dalgona') {
-        const shapes = ['⭐ Ngôi Sao', '☂️ Chiếc Ô', '🔺 Tam Giác', '⚪ Hình Tròn'];
-        mg.shape = shapes[Math.floor(rand() * shapes.length)];
-        $('mgTitle').textContent = `🍪 TÁCH KẸO (${mg.shape})!`;
-        $('mgDesc').textContent = 'Bấm nhịp nhàng để tách kẹo tới 100% mà không làm nứt! Top 1/2/3/4 nhận +100/80/50/20đ!';
-        mg.timeLeft = 18;
-      } else if (kind === 'red_light') {
-        mg.light = 'green';
-        mg.lightTick = 0;
-        $('mgTitle').textContent = '🚦 ĐÈN ĐỎ ĐÈN XANH!';
-        $('mgDesc').textContent = 'Giữ nút CHẠY khi ĐÈN XANH, DỪNG NGAY khi ĐÈN ĐỎ! Về đích 100m nhanh nhất nhận +100/80/50/20đ!';
-        mg.timeLeft = 20;
-      }
-      state.mg = mg;
-      renderMinigameUI();
-
-      if (state.isHost) {
-        mg.timer = setInterval(() => runHostMinigameTick(), 100);
-      }
-    }
-
-    function sendMgAct(act) {
-      if (!state.mg || state.mg.done) return;
-      if (state.isHost) handleMinigameAction(state.myId, act);
-      else sendNet('mg_act', { pid: state.myId, act });
-    }
-
-    function handleMinigameAction(pid, act) {
-      const mg = state.mg; if (!mg || mg.done) return;
-      const st = mg.status[pid]; if (!st || !st.alive || st.finished) return;
-
-      if (mg.kind === 'glass_bridge') {
-        const side = act.side;
-        if (mg.safeSide[st.step] === side) {
-          st.step++;
-          if (pid === state.myId) playSfx('correct');
-          if (st.step >= 5) { st.finished = true; st.finishAt = Date.now(); mg.winners.push(pid); }
-        } else {
-          st.alive = false;
-          if (pid === state.myId) playSfx('boom');
-        }
-      } else if (mg.kind === 'tug_of_war') {
-        if (mg.countdown > 0) return;
-        const zoneW = Math.max(10, 30 - (st.streak || 0) * 3);
-        const half = zoneW / 2;
-        if (Math.abs(act.val - 50) <= half) {
-          st.streak = (st.streak || 0) + 1;
-          mg.rope += (st.team === 0 ? -14 : 14);
-          if (pid === state.myId) playSfx('correct');
-        } else {
-          st.streak = 0;
-          if (pid === state.myId) playSfx('click');
-        }
-      } else if (mg.kind === 'dalgona') {
-        if (act.careful) {
-          st.prog = Math.min(100, st.prog + 12);
-          st.crack = Math.min(100, st.crack + (Math.random() < 0.2 ? 12 : 4));
-        } else {
-          st.prog = Math.min(100, st.prog + 22);
-          st.crack = Math.min(100, st.crack + 28);
-        }
-        if (st.crack >= 100) {
-          st.alive = false;
-          if (pid === state.myId) playSfx('boom');
-        } else if (st.prog >= 100) {
-          st.finished = true; st.finishAt = Date.now(); mg.winners.push(pid);
-          if (pid === state.myId) playSfx('correct');
-        }
-      } else if (mg.kind === 'red_light') {
-        if (mg.light === 'red') {
-          st.alive = false;
-          if (pid === state.myId) playSfx('boom');
-        } else {
-          st.prog = Math.min(100, st.prog + 10);
-          if (st.prog >= 100) {
-            st.finished = true; st.finishAt = Date.now(); mg.winners.push(pid);
-            if (pid === state.myId) playSfx('correct');
-          }
-        }
-      }
-    }
-
-    function runHostMinigameTick() {
-      const mg = state.mg; if (!mg || mg.done) return;
-      mg.timeLeft = Math.max(0, mg.timeLeft - 0.1);
-
-      // AI Bot actions
-      mg.players.forEach(pid => {
-        const p = state.players[pid], st = mg.status[pid];
-        if (!p || !p.isBot || !st || !st.alive || st.finished) return;
-        if (mg.kind === 'glass_bridge' && Math.random() < 0.08) {
-          handleMinigameAction(pid, { side: Math.random() < 0.55 ? mg.safeSide[st.step] : (mg.safeSide[st.step] === 'L' ? 'R' : 'L') });
-        } else if (mg.kind === 'tug_of_war' && mg.countdown <= 0 && Math.random() < 0.14) {
-          handleMinigameAction(pid, { val: Math.random() < 0.65 ? 50 : 20 });
-        } else if (mg.kind === 'dalgona' && Math.random() < 0.14) {
-          handleMinigameAction(pid, { careful: Math.random() < 0.8 });
-        } else if (mg.kind === 'red_light' && mg.light === 'green' && Math.random() < 0.18) {
-          handleMinigameAction(pid, { move: true });
-        }
-      });
-
-      if (mg.kind === 'tug_of_war') {
-        if (mg.countdown > 0) mg.countdown = Math.max(0, mg.countdown - 0.1);
-        if (Math.abs(mg.rope) >= 100) { endHostMinigame(mg.rope < 0 ? 'team0' : 'team1'); return; }
-        if (mg.timeLeft <= 0) { endHostMinigame('snap'); return; }
-      } else {
-        if (mg.kind === 'red_light') {
-          mg.lightTick += 0.1;
-          if (mg.lightTick >= (mg.light === 'green' ? 2.4 : 1.6)) {
-            mg.lightTick = 0;
-            mg.light = mg.light === 'green' ? 'red' : 'green';
-          }
-        }
-        const allDone = mg.players.every(pid => !mg.status[pid].alive || mg.status[pid].finished);
-        if (allDone || mg.timeLeft <= 0) { endHostMinigame('done'); return; }
-      }
-
-      const syncPkg = { timeLeft: Number(mg.timeLeft.toFixed(1)), status: mg.status, rope: mg.rope || 0, countdown: Number((mg.countdown || 0).toFixed(1)), light: mg.light || 'green', winners: mg.winners };
-      sendNet('mg_sync', syncPkg);
-      applyMinigameSync(syncPkg);
-    }
-
-    function applyMinigameSync(msg) {
-      const mg = state.mg; if (!mg) return;
-      mg.timeLeft = msg.timeLeft; mg.status = msg.status;
-      if (msg.rope !== undefined) mg.rope = msg.rope;
-      if (msg.countdown !== undefined) mg.countdown = msg.countdown;
-      if (msg.light !== undefined) mg.light = msg.light;
-      if (msg.winners) mg.winners = msg.winners;
-      renderMinigameUI();
-    }
-
-    function endHostMinigame(reason) {
-      const mg = state.mg; if (!mg || mg.done) return;
-      mg.done = true;
-      if (mg.timer) { clearInterval(mg.timer); mg.timer = null; }
-      let summary = '';
-      if (mg.kind === 'glass_bridge') {
-        if (mg.winners.length > 0) {
-          mg.winners.forEach(pid => { if (state.players[pid]) state.players[pid].score += 100; });
-          summary = `🎉 ${mg.winners.map(id => state.players[id]?.name).join(', ')} qua cầu (+100đ)!`;
-        } else {
-          mg.players.forEach(pid => { if (state.players[pid]) state.players[pid].score += 15; });
-          summary = '💥 Cả lớp rơi cầu! Mỗi người +15đ an ủi!';
-        }
-      } else if (mg.kind === 'tug_of_war') {
-        if (reason === 'snap') {
-          mg.players.forEach(pid => { if (state.players[pid]) state.players[pid].score += 15; });
-          summary = '💥 DÂY ĐỨT PHỰT! Hai đội hòa, mỗi người +15đ!';
-        } else {
-          const winTeam = reason === 'team0' ? 0 : 1;
-          mg.players.forEach(pid => { if (mg.status[pid]?.team === winTeam && state.players[pid]) state.players[pid].score += 100; });
-          summary = `🏆 ${winTeam === 0 ? 'Đội Đỏ' : 'Đội Xanh'} thắng Kéo Co (+100đ mỗi người)!`;
-        }
-      } else {
-        const tierPts = [100, 80, 50, 20];
-        if (mg.winners.length > 0) {
-          mg.winners.forEach((pid, idx) => {
-            const pts = tierPts[idx] || 15;
-            if (state.players[pid]) state.players[pid].score += pts;
-          });
-          summary = `🏆 ${mg.winners.map((id, i) => `${state.players[id]?.name} (+${tierPts[i] || 15}đ)`).join(' • ')}`;
-        } else {
-          mg.players.forEach(pid => { if (state.players[pid]) state.players[pid].score += 15; });
-          summary = '😅 Không ai về đích! Mỗi người +15đ an ủi!';
-        }
-      }
-      const pkg = { summary, players: state.players };
-      sendNet('mg_end', pkg);
-      finishMinigameClient(pkg);
-      setTimeout(() => {
-        if (state.phase === 'game' && state.isHost) {
-          sendNet('recess_end_bell', {});
-          triggerRecessReturn();
-        }
-      }, 2200);
-    }
-
-    function finishMinigameClient(msg) {
-      if (state.mg) state.mg.done = true;
-      if (msg.players) state.players = msg.players;
-      if ($('mgStatus')) $('mgStatus').textContent = msg.summary || 'Kết thúc Minigame!';
-      playSfx('fanfare');
-    }
-
-    function renderMinigameUI() {
-      const mg = state.mg; if (!mg) return;
-      $('mgTimerPill').textContent = `${Math.ceil(mg.timeLeft)}s`;
-      const stage = $('mgStage');
-      const meSt = mg.status[state.myId] || { alive: false, finished: false };
-
-      if (mg.kind === 'glass_bridge') {
-        const step = meSt.step || 0;
-        stage.innerHTML = `
-          <div class="text-sm font-black text-sky-300">Bước hiện tại: ${step} / 5</div>
-          <div class="flex gap-3">
-            <button id="mgGlassL" ${!meSt.alive || meSt.finished ? 'disabled' : ''} class="neon-btn px-6 py-4 rounded-2xl bg-cyan-500/20 border-2 border-cyan-400/60 text-white font-black text-sm disabled:opacity-40">⬅️ Kính Trái</button>
-            <button id="mgGlassR" ${!meSt.alive || meSt.finished ? 'disabled' : ''} class="neon-btn px-6 py-4 rounded-2xl bg-cyan-500/20 border-2 border-cyan-400/60 text-white font-black text-sm disabled:opacity-40">Kính Phải ➡️</button>
-          </div>
-          <div class="text-xs font-bold ${meSt.finished ? 'text-emerald-400' : !meSt.alive ? 'text-rose-400' : 'text-slate-300'}">
-            ${meSt.finished ? '🎉 Bạn đã qua cầu!' : !meSt.alive ? '💥 Bạn đã rơi xuống!' : 'Chọn ô kính an toàn để nhảy!'}
-          </div>`;
-        if ($('mgGlassL')) $('mgGlassL').onclick = () => sendMgAct({ side: 'L' });
-        if ($('mgGlassR')) $('mgGlassR').onclick = () => sendMgAct({ side: 'R' });
-      } else if (mg.kind === 'tug_of_war') {
-        if (!mg._barRaf && !mg.done) {
-          mg._barRaf = true;
-          const anim = () => {
-            if (!state.mg || state.mg.done || state.mg.kind !== 'tug_of_war') return;
-            state.mg.cursor += state.mg.dir * (2.2 + (meSt.streak || 0) * 0.35);
-            if (state.mg.cursor >= 100) { state.mg.cursor = 100; state.mg.dir = -1; }
-            if (state.mg.cursor <= 0) { state.mg.cursor = 0; state.mg.dir = 1; }
-            const curEl = $('mgTugCursor');
-            if (curEl) curEl.style.left = state.mg.cursor + '%';
-            requestAnimationFrame(anim);
-          };
-          requestAnimationFrame(anim);
-        }
-        const zoneW = Math.max(10, 30 - (meSt.streak || 0) * 3);
-        const ropePct = Math.max(0, Math.min(100, 50 + (mg.rope || 0) * 0.5));
-        stage.innerHTML = `
-          <div class="w-full space-y-2">
-            <div class="flex justify-between text-xs font-black"><span class="text-rose-400">🔴 Đội Đỏ</span><span class="text-sky-400">🔵 Đội Xanh</span></div>
-            <div class="relative w-full h-4 rounded-full bg-white/10 overflow-hidden">
-              <div class="absolute inset-y-0 left-0 bg-rose-500/40" style="width:${ropePct}%"></div>
-              <div class="absolute top-0 bottom-0 w-2 bg-amber-300" style="left:calc(${ropePct}% - 4px)"></div>
-            </div>
-          </div>
-          ${mg.countdown > 0
-            ? `<div class="text-3xl font-black text-amber-300">Chuẩn bị: ${Math.ceil(mg.countdown)}s</div>`
-            : `<div class="w-full space-y-2">
-                <div class="relative w-full h-7 rounded-xl bg-slate-900 border border-white/15 overflow-hidden">
-                  <div class="absolute inset-y-0 bg-emerald-500/55 border-x border-emerald-300" style="left:${50 - zoneW / 2}%;width:${zoneW}%"></div>
-                  <div id="mgTugCursor" class="absolute top-0 bottom-0 w-1.5 bg-white shadow" style="left:${mg.cursor}%"></div>
-                </div>
-                <button id="mgTugBtn" class="neon-btn w-full py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-sky-400 text-[#060813] font-black text-sm">💪 KÉO NGAY! (Đúng liên tiếp: ${meSt.streak || 0})</button>
-              </div>`}`;
-        if ($('mgTugBtn')) $('mgTugBtn').onclick = () => sendMgAct({ val: mg.cursor });
-      } else if (mg.kind === 'dalgona') {
-        stage.innerHTML = `
-          <div class="w-full space-y-1">
-            <div class="flex justify-between text-xs font-bold"><span>Tiến độ tách: ${meSt.prog || 0}%</span><span class="text-rose-300">Độ nứt: ${meSt.crack || 0}%</span></div>
-            <div class="w-full h-3 rounded-full bg-white/10 overflow-hidden"><div class="h-full bg-amber-400" style="width:${meSt.prog || 0}%"></div></div>
-            <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden"><div class="h-full bg-rose-500" style="width:${meSt.crack || 0}%"></div></div>
-          </div>
-          <div class="flex gap-3">
-            <button id="mgDalCare" ${!meSt.alive || meSt.finished ? 'disabled' : ''} class="neon-btn px-4 py-3 rounded-xl bg-emerald-500/25 border border-emerald-400 text-white font-black text-xs disabled:opacity-40">🪡 Tách Khéo (+12%)</button>
-            <button id="mgDalFast" ${!meSt.alive || meSt.finished ? 'disabled' : ''} class="neon-btn px-4 py-3 rounded-xl bg-amber-500/25 border border-amber-400 text-white font-black text-xs disabled:opacity-40">⚡ Tách Nhanh (+22%)</button>
-          </div>
-          <div class="text-xs font-bold ${meSt.finished ? 'text-emerald-400' : !meSt.alive ? 'text-rose-400' : 'text-slate-300'}">
-            ${meSt.finished ? '🎉 Tách kẹo thành công!' : !meSt.alive ? '💔 Kẹo bị vỡ rồi!' : 'Đừng để độ nứt chạm 100%!'}
-          </div>`;
-        if ($('mgDalCare')) $('mgDalCare').onclick = () => sendMgAct({ careful: true });
-        if ($('mgDalFast')) $('mgDalFast').onclick = () => sendMgAct({ careful: false });
-      } else if (mg.kind === 'red_light') {
-        const isGreen = mg.light === 'green';
-        stage.innerHTML = `
-          <div class="px-5 py-2 rounded-2xl text-lg font-black ${isGreen ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-400' : 'bg-rose-500/30 text-rose-300 border border-rose-500 animate-pulse'}">
-            ${isGreen ? '🟢 ĐÈN XANH — CHẠY!' : '🔴 ĐÈN ĐỎ — ĐỨNG IM!'}
-          </div>
-          <div class="w-full space-y-1">
-            <div class="text-xs font-bold text-slate-300">Quãng đường: ${meSt.prog || 0} / 100m</div>
-            <div class="w-full h-3 rounded-full bg-white/10 overflow-hidden"><div class="h-full bg-sky-400" style="width:${meSt.prog || 0}%"></div></div>
-          </div>
-          <button id="mgRedRun" ${!meSt.alive || meSt.finished ? 'disabled' : ''} class="neon-btn px-8 py-3.5 rounded-2xl bg-gradient-to-r from-sky-400 to-indigo-400 text-[#060813] font-black text-sm disabled:opacity-40">🏃 CHẠY TIẾN LÊN!</button>
-          <div class="text-xs font-bold ${meSt.finished ? 'text-emerald-400' : !meSt.alive ? 'text-rose-400' : 'text-slate-300'}">
-            ${meSt.finished ? '🏁 Bạn đã về đích!' : !meSt.alive ? '💥 Bị loại vì nhúc nhích lúc đèn đỏ!' : 'Bấm liên tục khi đèn xanh!'}
-          </div>`;
-        if ($('mgRedRun')) $('mgRedRun').onclick = () => sendMgAct({ move: true });
-      }
-    }
 
     // ==================== 3D END-GAME WALKOUT, BLACK FLASH & 3D PODIUM ====================
     function triggerEndGameWalkout(playersSnap) {
