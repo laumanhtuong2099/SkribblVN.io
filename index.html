@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SKRIBBL VN! 36W67A — Vẽ Tranh Đoán Chữ Online</title>
+  <title>SKRIBBL VN! 36W68A — Vẽ Tranh Đoán Chữ Online</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
@@ -52,6 +52,14 @@
     .canvas-wrap {
       box-shadow: 0 0 0 1px rgba(255,255,255,0.12), 0 16px 40px rgba(0,0,0,0.5);
     }
+    @keyframes cardShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-5px, 2px) rotate(-2deg); }
+      40% { transform: translate(5px, -2px) rotate(2deg); }
+      60% { transform: translate(-4px, -2px) rotate(-1.5deg); }
+      80% { transform: translate(4px, 2px) rotate(1.5deg); }
+    }
+    .animate-card-shake { animation: cardShake 0.42s ease-in-out; }
   </style>
 </head>
 <body class="flex flex-col min-h-screen">
@@ -65,9 +73,9 @@
         </div>
         <div class="truncate">
           <h1 class="text-base sm:text-lg font-black tracking-tight bg-gradient-to-r from-[#38bdf8] via-[#a78bfa] to-[#f472b6] bg-clip-text text-transparent leading-tight">
-            SKRIBBL VN! <span class="text-[10px] font-bold text-amber-300 bg-amber-400/15 px-1.5 py-0.5 rounded-md border border-amber-400/30">36W67A</span>
+            SKRIBBL VN! <span class="text-[10px] font-bold text-amber-300 bg-amber-400/15 px-1.5 py-0.5 rounded-md border border-amber-400/30">36W68A</span>
           </h1>
-          <p class="text-[11px] text-slate-400 truncate">Snapshot 36W67A • 1000 Từ Vựng • Tối Đa 12 Người • Nét Vẽ Siêu Mượt</p>
+          <p class="text-[11px] text-slate-400 truncate">Snapshot 36W68A • 1000 Từ Vựng • 12 Người • Ném Cà Chua / Phân / Bom</p>
         </div>
       </div>
 
@@ -87,6 +95,8 @@
   </header>
 
   <div id="toastBox" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <div id="throwFxLayer" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-4 flex flex-col">
 
@@ -339,7 +349,14 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 min-h-0">
         <!-- Left: Live Players -->
         <div class="lg:col-span-3 glass-card rounded-2xl p-3 flex flex-col gap-2 order-2 lg:order-1">
-          <h3 class="text-xs font-black uppercase tracking-wider text-slate-400 px-1">🏆 Bảng Điểm</h3>
+          <div class="flex items-center justify-between gap-1 px-1">
+            <h3 class="text-xs font-black uppercase tracking-wider text-slate-400">🏆 Bảng Điểm</h3>
+            <div id="throwPickerBar" class="flex items-center gap-1" title="Chọn đồ rồi bấm nút ném ở người chơi">
+              <button data-throw="tomato" type="button" title="Ném Cà Chua" class="throw-pick-btn px-2 py-1 rounded-lg text-xs font-bold bg-rose-500/25 border border-rose-400/70 text-white transition">🍅</button>
+              <button data-throw="poop" type="button" title="Ném Phân" class="throw-pick-btn px-2 py-1 rounded-lg text-xs font-bold bg-white/5 border border-white/10 text-slate-300 transition">💩</button>
+              <button data-throw="bomb" type="button" title="Ném Bom" class="throw-pick-btn px-2 py-1 rounded-lg text-xs font-bold bg-white/5 border border-white/10 text-slate-300 transition">💣</button>
+            </div>
+          </div>
           <div id="gamePlayerList" class="space-y-1.5 max-h-[450px] overflow-y-auto custom-scroll"></div>
         </div>
 
@@ -510,7 +527,7 @@
     const AV_COLORS = ['#38bdf8', '#f472b6', '#a78bfa', '#34d399', '#fbbf24', '#fb7185', '#60a5fa', '#f97316', '#2dd4bf', '#e879f9', '#facc15', '#4ade80'];
     const BOT_NAMES = ['Bot Picasso', 'Bot Mèo Nguệch', 'Bot Nét Mượt', 'Bot Tay Run', 'Bot Thần Bút', 'Bot Bút Chì', 'Bot Tẩy Trắng', 'Bot Cọ Lông', 'Bot Vẽ Bậy', 'Bot Họa Sĩ', 'Bot Sơn Dầu'];
     const MQTT_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
-    const TOPIC_PREFIX = 'skribbl_vn_36w67a';
+    const TOPIC_PREFIX = 'skribbl_vn_36w68a';
     const DIR_TOPIC = `${TOPIC_PREFIX}/lobby_directory`;
 
     function getPersistentId() {
@@ -563,7 +580,7 @@
       netBatchPts: [],
       netFlushTimer: null,
       activeStrokeId: 0,
-      remoteStrokeLastPt: {}, remoteStrokePrevMid: {}, remoteStrokeSeq: {}, netBatchSeq: 0, turnEnded: false, avatarCache: {},
+      remoteStrokeLastPt: {}, remoteStrokePrevMid: {}, remoteStrokeSeq: {}, netBatchSeq: 0, turnEnded: false, avatarCache: {}, selectedThrow: 'tomato', lastThrowAt: 0, playerSplats: {},
       startX: 0, startY: 0, lastX: 0, lastY: 0,
       snapshotBeforeShape: null,
       undoStack: [],
@@ -626,6 +643,15 @@
           gn.gain.setValueAtTime(0.14, now + i * 0.09); gn.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.35);
           osc.connect(gn); gn.connect(ctx.destination); osc.start(now + i * 0.09); osc.stop(now + i * 0.09 + 0.36);
         });
+      } else if (type === 'whoosh') {
+        o.type = 'sine'; o.frequency.setValueAtTime(340, now); o.frequency.exponentialRampToValueAtTime(760, now + 0.14);
+        g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.16); o.start(now); o.stop(now + 0.17);
+      } else if (type === 'splat') {
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(190, now); o.frequency.exponentialRampToValueAtTime(55, now + 0.16);
+        g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.18); o.start(now); o.stop(now + 0.19);
+      } else if (type === 'boom') {
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(135, now); o.frequency.exponentialRampToValueAtTime(28, now + 0.42);
+        g.gain.setValueAtTime(0.24, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.45); o.start(now); o.stop(now + 0.46);
       }
     }
 
@@ -972,6 +998,7 @@
           break;
         }
         case 'react': { spawnCanvasReact(msg.emoji); break; }
+        case 'throw_item': { launchThrowAnim(msg.fromId, msg.toId, msg.kind); break; }
         case 'play_again': { if (!state.isHost) resetToLobby(); break; }
       }
     }
@@ -1398,28 +1425,85 @@
       log.appendChild(r); log.scrollTop = log.scrollHeight;
     }
 
+    function buildSplatOverlayHtml(kind, opacity) {
+      if (kind === 'tomato') {
+        return `<div class="player-splat pointer-events-none absolute inset-0 rounded-xl overflow-hidden transition-opacity duration-1000" style="opacity:${opacity}">
+          <div class="absolute inset-0 bg-red-600/35"></div>
+          <svg viewBox="0 0 120 48" preserveAspectRatio="none" class="w-full h-full">
+            <path d="M22,24 C18,10 38,6 48,16 C56,8 78,10 74,24 C86,28 80,44 62,38 C52,46 30,42 26,34 C14,36 12,24 22,24 Z" fill="rgba(239,68,68,0.78)" />
+            <circle cx="94" cy="14" r="5" fill="rgba(220,38,38,0.82)" />
+            <circle cx="102" cy="32" r="3.5" fill="rgba(239,68,68,0.78)" />
+            <circle cx="14" cy="12" r="3" fill="rgba(220,38,38,0.75)" />
+          </svg>
+        </div>`;
+      }
+      if (kind === 'poop') {
+        return `<div class="player-splat pointer-events-none absolute inset-0 rounded-xl overflow-hidden transition-opacity duration-1000" style="opacity:${opacity}">
+          <div class="absolute inset-0 bg-amber-950/45"></div>
+          <svg viewBox="0 0 120 48" preserveAspectRatio="none" class="w-full h-full">
+            <path d="M24,26 C18,14 40,8 50,18 C62,8 84,12 78,26 C90,32 76,44 58,38 C46,46 28,42 24,34 C14,36 14,26 24,26 Z" fill="rgba(120,63,18,0.86)" />
+            <circle cx="92" cy="18" r="4.5" fill="rgba(101,52,14,0.85)" />
+            <circle cx="98" cy="34" r="3" fill="rgba(120,63,18,0.82)" />
+            <circle cx="14" cy="36" r="3" fill="rgba(101,52,14,0.8)" />
+          </svg>
+        </div>`;
+      }
+      return `<div class="player-splat pointer-events-none absolute inset-0 rounded-xl overflow-hidden transition-opacity duration-1000" style="opacity:${opacity}">
+        <div class="absolute inset-0 bg-orange-950/50"></div>
+        <svg viewBox="0 0 120 48" preserveAspectRatio="none" class="w-full h-full">
+          <polygon points="56,4 64,16 78,10 70,22 86,28 70,32 76,44 60,36 48,45 50,32 34,30 48,22 38,10 52,16" fill="rgba(30,27,24,0.85)" stroke="rgba(251,146,60,0.65)" stroke-width="1.5" />
+        </svg>
+      </div>`;
+    }
+
     function renderGamePlayers() {
       const list = Object.values(state.players).sort((a, b) => b.score - a.score);
       const box = $('gamePlayerList'); box.innerHTML = '';
+      const throwIcons = { tomato: '🍅', poop: '💩', bomb: '💣' };
+      const curIcon = throwIcons[state.selectedThrow] || '🍅';
+      const now = Date.now();
       list.forEach((p, idx) => {
         const isDraw = p.id === state.currentDrawerId;
         const guessed = Boolean(state.guessedMap[p.id]);
         const row = document.createElement('div');
+        row.setAttribute('data-player-row', p.id);
         const avSrc = getAvatarDataUrl(p.av || { color: '#38bdf8', eyes: 'cute', mouth: 'smile', hat: 'none' });
-        row.className = `flex items-center justify-between gap-2 p-2 rounded-xl border transition ${
+        row.className = `relative flex items-center justify-between gap-2 p-2 rounded-xl border transition ${
           guessed ? 'bg-emerald-500/15 border-emerald-400/40' : isDraw ? 'bg-sky-500/15 border-sky-400/45' : 'bg-[#090d1e]/70 border-white/10'
         }`;
+        const splat = state.playerSplats[p.id];
+        let splatHtml = '';
+        if (splat && splat.expiresAt > now) {
+          const op = (splat.expiresAt - now) < 1200 ? '0' : '1';
+          splatHtml = buildSplatOverlayHtml(splat.kind, op);
+        } else if (splat) {
+          delete state.playerSplats[p.id];
+        }
         row.innerHTML = `
-          <div class="flex items-center gap-2 min-w-0">
+          ${splatHtml}
+          <div class="relative z-10 flex items-center gap-2 min-w-0 flex-1">
             <span class="text-xs font-black w-5 text-center ${idx === 0 ? 'text-amber-300' : 'text-slate-400'}">${idx === 0 ? '👑' : `#${idx + 1}`}</span>
-            <img src="${avSrc}" alt="" class="w-8 h-8 rounded-lg bg-[#161c38] shrink-0" />
-            <div class="min-w-0">
+            <img data-player-av="${p.id}" src="${avSrc}" alt="" class="w-8 h-8 rounded-lg bg-[#161c38] shrink-0" />
+            <div class="min-w-0 flex-1">
               <div class="text-xs font-bold text-white truncate">${escapeHtml(p.name)} ${isDraw ? '✏️' : guessed ? '✅' : ''}</div>
               <div class="text-[11px] font-black text-sky-300">${p.score} đ</div>
             </div>
           </div>
+          ${p.id !== state.myId ? `<button data-throw-target="${p.id}" type="button" title="Ném vào ${escapeHtml(p.name)}" class="relative z-10 shrink-0 px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 active:scale-90 text-xs transition">${curIcon}</button>` : ''}
         `;
         box.appendChild(row);
+      });
+
+      box.querySelectorAll('[data-throw-target]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-throw-target');
+          const nowTs = Date.now();
+          if (nowTs - state.lastThrowAt < 900) return;
+          state.lastThrowAt = nowTs;
+          const kind = state.selectedThrow || 'tomato';
+          launchThrowAnim(state.myId, targetId, kind);
+          sendNet('throw_item', { fromId: state.myId, toId: targetId, kind });
+        });
       });
     }
 
@@ -1834,6 +1918,136 @@
     document.querySelectorAll('.react-btn').forEach(btn => btn.addEventListener('click', () => {
       const em = btn.getAttribute('data-react'); spawnCanvasReact(em); sendNet('react', { emoji: em });
     }));
+
+    document.querySelectorAll('.throw-pick-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        playSfx('click');
+        state.selectedThrow = btn.getAttribute('data-throw') || 'tomato';
+        document.querySelectorAll('.throw-pick-btn').forEach(b => {
+          const k = b.getAttribute('data-throw');
+          const active = k === state.selectedThrow;
+          const activeCls = k === 'tomato' ? 'bg-rose-500/25 border-rose-400/70 text-white'
+            : k === 'poop' ? 'bg-amber-700/40 border-amber-500/70 text-white'
+            : 'bg-orange-500/25 border-orange-400/70 text-white';
+          b.className = `throw-pick-btn px-2 py-1 rounded-lg text-xs font-bold border transition ${active ? activeCls : 'bg-white/5 border-white/10 text-slate-300'}`;
+        });
+        renderGamePlayers();
+      });
+    });
+
+    function spawnImpactParticles(tx, ty, kind) {
+      const layer = $('throwFxLayer');
+      if (!layer) return;
+      const colors = kind === 'tomato'
+        ? ['#ef4444', '#dc2626', '#f87171', '#b91c1c']
+        : kind === 'poop'
+          ? ['#783f12', '#92400e', '#5c2d0c', '#a16207']
+          : ['#f97316', '#facc15', '#ef4444', '#ffffff'];
+
+      if (kind === 'bomb') {
+        const ring = document.createElement('div');
+        ring.style.cssText = `position:fixed;left:${tx}px;top:${ty}px;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:9999px;border:4px solid #fb923c;background:rgba(250,204,21,0.45);transition:transform 0.42s ease-out, opacity 0.42s ease-out;`;
+        layer.appendChild(ring);
+        requestAnimationFrame(() => { ring.style.transform = 'scale(6.5)'; ring.style.opacity = '0'; });
+        setTimeout(() => ring.remove(), 450);
+
+        const boomEmoji = document.createElement('div');
+        boomEmoji.textContent = '💥';
+        boomEmoji.style.cssText = `position:fixed;left:${tx}px;top:${ty}px;font-size:38px;transform:translate(-50%,-50%) scale(0.5);transition:transform 0.35s cubic-bezier(0.2,0.9,0.3,1), opacity 0.4s ease;`;
+        layer.appendChild(boomEmoji);
+        requestAnimationFrame(() => { boomEmoji.style.transform = 'translate(-50%,-50%) scale(1.45)'; boomEmoji.style.opacity = '0'; });
+        setTimeout(() => boomEmoji.remove(), 430);
+      }
+
+      const count = kind === 'bomb' ? 14 : 10;
+      for (let i = 0; i < count; i++) {
+        const dot = document.createElement('div');
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const dist = (kind === 'bomb' ? 42 : 28) + Math.random() * 28;
+        const sz = kind === 'bomb' ? (5 + Math.random() * 6) : (4 + Math.random() * 6);
+        const col = colors[i % colors.length];
+        dot.style.cssText = `position:fixed;left:${tx}px;top:${ty}px;width:${sz}px;height:${sz}px;margin:${-sz/2}px 0 0 ${-sz/2}px;border-radius:9999px;background:${col};transition:transform 0.48s cubic-bezier(0.16,1,0.3,1), opacity 0.48s ease-out;`;
+        layer.appendChild(dot);
+        requestAnimationFrame(() => {
+          dot.style.transform = `translate(${Math.cos(ang) * dist}px, ${Math.sin(ang) * dist + 10}px) scale(0.35)`;
+          dot.style.opacity = '0';
+        });
+        setTimeout(() => dot.remove(), 520);
+      }
+    }
+
+    function applyPlayerSplat(toId, kind) {
+      const ttl = 4200;
+      const token = Math.random();
+      state.playerSplats[toId] = { kind, expiresAt: Date.now() + ttl, token };
+      const row = document.querySelector(`[data-player-row="${toId}"]`);
+      if (row) {
+        row.querySelectorAll('.player-splat').forEach(el => el.remove());
+        row.insertAdjacentHTML('afterbegin', buildSplatOverlayHtml(kind, '1'));
+        if (kind === 'bomb') {
+          row.classList.remove('animate-card-shake');
+          void row.offsetWidth;
+          row.classList.add('animate-card-shake');
+        }
+      }
+      setTimeout(() => {
+        if (state.playerSplats[toId]?.token !== token) return;
+        const r = document.querySelector(`[data-player-row="${toId}"] .player-splat`);
+        if (r) r.style.opacity = '0';
+      }, ttl - 1300);
+      setTimeout(() => {
+        if (state.playerSplats[toId]?.token !== token) return;
+        delete state.playerSplats[toId];
+        const r = document.querySelector(`[data-player-row="${toId}"] .player-splat`);
+        if (r) r.remove();
+      }, ttl);
+    }
+
+    function launchThrowAnim(fromId, toId, kind) {
+      const layer = $('throwFxLayer');
+      if (!layer || state.phase !== 'game') return;
+      const fromEl = document.querySelector(`[data-player-av="${fromId}"]`) || document.querySelector(`[data-player-row="${fromId}"]`);
+      const toEl = document.querySelector(`[data-player-av="${toId}"]`) || document.querySelector(`[data-player-row="${toId}"]`);
+      if (!toEl) return;
+
+      const toR = toEl.getBoundingClientRect();
+      const fromR = fromEl ? fromEl.getBoundingClientRect() : { left: toR.left - 80, top: toR.top + 60, width: 32, height: 32 };
+      const sx = fromR.left + fromR.width / 2;
+      const sy = fromR.top + fromR.height / 2;
+      const tx = toR.left + toR.width / 2;
+      const ty = toR.top + toR.height / 2;
+
+      const icons = { tomato: '🍅', poop: '💩', bomb: '💣' };
+      const proj = document.createElement('div');
+      proj.textContent = icons[kind] || '🍅';
+      proj.style.cssText = `position:fixed;left:0;top:0;font-size:30px;line-height:1;will-change:transform;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.6));`;
+      layer.appendChild(proj);
+
+      playSfx('whoosh');
+      const dur = 500;
+      const arcH = Math.max(55, Math.hypot(tx - sx, ty - sy) * 0.38);
+      const t0 = performance.now();
+
+      function step(now) {
+        const p = Math.min(1, (now - t0) / dur);
+        const cx = sx + (tx - sx) * p;
+        const cy = sy + (ty - sy) * p - Math.sin(p * Math.PI) * arcH;
+        const rot = p * 720;
+        const sc = 1 + Math.sin(p * Math.PI) * 0.45;
+        proj.style.transform = `translate(${cx}px, ${cy}px) translate(-50%, -50%) rotate(${rot}deg) scale(${sc})`;
+        if (p < 1) {
+          requestAnimationFrame(step);
+        } else {
+          proj.remove();
+          playSfx(kind === 'bomb' ? 'boom' : 'splat');
+          const curToEl = document.querySelector(`[data-player-av="${toId}"]`) || toEl;
+          const r2 = curToEl.getBoundingClientRect();
+          spawnImpactParticles(r2.left + r2.width / 2, r2.top + r2.height / 2, kind);
+          applyPlayerSplat(toId, kind);
+        }
+      }
+      requestAnimationFrame(step);
+    }
 
     // ==================== FINAL PODIUM & GALLERY ====================
     function enterFinalView() {
