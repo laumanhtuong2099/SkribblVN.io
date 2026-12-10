@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SKRIBBL VN! v1.5.2 — Lớp Học 3D &amp; Quăng Đồ</title>
+  <title>SKRIBBL VN! v1.6 — Lớp Học 3D, Minigame &amp; Bục Vinh Quang 3D</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -78,9 +78,9 @@
         </div>
         <div class="truncate">
           <h1 class="text-base sm:text-lg font-black tracking-tight bg-gradient-to-r from-[#38bdf8] via-[#a78bfa] to-[#f472b6] bg-clip-text text-transparent leading-tight">
-            SKRIBBL VN! <span class="text-[10px] font-black text-[#060813] bg-gradient-to-r from-amber-300 via-rose-300 to-cyan-300 px-2 py-0.5 rounded-md shadow">v1.5.2</span>
+            SKRIBBL VN! <span class="text-[10px] font-black text-[#060813] bg-gradient-to-r from-amber-300 via-rose-300 to-cyan-300 px-2 py-0.5 rounded-md shadow">v1.6</span>
           </h1>
-          <p class="text-[11px] text-slate-300 truncate">Lớp Học 3D • 12 Người • Ném Cà Chua/Bom • Súng Chuối &amp; Búa Hơi</p>
+          <p class="text-[11px] text-slate-300 truncate">Lớp Học 3D • Minigame Sinh Tồn • Súng Chuối Ragdoll • Bục Vinh Quang 3D</p>
         </div>
       </div>
 
@@ -102,6 +102,7 @@
   <div id="toastBox" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none px-4 sm:px-0"></div>
 
   <div id="throwFxLayer" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
+  <div id="blackTransitionOverlay" class="fixed inset-0 z-[70] bg-black pointer-events-none opacity-0 transition-opacity duration-350"></div>
 
   <!-- CLASSROOM COUNTDOWN OVERLAY -->
   <div id="countdownOverlay" class="hidden fixed inset-0 z-50 bg-[#090d1e]/80 backdrop-blur-sm flex flex-col items-center justify-center pointer-events-none">
@@ -290,41 +291,9 @@
               <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-bold border border-emerald-500/30">Online • Tối đa 12 người</span>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <div>
-                <label for="selRounds" class="block text-[11px] font-bold text-slate-400 mb-1">Số Vòng</label>
-                <select id="selRounds" class="w-full px-3 py-2 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-bold text-white">
-                  <option value="2">2 Vòng</option>
-                  <option value="3" selected>3 Vòng</option>
-                  <option value="5">5 Vòng</option>
-                </select>
-              </div>
-              <div>
-                <label for="selDrawTime" class="block text-[11px] font-bold text-slate-400 mb-1">Thời Gian Vẽ</label>
-                <select id="selDrawTime" class="w-full px-3 py-2 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-bold text-white">
-                  <option value="45">45 giây</option>
-                  <option value="60" selected>60 giây</option>
-                  <option value="80">80 giây</option>
-                  <option value="100">100 giây</option>
-                </select>
-              </div>
-              <div>
-                <label for="selLang" class="block text-[11px] font-bold text-slate-400 mb-1">Bộ Từ Vựng</label>
-                <select id="selLang" class="w-full px-3 py-2 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-bold text-white">
-                  <option value="vi" selected>🇻🇳 Tiếng Việt</option>
-                  <option value="en">🇬🇧 English</option>
-                  <option value="mix">🌍 Việt + Anh</option>
-                </select>
-              </div>
-              <div>
-                <label for="selHints" class="block text-[11px] font-bold text-slate-400 mb-1">Gợi Ý Chữ</label>
-                <select id="selHints" class="w-full px-3 py-2 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-bold text-white">
-                  <option value="2" selected>Mở 2 chữ</option>
-                  <option value="3">Mở 3 chữ</option>
-                  <option value="0">Tắt gợi ý</option>
-                </select>
-              </div>
-            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Tạo phòng xong bạn có thể tùy chỉnh <strong>Số vòng, Thời gian vẽ, Bộ từ vựng, Gợi ý chữ &amp; Bật/Tắt Giờ ra chơi 3D</strong> ngay trong phòng chờ!
+            </p>
 
             <button id="btnCreateRoom" type="button" class="neon-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#38bdf8] via-[#818cf8] to-[#f472b6] text-[#060813] font-black text-base shadow-xl shadow-indigo-500/25">
               🚀 Tạo Phòng & Mở Online Ngay
@@ -386,6 +355,52 @@
             <div id="lobbyPlayerGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5"></div>
           </div>
 
+          <div id="hostSettingsBox" class="hidden glass-card rounded-3xl p-5 flex flex-col gap-3 border border-sky-400/20">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h3 class="text-sm font-extrabold text-white">⚙️ Cài Đặt Phòng (Chỉ Chủ Phòng)</h3>
+              <label class="flex items-center gap-2 text-xs font-bold text-emerald-300 cursor-pointer bg-emerald-500/10 px-3 py-1.5 rounded-xl border border-emerald-400/30">
+                <input id="chkRecessEnabled" type="checkbox" checked class="w-4 h-4 accent-emerald-400" />
+                🔔 Bật Giờ Ra Chơi 3D &amp; Minigame
+              </label>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div>
+                <label for="selRounds" class="block text-[11px] font-bold text-slate-400 mb-1">Số Vòng</label>
+                <select id="selRounds" class="w-full px-3 py-2 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-bold text-white">
+                  <option value="2">2 Vòng</option>
+                  <option value="3" selected>3 Vòng</option>
+                  <option value="4">4 Vòng</option>
+                  <option value="5">5 Vòng</option>
+                </select>
+              </div>
+              <div>
+                <label for="selDrawTime" class="block text-[11px] font-bold text-slate-400 mb-1">Thời Gian Vẽ</label>
+                <select id="selDrawTime" class="w-full px-3 py-2 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-bold text-white">
+                  <option value="45">45 giây</option>
+                  <option value="60" selected>60 giây</option>
+                  <option value="80">80 giây</option>
+                  <option value="100">100 giây</option>
+                </select>
+              </div>
+              <div>
+                <label for="selLang" class="block text-[11px] font-bold text-slate-400 mb-1">Bộ Từ Vựng</label>
+                <select id="selLang" class="w-full px-3 py-2 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-bold text-white">
+                  <option value="vi" selected>🇻🇳 Tiếng Việt</option>
+                  <option value="en">🇬🇧 English</option>
+                  <option value="mix">🌍 Việt + Anh</option>
+                </select>
+              </div>
+              <div>
+                <label for="selHints" class="block text-[11px] font-bold text-slate-400 mb-1">Gợi Ý Chữ</label>
+                <select id="selHints" class="w-full px-3 py-2 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-bold text-white">
+                  <option value="2" selected>Mở 2 chữ</option>
+                  <option value="3">Mở 3 chữ</option>
+                  <option value="0">Tắt gợi ý</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
           <div id="hostCustomWordsBox" class="hidden glass-card rounded-3xl p-5 flex flex-col gap-2.5">
             <div class="flex items-center justify-between">
               <h3 class="text-sm font-extrabold text-white">📝 Bộ Từ Tùy Chỉnh (Chỉ Chủ Phòng)</h3>
@@ -431,6 +446,20 @@
         </div>
         <div class="hidden sm:block absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-xl bg-[#090d1e]/80 border border-white/10 text-[11px] text-slate-300">
           WASD: Đi • [Shift]: Chạy nhanh • [E]: Nhặt/Dùng/Leo lên đầu • [Q]: Ném • [Space]: Nhảy / Xuống
+        </div>
+      </div>
+
+      <!-- Recess Minigame Interactive Overlay -->
+      <div id="minigameOverlay" class="hidden absolute inset-0 z-25 bg-[#090d1e]/78 backdrop-blur-sm flex flex-col items-center justify-center p-4">
+        <div class="glass-card rounded-3xl p-5 sm:p-6 max-w-xl w-full flex flex-col gap-3 border border-amber-400/35 shadow-2xl">
+          <div class="flex items-center justify-between gap-2">
+            <span id="mgBadge" class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs font-black uppercase">🎮 MINIGAME RA CHƠI</span>
+            <span id="mgTimerPill" class="px-3 py-1 rounded-xl bg-rose-500/25 border border-rose-400/40 text-rose-200 text-xs font-black tabular-nums">20s</span>
+          </div>
+          <h3 id="mgTitle" class="text-xl font-black text-white">---</h3>
+          <p id="mgDesc" class="text-xs text-slate-300">---</p>
+          <div id="mgStage" class="rounded-2xl bg-[#090d1e]/85 border border-white/10 p-4 min-h-[210px] flex flex-col items-center justify-center gap-3"></div>
+          <div id="mgStatus" class="text-xs font-bold text-sky-300 text-center min-h-[18px]"></div>
         </div>
       </div>
 
@@ -577,7 +606,13 @@
       <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-4xl w-full mx-auto flex flex-col gap-6">
         <div class="text-center">
           <span class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs font-black">🏆 KẾT THÚC TRẬN ĐẤU</span>
-          <h2 class="text-3xl font-black text-white mt-2">Bục Vinh Quang & Triển Lãm Tranh!</h2>
+          <h2 class="text-3xl font-black text-white mt-2">Bục Vinh Quang 3D &amp; Triển Lãm Tranh!</h2>
+        </div>
+        <div class="relative w-full aspect-[16/9] max-h-[380px] rounded-2xl overflow-hidden border border-amber-400/30 bg-[#070b1a] shadow-2xl">
+          <canvas id="podium3dCanvas" class="w-full h-full block"></canvas>
+          <div class="absolute bottom-2 left-3 px-2.5 py-1 rounded-lg bg-black/55 text-[11px] font-bold text-slate-200 pointer-events-none">
+            🥇 Vàng • 🥈 Bạc • 🥉 Đồng • Cầm tác phẩm đẹp nhất!
+          </div>
         </div>
         <div id="finalPodium" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
         <div id="finalLeaderboard" class="space-y-1.5"></div>
@@ -655,7 +690,7 @@
     const AV_COLORS = ['#38bdf8', '#f472b6', '#a78bfa', '#34d399', '#fbbf24', '#fb7185', '#60a5fa', '#f97316', '#2dd4bf', '#e879f9', '#facc15', '#4ade80'];
     const BOT_NAMES = ['Bot Picasso', 'Bot Mèo Nguệch', 'Bot Nét Mượt', 'Bot Tay Run', 'Bot Thần Bút', 'Bot Bút Chì', 'Bot Tẩy Trắng', 'Bot Cọ Lông', 'Bot Vẽ Bậy', 'Bot Họa Sĩ', 'Bot Sơn Dầu'];
     const MQTT_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
-    const TOPIC_PREFIX = 'skribbl_vn_v152';
+    const TOPIC_PREFIX = 'skribbl_vn_v16';
     const DIR_TOPIC = `${TOPIC_PREFIX}/lobby_directory`;
 
     function getPersistentId() {
@@ -683,7 +718,7 @@
       mqttConnected: false,
       sfxMuted: false,
 
-      settings: { rounds: 3, drawTime: 60, lang: 'vi', hints: 2, onlyCustomWords: false, customWords: [] },
+      settings: { rounds: 3, drawTime: 60, lang: 'vi', hints: 2, recessEnabled: true, onlyCustomWords: false, customWords: [] },
       players: {},
       phase: 'home',
       turnOrder: [],
@@ -721,7 +756,7 @@
       netBatchPts: [],
       netFlushTimer: null,
       activeStrokeId: 0,
-      remoteStrokeLastPt: {}, remoteStrokePrevMid: {}, remoteStrokeSeq: {}, netBatchSeq: 0, selectedThrow: 'tomato', lastThrowAt: 0, playerSplats: {}, thrownProps: [], bananaProjectiles: [],
+      remoteStrokeLastPt: {}, remoteStrokePrevMid: {}, remoteStrokeSeq: {}, netBatchSeq: 0, selectedThrow: 'tomato', lastThrowAt: 0, playerSplats: {}, thrownProps: [], bananaProjectiles: [], balloonProjectiles: [], recessCount: 0, mg: null, podium3d: null, currentTurnReactions: 0,
       startX: 0, startY: 0, lastX: 0, lastY: 0,
       snapshotBeforeShape: null,
       undoStack: [],
@@ -1508,7 +1543,7 @@
           }
           break;
         }
-        case 'start_recess': { if (!state.isHost) enterRecessPhase(msg.items || []); break; }
+        case 'start_recess': { if (!state.isHost) enterRecessPhase(msg.items || [], msg.recessCount || 1); break; }
         case 'recess_end_bell': { if (!state.isHost) triggerRecessReturn(); break; }
         case 'recess_move': {
           const p = state.players[msg.pid];
@@ -1585,9 +1620,13 @@
           break;
         }
         case 'game_over': {
-          if (!state.isHost) { state.players = msg.players; enterFinalView(); }
+          if (!state.isHost) { state.players = msg.players; triggerEndGameWalkout(msg.players); }
           break;
         }
+        case 'start_minigame': { if (!state.isHost) startMinigameClient(msg); break; }
+        case 'mg_act': { if (state.isHost && state.mg) handleMinigameAction(msg.pid, msg.act); break; }
+        case 'mg_sync': { if (!state.isHost && state.mg) applyMinigameSync(msg); break; }
+        case 'mg_end': { if (!state.isHost) finishMinigameClient(msg); break; }
         case 'react': { spawnCanvasReact(msg.emoji); break; }
         case 'throw_item': { launchThrowAnim(msg.fromId, msg.toId, msg.kind); break; }
         case 'play_again': { if (!state.isHost) resetToLobby(); break; }
@@ -1616,6 +1655,7 @@
         drawTime: parseInt($('selDrawTime').value, 10) || 60,
         lang: $('selLang').value || 'vi',
         hints: parseInt($('selHints').value, 10) || 2,
+        recessEnabled: $('chkRecessEnabled') ? $('chkRecessEnabled').checked : true,
         onlyCustomWords: false, customWords: []
       };
       state.players = { [state.myId]: makePlayerObj() };
@@ -1664,6 +1704,7 @@
       const c = state.mqttClient; state.mqttClient = null; state.mqttConnected = false;
       if (c) setTimeout(() => { try { c.end(true); } catch (_) {} }, 150);
       disposeClassroom3D();
+      if (typeof disposePodium3D === 'function') disposePodium3D();
       state.phase = 'home'; state.roomCode = ''; state.isHost = false;
       setConnBadge('err', 'Chưa vào phòng'); showView('viewHome');
     }
@@ -1680,7 +1721,7 @@
     function renderLobby() {
       $('lobbyRoomCode').textContent = state.roomCode;
       const langMap = { vi: 'Tiếng Việt', en: 'English', mix: 'Việt + Anh' };
-      $('lobbySettingsText').textContent = `${state.settings.rounds} Vòng • ${state.settings.drawTime}s/lượt • ${langMap[state.settings.lang] || 'Việt'}`;
+      $('lobbySettingsText').textContent = `${state.settings.rounds} Vòng • ${state.settings.drawTime}s/lượt • ${langMap[state.settings.lang] || 'Việt'} • ${state.settings.recessEnabled !== false ? '🔔 Ra chơi 3D' : '⚡ Không ra chơi'}`;
       const list = Object.values(state.players);
       $('lobbyPlayerCount').textContent = list.length;
 
@@ -1714,8 +1755,32 @@
       $('btnAddBot').classList.toggle('hidden', !state.isHost);
       $('btnStartGame').classList.toggle('hidden', !state.isHost);
       $('hostCustomWordsBox').classList.toggle('hidden', !state.isHost);
+      if ($('hostSettingsBox')) {
+        $('hostSettingsBox').classList.toggle('hidden', !state.isHost);
+        if (state.isHost) {
+          $('selRounds').value = String(state.settings.rounds);
+          $('selDrawTime').value = String(state.settings.drawTime);
+          $('selLang').value = state.settings.lang;
+          $('selHints').value = String(state.settings.hints);
+          if ($('chkRecessEnabled')) $('chkRecessEnabled').checked = (state.settings.recessEnabled !== false);
+        }
+      }
       $('btnStartGame').disabled = list.length < 2;
     }
+
+    function syncLobbySettingsFromHost() {
+      if (!state.isHost) return;
+      state.settings.rounds = parseInt($('selRounds').value, 10) || 3;
+      state.settings.drawTime = parseInt($('selDrawTime').value, 10) || 60;
+      state.settings.lang = $('selLang').value || 'vi';
+      state.settings.hints = parseInt($('selHints').value, 10) || 0;
+      if ($('chkRecessEnabled')) state.settings.recessEnabled = $('chkRecessEnabled').checked;
+      renderLobby();
+      sendNet('room_sync', { hostId: state.hostId, settings: state.settings, players: state.players, phase: state.phase });
+    }
+    ['selRounds', 'selDrawTime', 'selLang', 'selHints', 'chkRecessEnabled'].forEach(id => {
+      if ($(id)) $(id).addEventListener('change', syncLobbySettingsFromHost);
+    });
 
     $('btnCopyCode').addEventListener('click', () => {
       playSfx('click');
@@ -1784,7 +1849,7 @@
 
       Object.values(state.players).forEach(p => { p.score = 0; });
       state.turnOrder = Object.keys(state.players);
-      state.currentRound = 1; state.turnIdx = 0; state.gallery = []; $('gameChatLog').innerHTML = '';
+      state.currentRound = 1; state.turnIdx = 0; state.recessCount = 0; state.gallery = []; $('gameChatLog').innerHTML = '';
       sendNet('start_countdown', { turnOrder: state.turnOrder, settings: state.settings });
       runClassCountdown(state.turnOrder);
     });
@@ -1819,7 +1884,7 @@
       }
       if (state.currentRound > state.settings.rounds) {
         sendNet('game_over', { players: state.players });
-        enterFinalView();
+        triggerEndGameWalkout(state.players);
         return;
       }
       const drawerId = state.turnOrder[state.turnIdx];
@@ -1831,7 +1896,7 @@
       clearAllTimers();
       state.phase = 'game'; state.currentRound = round; state.turnIdx = tIdx;
       state.currentDrawerId = drawerId; state.guessedMap = {}; state.revealedIndices = [];
-      state.currentWord = ''; state.turnRevealed = false; state.undoStack = []; state.remoteUndoStack = []; state.remoteStrokeLastPt = {};
+      state.currentWord = ''; state.turnRevealed = false; state.currentTurnReactions = 0; state.undoStack = []; state.remoteUndoStack = []; state.remoteStrokeLastPt = {};
       clearDrawCanvas(false);
 
       $('gameRoundText').textContent = `VÒNG ${round} / ${state.settings.rounds}`;
@@ -2126,7 +2191,12 @@
       state.nextTurnTimeout = setTimeout(() => {
         state.turnIdx++;
         if (state.turnIdx >= state.turnOrder.length && state.currentRound < state.settings.rounds) {
-          hostStartRecess();
+          if (state.settings.recessEnabled !== false) {
+            hostStartRecess();
+          } else {
+            state.turnIdx = 0; state.currentRound++;
+            hostStartTurn();
+          }
         } else {
           hostStartTurn();
         }
@@ -2139,7 +2209,7 @@
       state.currentWord = '';
       try {
         const dataUrl = $('drawCanvas').toDataURL('image/png');
-        state.gallery.push({ word, drawerName: state.players[state.currentDrawerId]?.name || 'Họa sĩ', dataUrl });
+        state.gallery.push({ word, drawerId: state.currentDrawerId, drawerName: state.players[state.currentDrawerId]?.name || 'Họa sĩ', dataUrl, reactions: state.currentTurnReactions || 0 });
       } catch (_) {}
       $('turnEndWord').textContent = word.toUpperCase();
       $('turnEndOverlay').classList.remove('hidden');
@@ -2513,6 +2583,7 @@
     });
 
     function spawnCanvasReact(emoji) {
+      if (emoji === '👍' || emoji === '🔥' || emoji === '😂') state.currentTurnReactions = (state.currentTurnReactions || 0) + 1;
       const layer = $('canvasReactLayer'); const el = document.createElement('div');
       el.className = 'float-react'; el.textContent = emoji;
       el.style.left = (20 + Math.random() * 60) + '%'; el.style.bottom = '14px';
@@ -2690,11 +2761,13 @@
         });
       } else galWrap.classList.add('hidden');
 
+      initPodium3D(sorted);
       $('btnPlayAgain').classList.toggle('hidden', !state.isHost);
     }
 
     $('btnPlayAgain').addEventListener('click', () => { if (state.isHost) { playSfx('click'); sendNet('play_again', {}); resetToLobby(); } });
     function resetToLobby() {
+      if (typeof disposePodium3D === 'function') disposePodium3D();
       clearAllTimers(); Object.values(state.players).forEach(p => { p.score = 0; });
       state.phase = 'lobby'; showView('viewLobby'); renderLobby();
     }
@@ -2946,6 +3019,18 @@
           g.add(cap);
         });
         g.add(handle, gripBand, collar, head, midBand);
+      } else if (type === 'water_balloon') {
+        const bal = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), AssetManager.toonMat(0x38bdf8));
+        bal.scale.set(1, 1.2, 1); bal.position.y = 0.25; AssetManager.addOutline(bal, 1.07);
+        const knot = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.1, 8), AssetManager.toonMat(0x0284c7));
+        knot.position.y = 0.52;
+        g.add(bal, knot);
+      } else if (type === 'spring_glove') {
+        const spring = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.26, 8), AssetManager.toonMat(0x94a3b8));
+        spring.rotation.x = Math.PI / 2; spring.position.set(0, 0.22, 0.06);
+        const glove = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), AssetManager.toonMat(0xef4444));
+        glove.scale.set(0.95, 0.9, 1.15); glove.position.set(0, 0.22, 0.28); AssetManager.addOutline(glove, 1.07);
+        g.add(spring, glove);
       }
       return g;
     }
@@ -2983,6 +3068,10 @@
 
     function spawnBananaPeel(x, z, ownerId, forcedId = null) {
       if (!state.classroom3d) return;
+      while (state.bananaPeels.length >= 7) {
+        const oldest = state.bananaPeels.shift();
+        if (oldest && oldest.mesh) { state.classroom3d.scene.remove(oldest.mesh); AssetManager.disposeObject(oldest.mesh); }
+      }
       const id = forcedId || ('bp_' + Math.random().toString(36).slice(2, 7));
       const mesh = createDetailedBananaPeelMesh();
       mesh.position.set(x, 0, z);
@@ -3002,19 +3091,32 @@
 
     function hostStartRecess() {
       if (!state.isHost) return;
+      state.recessCount = (state.recessCount || 0) + 1;
       const spots = [
         { id: 'ri_1', type: 'banana_gun', x: -3.6, z: 0.0 },
         { id: 'ri_2', type: 'air_hammer', x: 3.6, z: 0.0 },
-        { id: 'ri_3', type: 'banana_gun', x: 0.0, z: 2.7 },
-        { id: 'ri_4', type: 'air_hammer', x: 0.0, z: -2.8 }
+        { id: 'ri_3', type: 'water_balloon', x: 0.0, z: 2.7 },
+        { id: 'ri_4', type: 'spring_glove', x: 0.0, z: -2.8 }
       ];
-      sendNet('start_recess', { items: spots });
-      enterRecessPhase(spots);
+      sendNet('start_recess', { items: spots, recessCount: state.recessCount });
+      enterRecessPhase(spots, state.recessCount);
+
+      const triggerMinigame = (state.settings.rounds === 3 && state.recessCount === 2)
+        || (state.settings.rounds === 5 && state.recessCount === 4)
+        || (state.recessCount === 2 && state.settings.rounds === 4);
+      if (triggerMinigame) {
+        setTimeout(() => {
+          if (state.phase === 'game' && state.classroomMode === 'recess') hostPickAndStartMinigame();
+        }, 1200);
+      }
     }
 
-    function enterRecessPhase(items) {
+    function enterRecessPhase(items, rCount = 1) {
       clearAllTimers();
       clearRecessEntities();
+      state.recessCount = rCount;
+      state.mg = null;
+      if ($('minigameOverlay')) $('minigameOverlay').classList.add('hidden');
       setClassroomVisualMode('recess');
       playSfx('bell');
       $('recessPhaseBadge').textContent = '🔔 GIỜ RA CHƠI! (Shift Chạy • Space Nhảy • E Dùng • Q Ném)';
@@ -3022,7 +3124,7 @@
       $('recessTimerPill').textContent = '35s';
       Object.values(state.players).forEach(p => {
         p.isSitting = false; p.holding = null; p.ridingId = null; p.riderId = null;
-        p.slipTimer = 0; p.headInflateTimer = 0; p.swingTimer = 0; p.recoilTimer = 0;
+        p.slipTimer = 0; p.headInflateTimer = 0; p.headInflateBoost = 0; p.bananaCd = 0; p.swingTimer = 0; p.recoilTimer = 0;
         p.y = 0; p.vy = 0;
         const seat = SEATS[p.seatIdx];
         if (seat) { p.x = seat.x; p.z = seat.z + 0.1; p.tx = p.x; p.tz = p.z; p.ty = 0; }
@@ -3041,6 +3143,8 @@
     }
 
     function triggerRecessReturn() {
+      state.mg = null;
+      if ($('minigameOverlay')) $('minigameOverlay').classList.add('hidden');
       if (state.recessTimerInterval) { clearInterval(state.recessTimerInterval); state.recessTimerInterval = null; }
       playSfx('bell');
       setClassroomVisualMode('recess_return');
@@ -3057,7 +3161,7 @@
           const seat = SEATS[p.seatIdx] || { x: -4 + (p.seatIdx || 0) * 1.6, z: 5.2 };
           p.x = seat.x; p.z = seat.z; p.y = 0; p.vy = 0;
           p.tx = seat.x; p.tz = seat.z; p.ty = 0; p.rotY = Math.PI; p.tRotY = Math.PI;
-          p.isMoving = false; p.isSitting = p.seatIdx < 12; p.headInflateTimer = 0;
+          p.isMoving = false; p.isSitting = p.seatIdx < 12; p.headInflateTimer = 0; p.headInflateBoost = 0; p.bananaCd = 0;
         });
         setClassroomVisualMode('class');
         if (state.isHost) {
@@ -3154,6 +3258,12 @@
 
       // Using held toy
       if (p.holding === 'banana_gun') {
+        if ((p.bananaCd || 0) > 0) {
+          playSfx('click');
+          state.recessFloatingTexts.push({ text: `🍌 Đang nạp đạn (${p.bananaCd.toFixed(1)}s)...`, life: 0.7, color: '#94a3b8' });
+          return;
+        }
+        p.bananaCd = 6.0;
         p.recoilTimer = 0.22;
         launchBananaShot(p);
         playSfx('pickup');
@@ -3164,9 +3274,32 @@
         p.swingTimer = 0.36;
         const target = Object.values(state.players).find(o => o.id !== p.id && Math.hypot(o.x - p.x, o.z - p.z) < 2.45);
         if (target) {
-          target.headInflateTimer = 10.0;
+          target.headInflateBoost = Math.min(0.35, (target.headInflateBoost || 0) + 0.05);
+          target.headInflateTimer = 15.0;
           playSfx('boing');
-          state.recessFloatingTexts.push({ text: `🔨 BỐP! Đầu ${target.name} phình to!`, life: 1.3, color: '#f472b6' });
+          const pct = Math.round(target.headInflateBoost * 100);
+          state.recessFloatingTexts.push({ text: `🔨 BỐP! Đầu ${target.name} +${pct}%`, life: 1.1, color: '#f472b6' });
+        } else {
+          playSfx('whoosh');
+        }
+        return;
+      }
+      if (p.holding === 'water_balloon') {
+        p.holding = null;
+        launchThrownProp(p, 'water_balloon', true);
+        playSfx('whoosh');
+        state.recessFloatingTexts.push({ text: '🎈 Ném bóng nước!', life: 0.9, color: '#38bdf8' });
+        return;
+      }
+      if (p.holding === 'spring_glove') {
+        p.swingTimer = 0.32;
+        const target = Object.values(state.players).find(o => o.id !== p.id && Math.hypot(o.x - p.x, o.z - p.z) < 2.5);
+        if (target) {
+          const ang = Math.atan2(target.x - p.x, target.z - p.z);
+          moveClassroomCollision(target, target.x + Math.sin(ang) * 2.8, target.z + Math.cos(ang) * 2.8);
+          target.slipTimer = 1.1;
+          playSfx('boom');
+          state.recessFloatingTexts.push({ text: `🥊 ĐẤM BAY ${target.name}!`, life: 1.1, color: '#ef4444' });
         } else {
           playSfx('whoosh');
         }
@@ -3324,14 +3457,16 @@
           if (tp.y <= 0.18 || Math.abs(tp.x) > 8.8 || Math.abs(tp.z) > 5.8) {
             const lx = Math.max(-8.5, Math.min(8.5, tp.x)), lz = Math.max(-5.5, Math.min(5.5, tp.z));
             c3.scene.remove(tp.mesh); AssetManager.disposeObject(tp.mesh);
-            spawnRecessItem(tp.type, lx, lz);
+            if (tp.type !== 'water_balloon') spawnRecessItem(tp.type, lx, lz);
+            else playSfx('splat');
             state.thrownProps.splice(i, 1);
           }
         }
         // Host updates bots, banana peel slips, head inflate timers & sync
         if (state.isHost) {
           Object.values(state.players).forEach(p => {
-            if (p.headInflateTimer > 0) p.headInflateTimer = Math.max(0, p.headInflateTimer - dt);
+            if (p.bananaCd > 0) p.bananaCd = Math.max(0, p.bananaCd - dt);
+            if (p.headInflateTimer > 0) { p.headInflateTimer = Math.max(0, p.headInflateTimer - dt); if (p.headInflateTimer === 0) p.headInflateBoost = 0; }
             if (p.slipTimer > 0 && p.id !== state.myId) p.slipTimer = Math.max(0, p.slipTimer - dt);
             if (p.isBot && !p.ridingId && p.slipTimer <= 0) {
               p.botRecessT = (p.botRecessT || 0) - dt;
@@ -3343,7 +3478,7 @@
             if (!p.ridingId && p.slipTimer <= 0 && (p.y || 0) < 0.35) {
               const hitPeel = state.bananaPeels.find(bp => bp.ownerId !== p.id && Math.hypot(bp.x - p.x, bp.z - p.z) < 0.72);
               if (hitPeel) {
-                p.slipTimer = 1.6;
+                p.slipTimer = 3.0;
                 if (c3.scene) { c3.scene.remove(hitPeel.mesh); AssetManager.disposeObject(hitPeel.mesh); }
                 state.bananaPeels = state.bananaPeels.filter(x => x.id !== hitPeel.id);
                 playSfx('slip');
@@ -3359,6 +3494,20 @@
               ride[p.id] = { r: p.ridingId || null, c: p.riderId || null, hi: Number((p.headInflateTimer || 0).toFixed(1)), sl: Number((p.slipTimer || 0).toFixed(1)), sw: Number((p.swingTimer || 0).toFixed(2)) };
             });
             sendNet('recess_sync', { hold, ride, items: state.recessItems.map(i => ({ id: i.id, type: i.type, x: i.x, z: i.z })), peels: state.bananaPeels.map(b => ({ id: b.id, x: b.x, z: b.z, ownerId: b.ownerId })) });
+          }
+        }
+        // Player-vs-Player / NPC solid hitboxes
+        const activeList = Object.values(state.players).filter(p => !p.ridingId);
+        for (let i = 0; i < activeList.length; i++) {
+          for (let j = i + 1; j < activeList.length; j++) {
+            const a = activeList[i], b = activeList[j];
+            const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz), minD = 0.62;
+            if (d > 0.001 && d < minD) {
+              const push = (minD - d) * 0.5;
+              const nx = dx / d, nz = dz / d;
+              moveClassroomCollision(a, a.x - nx * push, a.z - nz * push);
+              moveClassroomCollision(b, b.x + nx * push, b.z + nz * push);
+            }
           }
         }
         // Rider sticks onto carrier's head
@@ -3379,7 +3528,13 @@
 
         const carrier = p.ridingId ? state.players[p.ridingId] : null;
         const baseY = carrier ? ((carrier.headInflateTimer > 0) ? 2.55 : 1.75) + (carrier.y || 0) : (p.y || 0);
-        m.position.set(p.x, baseY, p.z); m.rotation.y = p.rotY || 0;
+        if (p.slipTimer > 0) {
+          m.position.set(p.x, 0.32 + Math.abs(Math.sin(now * 0.015)) * 0.14, p.z);
+          m.rotation.set(Math.PI / 2, p.rotY || 0, now * 0.009);
+        } else {
+          m.position.set(p.x, baseY, p.z);
+          m.rotation.set(0, p.rotY || 0, 0);
+        }
 
         const hKey = p.holding || '';
         if (hKey !== pm.lastHold) {
@@ -3388,7 +3543,7 @@
           if (hKey) ud.holdAnchor.add(createRecessToolMesh(hKey));
         }
 
-        const targetHeadSc = (p.headInflateTimer > 0) ? 2.35 : Number(p.av?.headScale || 1);
+        const targetHeadSc = Number(p.av?.headScale || 1) * (1 + (p.headInflateBoost || 0));
         const curSc = ud.headPivot.scale.x;
         ud.headPivot.scale.setScalar(curSc + (targetHeadSc - curSc) * Math.min(1, dt * 10));
 
@@ -3423,15 +3578,27 @@
       // Update Recess HUD & Overlay Canvas
       if (state.classroomMode === 'recess' && me) {
         const hp = $('recessHoldPill'), pp = $('recessPromptPill');
-        if (me.holding) { hp.classList.remove('hidden'); hp.textContent = me.holding === 'banana_gun' ? '🍌 Súng Vỏ Chuối [Q ném]' : '🔨 Búa Hơi [Q ném]'; } else hp.classList.add('hidden');
+        if (me.holding) {
+          hp.classList.remove('hidden');
+          const lblMap = {
+            banana_gun: (me.bananaCd || 0) > 0 ? `🍌 Nạp đạn (${me.bananaCd.toFixed(1)}s)` : '🍌 Súng Chuối (Sẵn sàng)',
+            air_hammer: '🔨 Búa Hơi (+5% Đầu)',
+            water_balloon: '🎈 Bóng Nước',
+            spring_glove: '🥊 Găng Lò Xo'
+          };
+          hp.textContent = (lblMap[me.holding] || me.holding) + ' [Q ném]';
+        } else hp.classList.add('hidden');
         let prompt = '';
         if (me.ridingId) prompt = '[Space] Leo xuống';
         else if (me.holding === 'banana_gun') prompt = '[E] Bắn vỏ chuối • [Q] Ném súng';
         else if (me.holding === 'air_hammer') prompt = '[E] Đập đầu bạn • [Q] Ném búa';
+        else if (me.holding === 'water_balloon') prompt = '[E] Ném bóng nước';
+        else if (me.holding === 'spring_glove') prompt = '[E] Đấm bay bạn • [Q] Ném găng';
         else {
           const ni = state.recessItems.find(it => Math.hypot(it.x - me.x, it.z - me.z) < 1.55);
           const np = !me.riderId && Object.values(state.players).find(o => o.id !== me.id && !o.riderId && !o.ridingId && Math.hypot(o.x - me.x, o.z - me.z) < 1.65);
-          if (ni) prompt = `[E] Nhặt ${ni.type === 'banana_gun' ? 'Súng Chuối' : 'Búa Hơi'}`;
+          const nMap = { banana_gun: 'Súng Chuối', air_hammer: 'Búa Hơi', water_balloon: 'Bóng Nước', spring_glove: 'Găng Lò Xo' };
+          if (ni) prompt = `[E] Nhặt ${nMap[ni.type] || ni.type}`;
           else if (np) prompt = `[E] Leo lên đầu ${np.name}`;
         }
         if (prompt) { pp.classList.remove('hidden'); pp.textContent = prompt; } else pp.classList.add('hidden');
@@ -3529,6 +3696,539 @@
         state.joyBtns.act.pressed = false; state.joyBtns.jump.pressed = false;
       };
       recOv.addEventListener('touchend', endJoy); recOv.addEventListener('touchcancel', endJoy);
+    }
+
+
+    // ==================== RECESS MINIGAMES (CẦU KÍNH, KÉO CO, TÁCH KẸO, ĐÈN ĐỎ ĐÈN XANH) ====================
+    function hostPickAndStartMinigame() {
+      if (!state.isHost) return;
+      const pIds = Object.keys(state.players);
+      const pool = (pIds.length % 2 === 0)
+        ? ['glass_bridge', 'tug_of_war', 'dalgona', 'red_light']
+        : ['glass_bridge', 'dalgona', 'red_light'];
+      const kind = pool[Math.floor(Math.random() * pool.length)];
+      const seed = Math.floor(Math.random() * 99999);
+      const payload = { kind, seed, players: pIds };
+      sendNet('start_minigame', payload);
+      startMinigameClient(payload);
+    }
+
+    function startMinigameClient(payload) {
+      const { kind, seed, players } = payload;
+      const mgOv = $('minigameOverlay');
+      if (mgOv) mgOv.classList.remove('hidden');
+      let rngState = seed || 12345;
+      const rand = () => { rngState = (rngState * 1664525 + 1013904223) % 4294967296; return rngState / 4294967296; };
+
+      const mg = { kind, players, done: false, status: {}, winners: [], startAt: performance.now(), timer: null };
+      players.forEach(pid => { mg.status[pid] = { step: 0, prog: 0, alive: true, finished: false, finishAt: 0, crack: 0, team: 0, streak: 0 }; });
+
+      if (kind === 'glass_bridge') {
+        mg.safeSide = Array.from({ length: 5 }, () => rand() < 0.5 ? 'L' : 'R');
+        $('mgTitle').textContent = '🪟 NHẢY CẦU KÍNH!';
+        $('mgDesc').textContent = 'Chọn Trái hoặc Phải qua 5 ô kính! Ai qua đích nhận ngay +100đ. Rơi hết cả lớp +15đ!';
+        mg.timeLeft = 18;
+      } else if (kind === 'tug_of_war') {
+        players.forEach((pid, i) => { mg.status[pid].team = (i % 2 === 0) ? 0 : 1; });
+        mg.rope = 0; // -100 Team Đỏ wins, +100 Team Xanh wins
+        mg.countdown = 3;
+        mg.cursor = 50; mg.dir = 1;
+        $('mgTitle').textContent = '🪢 KÉO CO ĐỒNG ĐỘI!';
+        $('mgDesc').textContent = 'Đếm ngược 3s rồi căn thanh chạy vào vùng XANH để kéo! Sau 20s chưa phân thắng bại dây sẽ ĐỨT PHỰT (Hòa +15đ)!';
+        mg.timeLeft = 23;
+      } else if (kind === 'dalgona') {
+        const shapes = ['⭐ Ngôi Sao', '☂️ Chiếc Ô', '🔺 Tam Giác', '⚪ Hình Tròn'];
+        mg.shape = shapes[Math.floor(rand() * shapes.length)];
+        $('mgTitle').textContent = `🍪 TÁCH KẸO (${mg.shape})!`;
+        $('mgDesc').textContent = 'Bấm nhịp nhàng để tách kẹo tới 100% mà không làm nứt! Top 1/2/3/4 nhận +100/80/50/20đ!';
+        mg.timeLeft = 18;
+      } else if (kind === 'red_light') {
+        mg.light = 'green';
+        mg.lightTick = 0;
+        $('mgTitle').textContent = '🚦 ĐÈN ĐỎ ĐÈN XANH!';
+        $('mgDesc').textContent = 'Giữ nút CHẠY khi ĐÈN XANH, DỪNG NGAY khi ĐÈN ĐỎ! Về đích 100m nhanh nhất nhận +100/80/50/20đ!';
+        mg.timeLeft = 20;
+      }
+      state.mg = mg;
+      renderMinigameUI();
+
+      if (state.isHost) {
+        mg.timer = setInterval(() => runHostMinigameTick(), 100);
+      }
+    }
+
+    function sendMgAct(act) {
+      if (!state.mg || state.mg.done) return;
+      if (state.isHost) handleMinigameAction(state.myId, act);
+      else sendNet('mg_act', { pid: state.myId, act });
+    }
+
+    function handleMinigameAction(pid, act) {
+      const mg = state.mg; if (!mg || mg.done) return;
+      const st = mg.status[pid]; if (!st || !st.alive || st.finished) return;
+
+      if (mg.kind === 'glass_bridge') {
+        const side = act.side;
+        if (mg.safeSide[st.step] === side) {
+          st.step++;
+          if (pid === state.myId) playSfx('correct');
+          if (st.step >= 5) { st.finished = true; st.finishAt = Date.now(); mg.winners.push(pid); }
+        } else {
+          st.alive = false;
+          if (pid === state.myId) playSfx('boom');
+        }
+      } else if (mg.kind === 'tug_of_war') {
+        if (mg.countdown > 0) return;
+        const zoneW = Math.max(10, 30 - (st.streak || 0) * 3);
+        const half = zoneW / 2;
+        if (Math.abs(act.val - 50) <= half) {
+          st.streak = (st.streak || 0) + 1;
+          mg.rope += (st.team === 0 ? -14 : 14);
+          if (pid === state.myId) playSfx('correct');
+        } else {
+          st.streak = 0;
+          if (pid === state.myId) playSfx('click');
+        }
+      } else if (mg.kind === 'dalgona') {
+        if (act.careful) {
+          st.prog = Math.min(100, st.prog + 12);
+          st.crack = Math.min(100, st.crack + (Math.random() < 0.2 ? 12 : 4));
+        } else {
+          st.prog = Math.min(100, st.prog + 22);
+          st.crack = Math.min(100, st.crack + 28);
+        }
+        if (st.crack >= 100) {
+          st.alive = false;
+          if (pid === state.myId) playSfx('boom');
+        } else if (st.prog >= 100) {
+          st.finished = true; st.finishAt = Date.now(); mg.winners.push(pid);
+          if (pid === state.myId) playSfx('correct');
+        }
+      } else if (mg.kind === 'red_light') {
+        if (mg.light === 'red') {
+          st.alive = false;
+          if (pid === state.myId) playSfx('boom');
+        } else {
+          st.prog = Math.min(100, st.prog + 10);
+          if (st.prog >= 100) {
+            st.finished = true; st.finishAt = Date.now(); mg.winners.push(pid);
+            if (pid === state.myId) playSfx('correct');
+          }
+        }
+      }
+    }
+
+    function runHostMinigameTick() {
+      const mg = state.mg; if (!mg || mg.done) return;
+      mg.timeLeft = Math.max(0, mg.timeLeft - 0.1);
+
+      // AI Bot actions
+      mg.players.forEach(pid => {
+        const p = state.players[pid], st = mg.status[pid];
+        if (!p || !p.isBot || !st || !st.alive || st.finished) return;
+        if (mg.kind === 'glass_bridge' && Math.random() < 0.08) {
+          handleMinigameAction(pid, { side: Math.random() < 0.55 ? mg.safeSide[st.step] : (mg.safeSide[st.step] === 'L' ? 'R' : 'L') });
+        } else if (mg.kind === 'tug_of_war' && mg.countdown <= 0 && Math.random() < 0.14) {
+          handleMinigameAction(pid, { val: Math.random() < 0.65 ? 50 : 20 });
+        } else if (mg.kind === 'dalgona' && Math.random() < 0.14) {
+          handleMinigameAction(pid, { careful: Math.random() < 0.8 });
+        } else if (mg.kind === 'red_light' && mg.light === 'green' && Math.random() < 0.18) {
+          handleMinigameAction(pid, { move: true });
+        }
+      });
+
+      if (mg.kind === 'tug_of_war') {
+        if (mg.countdown > 0) mg.countdown = Math.max(0, mg.countdown - 0.1);
+        if (Math.abs(mg.rope) >= 100) { endHostMinigame(mg.rope < 0 ? 'team0' : 'team1'); return; }
+        if (mg.timeLeft <= 0) { endHostMinigame('snap'); return; }
+      } else {
+        if (mg.kind === 'red_light') {
+          mg.lightTick += 0.1;
+          if (mg.lightTick >= (mg.light === 'green' ? 2.4 : 1.6)) {
+            mg.lightTick = 0;
+            mg.light = mg.light === 'green' ? 'red' : 'green';
+          }
+        }
+        const allDone = mg.players.every(pid => !mg.status[pid].alive || mg.status[pid].finished);
+        if (allDone || mg.timeLeft <= 0) { endHostMinigame('done'); return; }
+      }
+
+      const syncPkg = { timeLeft: Number(mg.timeLeft.toFixed(1)), status: mg.status, rope: mg.rope || 0, countdown: Number((mg.countdown || 0).toFixed(1)), light: mg.light || 'green', winners: mg.winners };
+      sendNet('mg_sync', syncPkg);
+      applyMinigameSync(syncPkg);
+    }
+
+    function applyMinigameSync(msg) {
+      const mg = state.mg; if (!mg) return;
+      mg.timeLeft = msg.timeLeft; mg.status = msg.status;
+      if (msg.rope !== undefined) mg.rope = msg.rope;
+      if (msg.countdown !== undefined) mg.countdown = msg.countdown;
+      if (msg.light !== undefined) mg.light = msg.light;
+      if (msg.winners) mg.winners = msg.winners;
+      renderMinigameUI();
+    }
+
+    function endHostMinigame(reason) {
+      const mg = state.mg; if (!mg || mg.done) return;
+      mg.done = true;
+      if (mg.timer) { clearInterval(mg.timer); mg.timer = null; }
+      let summary = '';
+      if (mg.kind === 'glass_bridge') {
+        if (mg.winners.length > 0) {
+          mg.winners.forEach(pid => { if (state.players[pid]) state.players[pid].score += 100; });
+          summary = `🎉 ${mg.winners.map(id => state.players[id]?.name).join(', ')} qua cầu (+100đ)!`;
+        } else {
+          mg.players.forEach(pid => { if (state.players[pid]) state.players[pid].score += 15; });
+          summary = '💥 Cả lớp rơi cầu! Mỗi người +15đ an ủi!';
+        }
+      } else if (mg.kind === 'tug_of_war') {
+        if (reason === 'snap') {
+          mg.players.forEach(pid => { if (state.players[pid]) state.players[pid].score += 15; });
+          summary = '💥 DÂY ĐỨT PHỰT! Hai đội hòa, mỗi người +15đ!';
+        } else {
+          const winTeam = reason === 'team0' ? 0 : 1;
+          mg.players.forEach(pid => { if (mg.status[pid]?.team === winTeam && state.players[pid]) state.players[pid].score += 100; });
+          summary = `🏆 ${winTeam === 0 ? 'Đội Đỏ' : 'Đội Xanh'} thắng Kéo Co (+100đ mỗi người)!`;
+        }
+      } else {
+        const tierPts = [100, 80, 50, 20];
+        if (mg.winners.length > 0) {
+          mg.winners.forEach((pid, idx) => {
+            const pts = tierPts[idx] || 15;
+            if (state.players[pid]) state.players[pid].score += pts;
+          });
+          summary = `🏆 ${mg.winners.map((id, i) => `${state.players[id]?.name} (+${tierPts[i] || 15}đ)`).join(' • ')}`;
+        } else {
+          mg.players.forEach(pid => { if (state.players[pid]) state.players[pid].score += 15; });
+          summary = '😅 Không ai về đích! Mỗi người +15đ an ủi!';
+        }
+      }
+      const pkg = { summary, players: state.players };
+      sendNet('mg_end', pkg);
+      finishMinigameClient(pkg);
+      setTimeout(() => {
+        if (state.phase === 'game' && state.isHost) {
+          sendNet('recess_end_bell', {});
+          triggerRecessReturn();
+        }
+      }, 2200);
+    }
+
+    function finishMinigameClient(msg) {
+      if (state.mg) state.mg.done = true;
+      if (msg.players) state.players = msg.players;
+      if ($('mgStatus')) $('mgStatus').textContent = msg.summary || 'Kết thúc Minigame!';
+      playSfx('fanfare');
+    }
+
+    function renderMinigameUI() {
+      const mg = state.mg; if (!mg) return;
+      $('mgTimerPill').textContent = `${Math.ceil(mg.timeLeft)}s`;
+      const stage = $('mgStage');
+      const meSt = mg.status[state.myId] || { alive: false, finished: false };
+
+      if (mg.kind === 'glass_bridge') {
+        const step = meSt.step || 0;
+        stage.innerHTML = `
+          <div class="text-sm font-black text-sky-300">Bước hiện tại: ${step} / 5</div>
+          <div class="flex gap-3">
+            <button id="mgGlassL" ${!meSt.alive || meSt.finished ? 'disabled' : ''} class="neon-btn px-6 py-4 rounded-2xl bg-cyan-500/20 border-2 border-cyan-400/60 text-white font-black text-sm disabled:opacity-40">⬅️ Kính Trái</button>
+            <button id="mgGlassR" ${!meSt.alive || meSt.finished ? 'disabled' : ''} class="neon-btn px-6 py-4 rounded-2xl bg-cyan-500/20 border-2 border-cyan-400/60 text-white font-black text-sm disabled:opacity-40">Kính Phải ➡️</button>
+          </div>
+          <div class="text-xs font-bold ${meSt.finished ? 'text-emerald-400' : !meSt.alive ? 'text-rose-400' : 'text-slate-300'}">
+            ${meSt.finished ? '🎉 Bạn đã qua cầu!' : !meSt.alive ? '💥 Bạn đã rơi xuống!' : 'Chọn ô kính an toàn để nhảy!'}
+          </div>`;
+        if ($('mgGlassL')) $('mgGlassL').onclick = () => sendMgAct({ side: 'L' });
+        if ($('mgGlassR')) $('mgGlassR').onclick = () => sendMgAct({ side: 'R' });
+      } else if (mg.kind === 'tug_of_war') {
+        if (!mg._barRaf && !mg.done) {
+          mg._barRaf = true;
+          const anim = () => {
+            if (!state.mg || state.mg.done || state.mg.kind !== 'tug_of_war') return;
+            state.mg.cursor += state.mg.dir * (2.2 + (meSt.streak || 0) * 0.35);
+            if (state.mg.cursor >= 100) { state.mg.cursor = 100; state.mg.dir = -1; }
+            if (state.mg.cursor <= 0) { state.mg.cursor = 0; state.mg.dir = 1; }
+            const curEl = $('mgTugCursor');
+            if (curEl) curEl.style.left = state.mg.cursor + '%';
+            requestAnimationFrame(anim);
+          };
+          requestAnimationFrame(anim);
+        }
+        const zoneW = Math.max(10, 30 - (meSt.streak || 0) * 3);
+        const ropePct = Math.max(0, Math.min(100, 50 + (mg.rope || 0) * 0.5));
+        stage.innerHTML = `
+          <div class="w-full space-y-2">
+            <div class="flex justify-between text-xs font-black"><span class="text-rose-400">🔴 Đội Đỏ</span><span class="text-sky-400">🔵 Đội Xanh</span></div>
+            <div class="relative w-full h-4 rounded-full bg-white/10 overflow-hidden">
+              <div class="absolute inset-y-0 left-0 bg-rose-500/40" style="width:${ropePct}%"></div>
+              <div class="absolute top-0 bottom-0 w-2 bg-amber-300" style="left:calc(${ropePct}% - 4px)"></div>
+            </div>
+          </div>
+          ${mg.countdown > 0
+            ? `<div class="text-3xl font-black text-amber-300">Chuẩn bị: ${Math.ceil(mg.countdown)}s</div>`
+            : `<div class="w-full space-y-2">
+                <div class="relative w-full h-7 rounded-xl bg-slate-900 border border-white/15 overflow-hidden">
+                  <div class="absolute inset-y-0 bg-emerald-500/55 border-x border-emerald-300" style="left:${50 - zoneW / 2}%;width:${zoneW}%"></div>
+                  <div id="mgTugCursor" class="absolute top-0 bottom-0 w-1.5 bg-white shadow" style="left:${mg.cursor}%"></div>
+                </div>
+                <button id="mgTugBtn" class="neon-btn w-full py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-sky-400 text-[#060813] font-black text-sm">💪 KÉO NGAY! (Đúng liên tiếp: ${meSt.streak || 0})</button>
+              </div>`}`;
+        if ($('mgTugBtn')) $('mgTugBtn').onclick = () => sendMgAct({ val: mg.cursor });
+      } else if (mg.kind === 'dalgona') {
+        stage.innerHTML = `
+          <div class="w-full space-y-1">
+            <div class="flex justify-between text-xs font-bold"><span>Tiến độ tách: ${meSt.prog || 0}%</span><span class="text-rose-300">Độ nứt: ${meSt.crack || 0}%</span></div>
+            <div class="w-full h-3 rounded-full bg-white/10 overflow-hidden"><div class="h-full bg-amber-400" style="width:${meSt.prog || 0}%"></div></div>
+            <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden"><div class="h-full bg-rose-500" style="width:${meSt.crack || 0}%"></div></div>
+          </div>
+          <div class="flex gap-3">
+            <button id="mgDalCare" ${!meSt.alive || meSt.finished ? 'disabled' : ''} class="neon-btn px-4 py-3 rounded-xl bg-emerald-500/25 border border-emerald-400 text-white font-black text-xs disabled:opacity-40">🪡 Tách Khéo (+12%)</button>
+            <button id="mgDalFast" ${!meSt.alive || meSt.finished ? 'disabled' : ''} class="neon-btn px-4 py-3 rounded-xl bg-amber-500/25 border border-amber-400 text-white font-black text-xs disabled:opacity-40">⚡ Tách Nhanh (+22%)</button>
+          </div>
+          <div class="text-xs font-bold ${meSt.finished ? 'text-emerald-400' : !meSt.alive ? 'text-rose-400' : 'text-slate-300'}">
+            ${meSt.finished ? '🎉 Tách kẹo thành công!' : !meSt.alive ? '💔 Kẹo bị vỡ rồi!' : 'Đừng để độ nứt chạm 100%!'}
+          </div>`;
+        if ($('mgDalCare')) $('mgDalCare').onclick = () => sendMgAct({ careful: true });
+        if ($('mgDalFast')) $('mgDalFast').onclick = () => sendMgAct({ careful: false });
+      } else if (mg.kind === 'red_light') {
+        const isGreen = mg.light === 'green';
+        stage.innerHTML = `
+          <div class="px-5 py-2 rounded-2xl text-lg font-black ${isGreen ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-400' : 'bg-rose-500/30 text-rose-300 border border-rose-500 animate-pulse'}">
+            ${isGreen ? '🟢 ĐÈN XANH — CHẠY!' : '🔴 ĐÈN ĐỎ — ĐỨNG IM!'}
+          </div>
+          <div class="w-full space-y-1">
+            <div class="text-xs font-bold text-slate-300">Quãng đường: ${meSt.prog || 0} / 100m</div>
+            <div class="w-full h-3 rounded-full bg-white/10 overflow-hidden"><div class="h-full bg-sky-400" style="width:${meSt.prog || 0}%"></div></div>
+          </div>
+          <button id="mgRedRun" ${!meSt.alive || meSt.finished ? 'disabled' : ''} class="neon-btn px-8 py-3.5 rounded-2xl bg-gradient-to-r from-sky-400 to-indigo-400 text-[#060813] font-black text-sm disabled:opacity-40">🏃 CHẠY TIẾN LÊN!</button>
+          <div class="text-xs font-bold ${meSt.finished ? 'text-emerald-400' : !meSt.alive ? 'text-rose-400' : 'text-slate-300'}">
+            ${meSt.finished ? '🏁 Bạn đã về đích!' : !meSt.alive ? '💥 Bị loại vì nhúc nhích lúc đèn đỏ!' : 'Bấm liên tục khi đèn xanh!'}
+          </div>`;
+        if ($('mgRedRun')) $('mgRedRun').onclick = () => sendMgAct({ move: true });
+      }
+    }
+
+    // ==================== 3D END-GAME WALKOUT, BLACK FLASH & 3D PODIUM ====================
+    function triggerEndGameWalkout(playersSnap) {
+      if (playersSnap) state.players = playersSnap;
+      clearAllTimers();
+      if (!state.classroom3d) { enterFinalView(); return; }
+      setClassroomVisualMode('recess_return');
+      $('recessPhaseBadge').textContent = '🔔 HẾT GIỜ HỌC! ĐANG RA VỀ...';
+      $('recessTimerPill').textContent = '👋';
+      playSfx('bell');
+
+      // Walk everyone out the door (-9.5, -4.6)
+      state.classroomMode = 'walkout';
+      const walkTimer = setInterval(() => {
+        if (state.classroomMode !== 'walkout') { clearInterval(walkTimer); return; }
+        Object.values(state.players).forEach((p, i) => {
+          const tx = -9.6, tz = -4.6;
+          const dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz);
+          if (d > 0.2) {
+            p.x += (dx / d) * 0.26; p.z += (dz / d) * 0.26;
+            p.rotY = Math.atan2(dx, dz); p.isMoving = true; p.isSitting = false;
+          }
+        });
+      }, 40);
+
+      setTimeout(() => {
+        clearInterval(walkTimer);
+        const flash = $('blackTransitionOverlay');
+        if (flash) flash.style.opacity = '1';
+        setTimeout(() => {
+          disposeClassroom3D();
+          enterFinalView();
+          setTimeout(() => { if (flash) flash.style.opacity = '0'; }, 120);
+        }, 380);
+      }, 1750);
+    }
+
+    function disposePodium3D() {
+      if (state.podium3d) {
+        if (state.podium3d.raf) cancelAnimationFrame(state.podium3d.raf);
+        if (state.podium3d.scene) AssetManager.disposeObject(state.podium3d.scene);
+        if (state.podium3d.renderer) state.podium3d.renderer.dispose();
+        state.podium3d = null;
+      }
+    }
+
+    function makePedestalLabelTex(name, rankText, bgHex) {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = bgHex; ctx.fillRect(0, 0, 256, 128);
+      ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 8; ctx.strokeRect(4, 4, 248, 120);
+      ctx.fillStyle = '#090d1e'; ctx.font = '900 30px Inter, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(rankText, 128, 46);
+      ctx.font = '800 24px Inter, sans-serif';
+      ctx.fillText((name || 'Player').slice(0, 14), 128, 90);
+      const tex = new THREE.CanvasTexture(c);
+      tex.minFilter = THREE.LinearFilter; tex.magFilter = THREE.LinearFilter;
+      return tex;
+    }
+
+    function createFramedPaintingMesh(dataUrl) {
+      const g = new THREE.Group();
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.72, 0.06), AssetManager.toonMat(0xd97706));
+      AssetManager.addOutline(frame, 1.05);
+      const artMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      if (dataUrl) {
+        const img = new Image();
+        img.onload = () => {
+          const tex = new THREE.Texture(img);
+          tex.needsUpdate = true; tex.minFilter = THREE.LinearFilter;
+          artMat.map = tex; artMat.needsUpdate = true;
+        };
+        img.src = dataUrl;
+      }
+      const canvasPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.58), artMat);
+      canvasPlane.position.z = 0.036;
+      g.add(frame, canvasPlane);
+      return g;
+    }
+
+    function initPodium3D(sorted) {
+      disposePodium3D();
+      const canvas = $('podium3dCanvas');
+      if (!canvas || typeof THREE === 'undefined') return;
+      let renderer = null;
+      try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); } catch (_) { return; }
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.4));
+      renderer.shadowMap.enabled = true;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0b1026);
+      const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 60);
+      camera.position.set(0, 3.3, 8.8); camera.lookAt(0, 1.4, 0);
+
+      scene.add(new THREE.HemisphereLight(0xfef9c3, 0x1e1b4b, 0.85));
+      const spot = new THREE.DirectionalLight(0xffffff, 1.0);
+      spot.position.set(2, 8, 6); spot.castShadow = true; scene.add(spot);
+
+      const stageFloor = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 7.5, 0.25, 32), AssetManager.toonMat(0x1e293b));
+      stageFloor.position.y = -0.12; stageFloor.receiveShadow = true; scene.add(stageFloor);
+
+      const slots = [
+        { idx: 0, x: 0.0, h: 1.55, col: 0xfacc15, hex: '#facc15', rank: '🥇 TOP 1' },
+        { idx: 1, x: -2.15, h: 1.05, col: 0xcbd5e1, hex: '#cbd5e1', rank: '🥈 TOP 2' },
+        { idx: 2, x: 2.15, h: 0.72, col: 0xd97706, hex: '#d97706', rank: '🥉 TOP 3' }
+      ];
+
+      const animWinners = [];
+      slots.forEach(sl => {
+        const p = sorted[sl.idx];
+        if (!p) return;
+        const box = new THREE.Mesh(new THREE.BoxGeometry(1.65, sl.h, 1.45), AssetManager.toonMat(sl.col));
+        box.position.set(sl.x, sl.h / 2, 0); AssetManager.addOutline(box, 1.03);
+        const labelPlane = new THREE.Mesh(
+          new THREE.PlaneGeometry(1.45, 0.7),
+          new THREE.MeshBasicMaterial({ map: makePedestalLabelTex(p.name, sl.rank, sl.hex) })
+        );
+        labelPlane.position.set(sl.x, Math.min(sl.h / 2, 0.45), 0.74);
+        scene.add(box, labelPlane);
+
+        const m = buildStudent3D(p.av);
+        m.position.set(sl.x, sl.h, 0);
+        scene.add(m);
+
+        // Best framed painting of this player
+        const playerArts = state.gallery.filter(g => g.drawerId === p.id || g.drawerName === p.name);
+        playerArts.sort((a, b) => (b.reactions || 0) - (a.reactions || 0));
+        const bestUrl = playerArts[0]?.dataUrl || state.gallery[0]?.dataUrl || '';
+        const frameMesh = createFramedPaintingMesh(bestUrl);
+        frameMesh.position.set(0, 0.35, 0.35);
+        frameMesh.rotation.y = -0.15;
+        m.userData.holdAnchor.add(frameMesh);
+        m.userData.rightArm.shoulder.rotation.x = -0.95;
+        animWinners.push({ m, baseY: sl.h, idx: sl.idx });
+      });
+
+      // Crybaby Loser (> 3 players) + 3D Tomatoes hitting them!
+      let loserMesh = null;
+      const tears = [], tomatoes = [], splats = [];
+      if (sorted.length > 3) {
+        const loser = sorted[sorted.length - 1];
+        loserMesh = buildStudent3D(loser.av);
+        loserMesh.position.set(4.15, 0, 0.65);
+        loserMesh.rotation.y = -0.45;
+        loserMesh.userData.headPivot.rotation.x = 0.55; // Head bowed down crying
+        loserMesh.userData.leftArm.shoulder.rotation.x = -1.2;
+        loserMesh.userData.rightArm.shoulder.rotation.x = -1.2;
+        scene.add(loserMesh);
+      }
+
+      const pd = { renderer, scene, camera, animWinners, loserMesh, tears, tomatoes, splats, lastTomato: 0, lastTear: 0, raf: 0, lastW: 0, lastH: 0 };
+      state.podium3d = pd;
+
+      function loopPodium(now) {
+        if (state.phase !== 'final' || !state.podium3d) return;
+        animWinners.forEach(w => {
+          w.m.position.y = w.baseY + Math.abs(Math.sin(now * 0.004 + w.idx)) * 0.1;
+        });
+
+        if (loserMesh) {
+          loserMesh.position.x = 4.15 + Math.sin(now * 0.03) * 0.025;
+          // Tear particles
+          if (now - pd.lastTear > 160) {
+            pd.lastTear = now;
+            [-0.12, 0.12].forEach(ox => {
+              const t = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 6), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+              t.position.set(4.15 + ox, 1.32, 0.92);
+              scene.add(t);
+              tears.push({ mesh: t, vx: ox * 1.4, vy: 0.4, vz: 0.8, life: 0.9 });
+            });
+          }
+          // 3D Tomato thrown at crybaby every 1.4s
+          if (now - pd.lastTomato > 1400) {
+            pd.lastTomato = now;
+            const tg = new THREE.Group();
+            const body = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), AssetManager.toonMat(0xef4444));
+            const stem = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.08, 5), AssetManager.toonMat(0x22c55e));
+            stem.position.y = 0.18;
+            tg.add(body, stem);
+            tg.position.set(-1.5, 2.2, 4.5);
+            scene.add(tg);
+            tomatoes.push({ mesh: tg, t: 0, dur: 0.55 });
+          }
+        }
+
+        for (let i = tears.length - 1; i >= 0; i--) {
+          const tr = tears[i]; tr.life -= 0.016;
+          tr.vy -= 0.04; tr.mesh.position.x += tr.vx * 0.016; tr.mesh.position.y += tr.vy * 0.016; tr.mesh.position.z += tr.vz * 0.016;
+          if (tr.life <= 0) { scene.remove(tr.mesh); AssetManager.disposeObject(tr.mesh); tears.splice(i, 1); }
+        }
+        for (let i = tomatoes.length - 1; i >= 0; i--) {
+          const tm = tomatoes[i]; tm.t += 0.016;
+          const p = Math.min(1, tm.t / tm.dur);
+          tm.mesh.position.set(-1.5 + (4.15 - (-1.5)) * p, 2.2 * (1 - p) + 1.25 * p + Math.sin(p * Math.PI) * 1.1, 4.5 + (0.75 - 4.5) * p);
+          tm.mesh.rotation.x += 0.25; tm.mesh.rotation.y += 0.2;
+          if (p >= 1) {
+            scene.remove(tm.mesh); AssetManager.disposeObject(tm.mesh); tomatoes.splice(i, 1);
+            playSfx('splat');
+            for (let k = 0; k < 10; k++) {
+              const sp = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 6), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+              sp.position.set(4.15, 1.25, 0.75);
+              scene.add(sp);
+              const ang = (Math.PI * 2 * k) / 10;
+              splats.push({ mesh: sp, vx: Math.cos(ang) * 2.2, vy: 1.5 + Math.random(), vz: Math.sin(ang) * 2.2, life: 0.7 });
+            }
+          }
+        }
+        for (let i = splats.length - 1; i >= 0; i--) {
+          const sp = splats[i]; sp.life -= 0.016;
+          sp.vy -= 0.14; sp.mesh.position.x += sp.vx * 0.016; sp.mesh.position.y += sp.vy * 0.016; sp.mesh.position.z += sp.vz * 0.016;
+          if (sp.life <= 0) { scene.remove(sp.mesh); AssetManager.disposeObject(sp.mesh); splats.splice(i, 1); }
+        }
+
+        const r = canvas.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) {
+          const rw = Math.round(r.width), rh = Math.round(r.height);
+          if (rw !== pd.lastW || rh !== pd.lastH) { pd.lastW = rw; pd.lastH = rh; renderer.setSize(rw, rh, false); camera.aspect = rw / rh; camera.updateProjectionMatrix(); }
+          renderer.render(scene, camera);
+        }
+        pd.raf = requestAnimationFrame(loopPodium);
+      }
+      pd.raf = requestAnimationFrame(loopPodium);
     }
 
     showView('viewHome');
