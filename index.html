@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SKRIBBL VN! v1.4.1 — Vẽ Tranh Đoán Chữ Online</title>
+  <title>SKRIBBL VN! 36W67A — Vẽ Tranh Đoán Chữ Online</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
@@ -65,9 +65,9 @@
         </div>
         <div class="truncate">
           <h1 class="text-base sm:text-lg font-black tracking-tight bg-gradient-to-r from-[#38bdf8] via-[#a78bfa] to-[#f472b6] bg-clip-text text-transparent leading-tight">
-            SKRIBBL VN! <span class="text-[10px] font-bold text-emerald-400">v1.4.1</span>
+            SKRIBBL VN! <span class="text-[10px] font-bold text-amber-300 bg-amber-400/15 px-1.5 py-0.5 rounded-md border border-amber-400/30">36W67A</span>
           </h1>
-          <p class="text-[11px] text-slate-400 truncate">Vẽ Tranh Đoán Chữ Online • Nét Vẽ Mượt & AI Bot</p>
+          <p class="text-[11px] text-slate-400 truncate">Snapshot 36W67A • 1000 Từ Vựng • Tối Đa 12 Người • Nét Vẽ Siêu Mượt</p>
         </div>
       </div>
 
@@ -182,7 +182,7 @@
                 <span class="w-7 h-7 rounded-lg bg-pink-500/20 flex items-center justify-center text-sm">👑</span>
                 Tạo Phòng Chơi Mới
               </h3>
-              <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-bold border border-emerald-500/30">Online • Tối đa 8 người</span>
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-bold border border-emerald-500/30">Online • Tối đa 12 người</span>
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -275,10 +275,10 @@
         <div class="lg:col-span-8 flex flex-col gap-4">
           <div class="glass-card rounded-3xl p-5 flex flex-col gap-3">
             <div class="flex items-center justify-between">
-              <h3 class="text-base font-extrabold text-white">Người Chơi (<span id="lobbyPlayerCount">0</span>/8)</h3>
+              <h3 class="text-base font-extrabold text-white">Người Chơi (<span id="lobbyPlayerCount">0</span>/12)</h3>
               <span class="text-xs text-slate-400">Tối thiểu 2 người (hoặc 1 người + 1 Bot)</span>
             </div>
-            <div id="lobbyPlayerGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            <div id="lobbyPlayerGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5"></div>
           </div>
 
           <div id="hostCustomWordsBox" class="hidden glass-card rounded-3xl p-5 flex flex-col gap-2.5">
@@ -452,49 +452,10 @@
   (function () {
     'use strict';
 
-    const WORDS_VI = [
-      // Động vật
-      'con mèo', 'con chó', 'gà trống', 'khủng long', 'cá mập', 'con vịt', 'voi ma mút', 'hươu cao cổ', 'bạch tuộc', 'chim cánh cụt',
-      'cá voi', 'cá heo', 'sư tử', 'con hổ', 'gấu trúc', 'con thỏ', 'con rùa', 'cá sấu', 'con ong', 'bươm bướm',
-      'nhện', 'con cua', 'tôm hùm', 'cú mèo', 'đại bàng', 'vẹt', 'lạc đà', 'ngựa vằn', 'tê giác', 'hà mã',
-      'chuột túi', 'gấu bắc cực', 'chim hồng hạc', 'ốc sên', 'con muỗi', 'con gián', 'thằn lằn', 'cá ngựa', 'sao biển', 'chó sói',
-      // Đồ ăn & Thức uống
-      'bánh mì', 'phở bò', 'trà sữa', 'bún đậu', 'dưa hấu', 'pizza', 'kem ốc quế', 'trứng ốp la', 'bánh chưng', 'xôi xéo',
-      'bánh xèo', 'nem rán', 'cơm tấm', 'bún bò huế', 'gà rán', 'khoai tây chiên', 'hamburger', 'sushi', 'mì tôm', 'lẩu thái',
-      'trà chanh', 'cà phê sữa đá', 'nước mía', 'sinh tố bơ', 'bánh trung thu', 'bánh bao', 'bánh flan', 'kẹo mút', 'bỏng ngô', 'sầu riêng',
-      'quả chuối', 'quả táo', 'quả dâu tây', 'quả dứa', 'quả nho', 'quả cam', 'quả dừa', 'ớt cay', 'củ cà rốt', 'bắp ngô',
-      // Đồ vật & Công nghệ
-      'cây đàn guitar', 'cái micro', 'điện thoại', 'máy tính', 'tai nghe', 'tivi', 'cái kéo', 'cây dù', 'đồng hồ', 'kính râm',
-      'bàn phím', 'chuột máy tính', 'tủ lạnh', 'máy giặt', 'quạt máy', 'điều hòa', 'bóng đèn', 'cây nến', 'chiếc nhẫn', 'vương miện',
-      'chìa khóa', 'ổ khóa', 'cái búa', 'cái cưa', 'cây chổi', 'thùng rác', 'cái gối', 'cái chăn', 'ba lô', 'vali',
-      'máy ảnh', 'kính lúp', 'kính thiên văn', 'la bàn', 'bản đồ', 'quyển sách', 'cây bút chì', 'cục tẩy', 'cái cốc', 'cái bát',
-      // Nhân vật & Nghề nghiệp
-      'người nhện', 'siêu nhân', 'ma cà rồng', 'phù thủy', 'công chúa', 'cướp biển', 'ninja', 'phi hành gia', 'bác sĩ', 'cảnh sát',
-      'lính cứu hỏa', 'đầu bếp', 'ca sĩ', 'giáo viên', 'họa sĩ', 'nông dân', 'người máy', 'người tuyết', 'ông già noel', 'con ma',
-      'người ngoài hành tinh', 'nàng tiên cá', 'thần đèn', 'tôn ngộ không', 'doraemon', 'pikachu', 'naruto', 'batman', 'iron man', 'minion',
-      // Địa danh & Thiên nhiên
-      'kim tự tháp', 'tháp eiffel', 'ngôi nhà', 'lâu đài', 'bệnh viện', 'trường học', 'bãi biển', 'công viên', 'sân bóng đá', 'hồ bơi',
-      'mặt trời', 'cầu vồng', 'ngọn núi', 'núi lửa', 'mặt trăng', 'ngôi sao', 'đám mây', 'tia sét', 'cơn mưa', 'lốc xoáy',
-      'sa mạc', 'rừng rậm', 'thác nước', 'hòn đảo', 'hang động', 'cây xương rồng', 'cây dừa', 'hoa hướng dương', 'hoa hồng', 'nấm',
-      // Phương tiện & Hành động
-      'tên lửa', 'máy bay', 'xe đạp', 'tàu hỏa', 'ô tô', 'thuyền buồm', 'trực thăng', 'xe buýt', 'xe máy', 'xe cứu thương',
-      'xe cảnh sát', 'tàu ngầm', 'khinh khí cầu', 'vệ tinh', 'bóng đá', 'cầu lông', 'bơi lội', 'nhảy dây', 'trượt ván', 'cắm trại',
-      'câu cá', 'ngủ gật', 'khóc nhè', 'cười sặc', 'tập tạ', 'chụp ảnh', 'nấu ăn', 'đánh răng', 'tắm rửa', 'bay lượn'
-    ];
+    const WORDS_VI = ["con mèo", "con chó", "gà trống", "khủng long", "cá mập", "con vịt", "voi ma mút", "hươu cao cổ", "bạch tuộc", "chim cánh cụt", "cá voi", "cá heo", "sư tử", "con hổ", "gấu trúc", "con thỏ", "con rùa", "cá sấu", "con ong", "bươm bướm", "con nhện", "con cua", "tôm hùm", "cú mèo", "đại bàng", "con vẹt", "lạc đà", "ngựa vằn", "tê giác", "hà mã", "chuột túi", "gấu bắc cực", "chim hồng hạc", "ốc sên", "con muỗi", "con gián", "thằn lằn", "cá ngựa", "sao biển", "chó sói", "con cáo", "con gấu", "con khỉ", "tinh tinh", "đười ươi", "con lợn", "con bò", "con trâu", "con ngựa", "con cừu", "con dê", "chuột bạch", "chuột cống", "chuột hamster", "nhím gai", "con chồn", "hải cẩu", "sư tử biển", "cá đuối", "cá kiếm", "cá vàng", "cá chép", "lươn điện", "con ếch", "con cóc", "kỳ nhông", "rắn hổ mang", "trăn gấm", "chim bồ câu", "chim sẻ", "chim công", "chim đà điểu", "chim gõ kiến", "chim ưng", "dơi đêm", "chuồn chuồn", "bọ ngựa", "bọ cánh cứng", "kiến lửa", "châu chấu", "sâu bướm", "tằm tơ", "sứa biển", "trai ngọc", "hàu biển", "bọ cạp", "rết chúa", "tuần lộc", "nai sừng tấm", "báo đốm", "bánh mì", "phở bò", "trà sữa", "bún đậu", "dưa hấu", "pizza", "kem ốc quế", "trứng ốp la", "bánh chưng", "xôi xéo", "bánh xèo", "nem rán", "cơm tấm", "bún bò huế", "gà rán", "khoai tây chiên", "hamburger", "sushi", "mì tôm", "lẩu thái", "trà chanh", "cà phê sữa đá", "nước mía", "sinh tố bơ", "bánh trung thu", "bánh bao", "bánh flan", "kẹo mút", "bỏng ngô", "sầu riêng", "quả chuối", "quả táo", "quả dâu tây", "quả dứa", "quả nho", "quả cam", "quả dừa", "ớt cay", "củ cà rốt", "bắp ngô", "quả xoài", "quả bơ", "quả lê", "quả đào", "quả mận", "quả vải", "quả nhãn", "quả chôm chôm", "quả măng cụt", "quả thanh long", "quả đu đủ", "quả kiwi", "quả chanh", "cà chua", "dưa chuột", "bí đỏ", "khoai lang", "củ hành tây", "tỏi tây", "bông cải xanh", "nấm rơm", "bánh cuốn", "bánh giò", "bánh tét", "bánh bèo", "bánh bột lọc", "cháo lòng", "bún chả", "hủ tiếu", "mì quảng", "cao lầu", "gỏi cuốn", "chả giò", "cá kho tộ", "thịt kho tàu", "canh chua", "rau muống xào", "đậu phụ rán", "xúc xích", "bánh quy", "bánh bông lan", "bánh su kem", "bánh donut", "bánh sừng bò", "kẹo dẻo", "sô cô la", "nước dừa", "trà đào", "sữa chua", "bia hơi", "trứng vịt lộn", "chè khúc bạch", "chè bưởi", "tàu hũ đá", "bánh tráng trộn", "cây đàn guitar", "cái micro", "điện thoại", "máy tính", "tai nghe", "tivi", "cái kéo", "cây dù", "đồng hồ", "kính râm", "bàn phím", "chuột máy tính", "tủ lạnh", "máy giặt", "quạt máy", "điều hòa", "bóng đèn", "cây nến", "chiếc nhẫn", "vương miện", "chìa khóa", "ổ khóa", "cái búa", "cái cưa", "cây chổi", "thùng rác", "cái gối", "cái chăn", "ba lô", "vali", "máy ảnh", "kính lúp", "kính thiên văn", "la bàn", "bản đồ", "quyển sách", "cây bút chì", "cục tẩy", "cái cốc", "cái bát", "bảng đen", "phấn viết", "thước kẻ", "compa", "hộp bút", "cặp sách", "ghế gỗ", "bàn học", "bục giảng", "giẻ lau bảng", "đèn bàn", "lọ hoa", "quả địa cầu", "tờ giấy", "quyển vở", "bút mực", "bút xóa", "ghim giấy", "băng dính", "hồ dán", "cái lược", "gương soi", "bàn chải", "kem đánh răng", "khăn mặt", "xà phòng", "vòi hoa sen", "bồn tắm", "bồn cầu", "máy sấy tóc", "cái nồi", "cái chảo", "con dao", "cái thớt", "đôi đũa", "cái thìa", "cái dĩa", "ấm đun nước", "bình giữ nhiệt", "lò vi sóng", "nồi cơm điện", "máy xay sinh tố", "máy hút bụi", "bàn là", "móc áo", "tủ quần áo", "giường ngủ", "ghế sofa", "rèm cửa", "thảm chùi chân", "loa bluetooth", "tay cầm game", "máy chơi game", "USB", "sạc dự phòng", "đèn pin", "pin tiểu", "nam châm", "ống nhòm", "kính hiển vi", "người nhện", "siêu nhân", "ma cà rồng", "phù thủy", "công chúa", "cướp biển", "ninja", "phi hành gia", "bác sĩ", "cảnh sát", "lính cứu hỏa", "đầu bếp", "ca sĩ", "giáo viên", "họa sĩ", "nông dân", "người máy", "người tuyết", "ông già noel", "con ma", "người ngoài hành tinh", "nàng tiên cá", "thần đèn", "tôn ngộ không", "doraemon", "pikachu", "naruto", "batman", "iron man", "minion", "hoàng tử", "nhà vua", "nữ hoàng", "hiệp sĩ", "thám tử", "phi công", "thuyền trưởng", "nhà khoa học", "kỹ sư", "kiến trúc sư", "thợ mộc", "thợ điện", "bộ đội", "bồi bàn", "nhân viên giao hàng", "bảo vệ", "chú hề", "ảo thuật gia", "vũ công", "người mẫu", "học sinh", "sinh viên", "hiệu trưởng", "y tá", "nha sĩ", "thú y", "ác quỷ", "thiên thần", "xác ướp", "bộ xương", "áo dài", "áo phông", "áo khoác", "quần jean", "váy đầm", "đôi giày", "đôi dép", "đôi tất", "mũ bảo hiểm", "mũ lưỡi trai", "cà vạt", "thắt lưng", "găng tay", "khăn quàng cổ", "áo mưa", "kim tự tháp", "tháp eiffel", "ngôi nhà", "lâu đài", "bệnh viện", "trường học", "bãi biển", "công viên", "sân bóng đá", "hồ bơi", "mặt trời", "cầu vồng", "ngọn núi", "núi lửa", "mặt trăng", "ngôi sao", "đám mây", "tia sét", "cơn mưa", "lốc xoáy", "sa mạc", "rừng rậm", "thác nước", "hòn đảo", "hang động", "cây xương rồng", "cây dừa", "hoa hướng dương", "hoa hồng", "nấm độc", "hoa sen", "hoa đào", "hoa mai", "hoa cúc", "cây thông", "cây tre", "cây đa", "lá phong", "cỏ bốn lá", "bông tuyết", "giọt nước", "ngọn lửa", "viên kim cương", "hành tinh", "sao thổ", "dải ngân hà", "hố đen", "thiên thạch", "đại dương", "dòng sông", "cây cầu", "ngọn hải đăng", "cối xay gió", "nhà thờ", "chùa một cột", "hồ gươm", "vịnh hạ long", "nhà chọc trời", "siêu thị", "rạp chiếu phim", "sân bay", "nhà ga", "bến cảng", "nông trại", "chuồng gà", "nhà kính", "vườn thú", "rạp xiếc", "công trường", "nhà máy", "tên lửa", "máy bay", "xe đạp", "tàu hỏa", "ô tô", "thuyền buồm", "trực thăng", "xe buýt", "xe máy", "xe cứu thương", "xe cảnh sát", "tàu ngầm", "khinh khí cầu", "vệ tinh", "bóng đá", "cầu lông", "bơi lội", "nhảy dây", "trượt ván", "cắm trại", "câu cá", "ngủ gật", "khóc nhè", "cười sặc", "tập tạ", "chụp ảnh", "nấu ăn", "đánh răng", "tắm rửa", "bay lượn", "xe cứu hỏa", "xe tăng", "xe tải", "xe cần cẩu", "xe lu", "xe trượt tuyết", "ván lướt sóng", "thuyền kayak", "du thuyền", "tàu vũ trụ", "bóng rổ", "bóng chuyền", "bóng bàn", "quần vợt", "đánh gôn", "đấu kiếm", "bắn cung", "đấm bốc", "karate", "trượt băng", "leo núi", "lặn biển", "nhảy dù", "đua xe", "cờ vua", "cờ tướng", "đánh trống", "đàn piano", "đàn violin", "kèn trumpet", "sáo trúc", "cồng chiêng", "hát karaoke", "nhảy múa", "đọc sách", "viết bài", "vẽ tranh", "chơi game", "tưới cây", "quét nhà"];
 
-    const WORDS_EN = [
-      'cat', 'dog', 'elephant', 'penguin', 'shark', 'octopus', 'dinosaur', 'butterfly', 'giraffe', 'unicorn',
-      'lion', 'tiger', 'panda', 'rabbit', 'turtle', 'crocodile', 'bee', 'spider', 'crab', 'lobster',
-      'owl', 'eagle', 'parrot', 'camel', 'zebra', 'rhino', 'hippo', 'kangaroo', 'flamingo', 'snail',
-      'pizza', 'burger', 'ice cream', 'banana', 'watermelon', 'sushi', 'coffee', 'cake', 'donut', 'popcorn',
-      'fries', 'hotdog', 'taco', 'pancake', 'cookie', 'chocolate', 'strawberry', 'pineapple', 'avocado', 'carrot',
-      'rocket', 'airplane', 'bicycle', 'car', 'sailboat', 'train', 'helicopter', 'submarine', 'ambulance', 'bus',
-      'rainbow', 'volcano', 'island', 'cactus', 'sunflower', 'mushroom', 'tornado', 'lightning', 'snowflake', 'waterfall',
-      'guitar', 'microphone', 'headphones', 'camera', 'laptop', 'umbrella', 'glasses', 'crown', 'sword', 'key',
-      'hammer', 'scissors', 'candle', 'clock', 'compass', 'telescope', 'backpack', 'balloon', 'trophy', 'diamond',
-      'ghost', 'wizard', 'pirate', 'ninja', 'astronaut', 'robot', 'vampire', 'castle', 'pyramid', 'lighthouse',
-      'mermaid', 'superhero', 'snowman', 'alien', 'dragon', 'basketball', 'soccer', 'swimming', 'fishing', 'camping'
-    ];
+    const WORDS_EN = ["cat", "dog", "elephant", "penguin", "shark", "octopus", "dinosaur", "butterfly", "giraffe", "unicorn", "lion", "tiger", "panda", "rabbit", "turtle", "crocodile", "bee", "spider", "crab", "lobster", "owl", "eagle", "parrot", "camel", "zebra", "rhino", "hippo", "kangaroo", "flamingo", "snail", "fox", "bear", "monkey", "gorilla", "pig", "cow", "horse", "sheep", "goat", "wolf", "deer", "reindeer", "hedgehog", "squirrel", "mouse", "bat", "frog", "snake", "cobra", "chameleon", "whale", "dolphin", "seal", "walrus", "stingray", "swordfish", "goldfish", "seahorse", "starfish", "jellyfish", "peacock", "ostrich", "swan", "duck", "chicken", "rooster", "turkey", "pigeon", "woodpecker", "pelican", "scorpion", "ant", "mosquito", "ladybug", "dragonfly", "caterpillar", "beetle", "grasshopper", "worm", "clam", "koala", "sloth", "cheetah", "leopard", "raccoon", "otter", "platypus", "alpaca", "llama", "mammoth", "pizza", "burger", "ice cream", "banana", "watermelon", "sushi", "coffee", "cake", "donut", "popcorn", "fries", "hotdog", "taco", "pancake", "cookie", "chocolate", "strawberry", "pineapple", "avocado", "carrot", "apple", "orange", "lemon", "grape", "cherry", "peach", "pear", "mango", "coconut", "kiwi", "tomato", "cucumber", "broccoli", "mushroom", "corn", "potato", "onion", "garlic", "pumpkin", "chili pepper", "bread", "croissant", "baguette", "sandwich", "toast", "cheese", "butter", "egg", "bacon", "steak", "chicken wing", "spaghetti", "noodles", "ramen", "soup", "salad", "burrito", "dumpling", "rice bowl", "waffle", "cupcake", "muffin", "pie", "lollipop", "candy", "marshmallow", "milkshake", "smoothie", "lemonade", "tea", "bubble tea", "soda", "juice", "milk", "honey", "jam", "peanut", "pretzel", "nachos", "kebab", "oatmeal", "pudding", "brownie", "macaron", "cheesecake", "sausage", "lobster roll", "fish and chips", "curry", "omelette", "guitar", "microphone", "headphones", "camera", "laptop", "umbrella", "glasses", "crown", "sword", "key", "hammer", "scissors", "candle", "clock", "compass", "telescope", "backpack", "balloon", "trophy", "diamond", "smartphone", "tablet", "keyboard", "monitor", "television", "speaker", "printer", "router", "battery", "flashlight", "lightbulb", "magnet", "microscope", "binoculars", "hourglass", "calendar", "envelope", "stamp", "newspaper", "book", "notebook", "pencil", "pen", "eraser", "ruler", "blackboard", "chalk", "desk", "chair", "globe", "map", "paintbrush", "palette", "easel", "glue", "tape", "stapler", "paperclip", "calculator", "mirror", "comb", "toothbrush", "soap", "towel", "bathtub", "shower", "toilet", "toilet paper", "broom", "mop", "bucket", "trash can", "vacuum", "iron", "washing machine", "refrigerator", "microwave", "toaster", "blender", "frying pan", "pot", "knife", "fork", "spoon", "chopsticks", "plate", "cup", "mug", "teapot", "pillow", "blanket", "bed", "sofa", "lamp", "curtain", "carpet", "door", "window", "ladder", "lock", "chain", "rope", "wheel", "gear", "wrench", "screwdriver", "saw", "axe", "shovel", "ghost", "wizard", "pirate", "ninja", "astronaut", "robot", "vampire", "mermaid", "superhero", "snowman", "alien", "dragon", "angel", "devil", "zombie", "mummy", "skeleton", "witch", "fairy", "genie", "king", "queen", "prince", "princess", "knight", "clown", "magician", "detective", "doctor", "nurse", "dentist", "police", "firefighter", "chef", "teacher", "artist", "farmer", "pilot", "captain", "scientist", "engineer", "carpenter", "soldier", "waiter", "singer", "dancer", "student", "cowboy", "viking", "samurai", "shirt", "t-shirt", "jacket", "coat", "sweater", "jeans", "dress", "skirt", "shoes", "boots", "sneakers", "socks", "hat", "cap", "helmet", "scarf", "gloves", "belt", "tie", "sunglasses", "rainbow", "volcano", "island", "cactus", "sunflower", "tornado", "lightning", "snowflake", "waterfall", "castle", "pyramid", "lighthouse", "sun", "moon", "star", "cloud", "rain", "thunder", "comet", "planet", "saturn", "galaxy", "black hole", "meteor", "mountain", "hill", "valley", "canyon", "cave", "desert", "forest", "jungle", "river", "lake", "ocean", "wave", "beach", "cliff", "glacier", "iceberg", "tree", "palm tree", "pine tree", "bamboo", "rose", "tulip", "daisy", "lotus", "clover", "leaf", "house", "igloo", "tent", "cabin", "barn", "windmill", "bridge", "tower", "skyscraper", "church", "school", "hospital", "airport", "train station", "stadium", "cinema", "museum", "park", "farm", "zoo", "rocket", "airplane", "bicycle", "car", "sailboat", "train", "helicopter", "submarine", "ambulance", "bus", "motorcycle", "scooter", "skateboard", "truck", "firetruck", "police car", "taxi", "tractor", "bulldozer", "crane", "tank", "spaceship", "hot air balloon", "kayak", "yacht", "ferry", "cable car", "sled", "surfboard", "parachute", "basketball", "soccer", "swimming", "fishing", "camping", "tennis", "badminton", "volleyball", "baseball", "golf", "bowling", "boxing", "karate", "archery", "fencing", "skiing", "ice skating", "surfing", "diving", "rock climbing", "piano", "violin", "drum", "trumpet", "saxophone", "flute", "accordion", "harp", "banjo", "xylophone", "sleeping", "crying", "laughing", "running", "jumping", "dancing", "singing", "cooking", "reading", "painting", "origami"];
+
 
     const BOT_ART = {
       'con mèo': [
@@ -546,10 +507,10 @@
       '#78350f', '#b45309', '#fda4af', '#bae6fd', '#bbf7d0', '#fef08a'
     ];
 
-    const AV_COLORS = ['#38bdf8', '#f472b6', '#a78bfa', '#34d399', '#fbbf24', '#fb7185'];
-    const BOT_NAMES = ['Bot Picasso', 'Bot Mèo Nguệch', 'Bot Nét Đứt', 'Bot Tay Run', 'Bot Thần Bút'];
+    const AV_COLORS = ['#38bdf8', '#f472b6', '#a78bfa', '#34d399', '#fbbf24', '#fb7185', '#60a5fa', '#f97316', '#2dd4bf', '#e879f9', '#facc15', '#4ade80'];
+    const BOT_NAMES = ['Bot Picasso', 'Bot Mèo Nguệch', 'Bot Nét Mượt', 'Bot Tay Run', 'Bot Thần Bút', 'Bot Bút Chì', 'Bot Tẩy Trắng', 'Bot Cọ Lông', 'Bot Vẽ Bậy', 'Bot Họa Sĩ', 'Bot Sơn Dầu'];
     const MQTT_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
-    const TOPIC_PREFIX = 'skribbl_vn_v12';
+    const TOPIC_PREFIX = 'skribbl_vn_36w67a';
     const DIR_TOPIC = `${TOPIC_PREFIX}/lobby_directory`;
 
     function getPersistentId() {
@@ -602,7 +563,7 @@
       netBatchPts: [],
       netFlushTimer: null,
       activeStrokeId: 0,
-      remoteStrokeLastPt: {},
+      remoteStrokeLastPt: {}, remoteStrokePrevMid: {}, remoteStrokeSeq: {}, netBatchSeq: 0, turnEnded: false, avatarCache: {},
       startX: 0, startY: 0, lastX: 0, lastY: 0,
       snapshotBeforeShape: null,
       undoStack: [],
@@ -671,6 +632,16 @@
     $('btnMuteSfx').addEventListener('click', () => { state.sfxMuted = !state.sfxMuted; $('btnMuteSfx').textContent = state.sfxMuted ? '🔇 Tắt SFX' : '🔊 SFX'; });
 
     // ==================== AVATAR RENDERER & HOME STUDIO ====================
+    function getAvatarDataUrl(av) {
+      const key = `${av.color}|${av.eyes}|${av.mouth}|${av.hat}`;
+      if (state.avatarCache[key]) return state.avatarCache[key];
+      const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+      drawAvatar(c, av);
+      const url = c.toDataURL();
+      state.avatarCache[key] = url;
+      return url;
+    }
+
     function drawAvatar(canvas, av) {
       if (!canvas) return;
       const ctx = canvas.getContext('2d'); const w = canvas.width, h = canvas.height;
@@ -826,7 +797,7 @@
         const row = document.createElement('div');
         row.className = 'flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-[#090d1e]/80 border border-white/10';
         row.innerHTML = `<div class="min-w-0"><div class="text-xs font-black text-white truncate">Phòng <span class="text-sky-400">${r.roomCode}</span> • Chủ: ${escapeHtml(r.hostName)}</div>
-          <div class="text-[11px] text-slate-400">${r.playerCount}/8 người • ${r.rounds} Vòng</div></div>
+          <div class="text-[11px] text-slate-400">${r.playerCount}/12 người • ${r.rounds} Vòng</div></div>
           <button data-qjoin="${r.roomCode}" type="button" class="neon-btn px-3.5 py-1.5 rounded-xl bg-emerald-400 text-[#060813] text-xs font-black shrink-0">Vào Ngay</button>`;
         box.appendChild(row);
       });
@@ -890,10 +861,18 @@
         case 'ping': break;
         case 'join_req': {
           const p = msg.player;
+          if (state.isHost && !state.players[p.id] && Object.keys(state.players).length >= 12) {
+            sendNet('room_full', { targetId: p.id });
+            break;
+          }
           if (state.hostId && p.id === state.hostId) p.isHost = true;
           state.players[p.id] = p; state.playerLastSeen[p.id] = Date.now();
           appendLobbyChat('Hệ thống', `${p.name} đã vào phòng!`, true); renderLobby();
           if (state.isHost) sendNet('room_sync', { hostId: state.hostId, settings: state.settings, players: state.players, phase: state.phase });
+          break;
+        }
+        case 'room_full': {
+          if (msg.targetId === state.myId) { showToast('Phòng đã đầy (tối đa 12 người)!', 'error'); leaveRoom(false); }
           break;
         }
         case 'room_sync': {
@@ -985,7 +964,7 @@
           break;
         }
         case 'turn_end': {
-          if (!state.isHost) { state.players = msg.players; showTurnEndOverlay(msg.word); }
+          if (!state.isHost) { state.turnEnded = true; state.currentWord = ''; state.players = msg.players; showTurnEndOverlay(msg.word); }
           break;
         }
         case 'game_over': {
@@ -1090,10 +1069,10 @@
       list.forEach(p => {
         const card = document.createElement('div');
         card.className = 'flex items-center justify-between gap-2 p-3 rounded-2xl bg-[#090d1e]/75 border border-white/10';
-        const avId = 'lav_' + p.id;
+        const avSrc = getAvatarDataUrl(p.av || { color: '#38bdf8', eyes: 'cute', mouth: 'smile', hat: 'none' });
         card.innerHTML = `
           <div class="flex items-center gap-2.5 min-w-0">
-            <canvas id="${avId}" width="44" height="44" class="w-11 h-11 rounded-xl bg-[#161c38] shrink-0"></canvas>
+            <img src="${avSrc}" alt="" class="w-11 h-11 rounded-xl bg-[#161c38] shrink-0" />
             <div class="min-w-0">
               <div class="text-sm font-extrabold text-white truncate">${escapeHtml(p.name)} ${p.id === state.myId ? '<span class="text-[10px] text-sky-400">(Bạn)</span>' : ''}</div>
               <div class="text-[11px] text-slate-400">${p.isHost ? '👑 Chủ phòng' : (p.isBot ? '🤖 AI Bot' : '🎨 Người chơi')}</div>
@@ -1102,7 +1081,6 @@
           ${state.isHost && p.id !== state.myId ? `<button data-kick="${p.id}" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 hover:bg-rose-500/30 font-bold">Kick</button>` : ''}
         `;
         grid.appendChild(card);
-        drawAvatar(document.getElementById(avId), p.av);
       });
 
       grid.querySelectorAll('[data-kick]').forEach(btn => btn.addEventListener('click', () => {
@@ -1130,7 +1108,7 @@
       if (!state.isHost) return;
       playSfx('click');
       const count = Object.keys(state.players).length;
-      if (count >= 8) { showToast('Phòng tối đa 8 người!', 'warn'); return; }
+      if (count >= 12) { showToast('Phòng tối đa 12 người!', 'warn'); return; }
       const existing = new Set(Object.values(state.players).map(p => p.name));
       const bName = BOT_NAMES.find(n => !existing.has(n)) || `Bot #${count + 1}`;
       const bid = 'bot_' + Math.random().toString(36).slice(2, 6);
@@ -1145,8 +1123,12 @@
 
     function appendLobbyChat(sender, text, sys) {
       const log = $('lobbyChatLog'); const r = document.createElement('div');
+      const now = new Date();
+      const ts = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
       r.className = sys ? 'text-slate-400 italic' : 'text-slate-200';
-      r.innerHTML = sys ? `• ${escapeHtml(text)}` : `<strong class="text-sky-400">${escapeHtml(sender)}:</strong> ${escapeHtml(text)}`;
+      r.innerHTML = sys
+        ? `<span class="text-[10px] text-slate-500 mr-1">[${ts}]</span>• ${escapeHtml(text)}`
+        : `<span class="text-[10px] text-slate-500 mr-1">[${ts}]</span><strong class="text-sky-400">${escapeHtml(sender)}:</strong> ${escapeHtml(text)}`;
       log.appendChild(r); log.scrollTop = log.scrollHeight;
     }
 
@@ -1214,7 +1196,7 @@
       clearAllTimers();
       state.phase = 'game'; state.currentRound = round; state.turnIdx = tIdx;
       state.currentDrawerId = drawerId; state.guessedMap = {}; state.revealedIndices = [];
-      state.currentWord = ''; state.undoStack = []; state.remoteUndoStack = []; state.remoteStrokeLastPt = {};
+      state.turnEnded = false; state.currentWord = ''; state.undoStack = []; state.remoteUndoStack = []; state.remoteStrokeLastPt = {}; state.remoteStrokePrevMid = {}; state.remoteStrokeSeq = {};
       clearDrawCanvas(false);
 
       $('gameRoundText').textContent = `VÒNG ${round} / ${state.settings.rounds}`;
@@ -1280,6 +1262,7 @@
     function enterTurnDraw(drawerId, wordLen, wordMask) {
       $('wordPickOverlay').classList.add('hidden');
       $('waitingPickOverlay').classList.add('hidden');
+      state.turnEnded = false;
       state.turnStartTime = Date.now();
       const isMe = (drawerId === state.myId);
       $('wordHintLabel').textContent = isMe ? 'TỪ KHÓA CỦA BẠN' : 'ĐOÁN TỪ KHÓA';
@@ -1363,7 +1346,7 @@
       const p = state.players[playerId];
       if (!p) return;
 
-      if (playerId === state.currentDrawerId || state.guessedMap[playerId] || !state.currentWord) {
+      if (state.turnEnded || playerId === state.currentDrawerId || state.guessedMap[playerId] || !state.currentWord) {
         appendGameChat(p.name, text, 'normal');
         sendNet('guess_chat_broadcast', { name: p.name, text, kind: 'normal' });
         return;
@@ -1422,14 +1405,14 @@
         const isDraw = p.id === state.currentDrawerId;
         const guessed = Boolean(state.guessedMap[p.id]);
         const row = document.createElement('div');
-        const avId = 'gav_' + p.id;
+        const avSrc = getAvatarDataUrl(p.av || { color: '#38bdf8', eyes: 'cute', mouth: 'smile', hat: 'none' });
         row.className = `flex items-center justify-between gap-2 p-2 rounded-xl border transition ${
           guessed ? 'bg-emerald-500/15 border-emerald-400/40' : isDraw ? 'bg-sky-500/15 border-sky-400/45' : 'bg-[#090d1e]/70 border-white/10'
         }`;
         row.innerHTML = `
           <div class="flex items-center gap-2 min-w-0">
             <span class="text-xs font-black w-5 text-center ${idx === 0 ? 'text-amber-300' : 'text-slate-400'}">${idx === 0 ? '👑' : `#${idx + 1}`}</span>
-            <canvas id="${avId}" width="32" height="32" class="w-8 h-8 rounded-lg bg-[#161c38] shrink-0"></canvas>
+            <img src="${avSrc}" alt="" class="w-8 h-8 rounded-lg bg-[#161c38] shrink-0" />
             <div class="min-w-0">
               <div class="text-xs font-bold text-white truncate">${escapeHtml(p.name)} ${isDraw ? '✏️' : guessed ? '✅' : ''}</div>
               <div class="text-[11px] font-black text-sky-300">${p.score} đ</div>
@@ -1437,14 +1420,15 @@
           </div>
         `;
         box.appendChild(row);
-        drawAvatar(document.getElementById(avId), p.av);
       });
     }
 
     function hostEndTurn() {
-      if (!state.isHost) return;
+      if (!state.isHost || state.turnEnded) return;
+      state.turnEnded = true;
       clearAllTimers();
       const word = state.currentWord || '---';
+      state.currentWord = '';
       sendNet('turn_end', { word, players: state.players });
       showTurnEndOverlay(word);
       state.nextTurnTimeout = setTimeout(() => {
@@ -1472,6 +1456,8 @@
 
     function clearDrawCanvas(broadcast = true) {
       state.remoteStrokeLastPt = {};
+      state.remoteStrokePrevMid = {};
+      state.remoteStrokeSeq = {};
       dctx.fillStyle = '#ffffff';
       dctx.fillRect(0, 0, drawCanvas.width, drawCanvas.height);
       if (broadcast) sendNet('draw_clear', {});
@@ -1481,16 +1467,19 @@
     function saveUndoSnapshot() {
       try {
         state.undoStack.push(dctx.getImageData(0, 0, drawCanvas.width, drawCanvas.height));
-        if (state.undoStack.length > 25) state.undoStack.shift();
+        if (state.undoStack.length > 18) state.undoStack.shift();
       } catch (_) {}
     }
     function restoreUndoSnapshot() { if (state.undoStack.length > 0) dctx.putImageData(state.undoStack.pop(), 0, 0); }
 
     function saveRemoteUndoSnapshot() {
-      try {
-        state.remoteUndoStack.push(dctx.getImageData(0, 0, drawCanvas.width, drawCanvas.height));
-        if (state.remoteUndoStack.length > 25) state.remoteUndoStack.shift();
-      } catch (_) {}
+      // Defer heavy pixel copy to rAF so incoming strokes never stall the main thread
+      requestAnimationFrame(() => {
+        try {
+          state.remoteUndoStack.push(dctx.getImageData(0, 0, drawCanvas.width, drawCanvas.height));
+          if (state.remoteUndoStack.length > 12) state.remoteUndoStack.shift();
+        } catch (_) {}
+      });
     }
     function restoreRemoteUndoSnapshot() { if (state.remoteUndoStack.length > 0) dctx.putImageData(state.remoteUndoStack.pop(), 0, 0); }
 
@@ -1564,6 +1553,17 @@
       ctx.stroke();
     }
 
+    function drawSprayDots(ctx, pts, color, size) {
+      ctx.fillStyle = color;
+      for (let k = 0; k < pts.length; k++) {
+        const p = pts[k];
+        for (let i = 0; i < 14; i++) {
+          const ang = Math.random() * Math.PI * 2, rad = Math.random() * size * 1.5;
+          ctx.fillRect(p.x + Math.cos(ang) * rad, p.y + Math.sin(ang) * rad, 2, 2);
+        }
+      }
+    }
+
     // Fast Scanline Flood Fill
     function floodFillCanvas(startX, startY, fillHex, broadcast = true) {
       const w = drawCanvas.width, h = drawCanvas.height;
@@ -1605,23 +1605,55 @@
       if (broadcast) sendNet('draw_fill', { x: sx, y: sy, color: fillHex });
     }
 
+    function unpackFlatPts(msg) {
+      if (Array.isArray(msg.p)) {
+        const out = [];
+        for (let i = 0; i < msg.p.length; i += 2) out.push({ x: msg.p[i], y: msg.p[i + 1] });
+        return out;
+      }
+      return msg.pts || [];
+    }
+
     function applyRemoteStroke(msg) {
-      if (msg.tool === 'smooth' && msg.pts) {
-        let pts = msg.pts;
-        if (msg.sid && state.remoteStrokeLastPt[msg.sid] && pts.length > 0) {
-          const prev = state.remoteStrokeLastPt[msg.sid];
-          if (prev.x !== pts[0].x || prev.y !== pts[0].y) {
-            pts = [prev, ...pts];
+      if (msg.tool === 'smooth') {
+        const rawPts = unpackFlatPts(msg);
+        if (rawPts.length === 0) return;
+        const sid = msg.sid;
+        if (sid && state.remoteStrokeLastPt[sid]) {
+          // Stitch continuously from previous batch's last point & midpoint (eliminates đứt nét!)
+          let p0 = state.remoteStrokePrevMid[sid] || state.remoteStrokeLastPt[sid];
+          let p1 = state.remoteStrokeLastPt[sid];
+          dctx.strokeStyle = msg.color; dctx.fillStyle = msg.color; dctx.lineWidth = msg.size;
+          dctx.lineCap = 'round'; dctx.lineJoin = 'round';
+          dctx.beginPath();
+          dctx.moveTo(p0.x, p0.y);
+          for (let i = 0; i < rawPts.length; i++) {
+            const p2 = rawPts[i];
+            if (p1.x === p2.x && p1.y === p2.y) continue;
+            const midX = (p1.x + p2.x) * 0.5, midY = (p1.y + p2.y) * 0.5;
+            dctx.quadraticCurveTo(p1.x, p1.y, midX, midY);
+            p0 = { x: midX, y: midY };
+            p1 = p2;
+          }
+          if (msg.end) dctx.lineTo(p1.x, p1.y);
+          dctx.stroke();
+          state.remoteStrokePrevMid[sid] = p0;
+          state.remoteStrokeLastPt[sid] = p1;
+          if (msg.end) { delete state.remoteStrokeLastPt[sid]; delete state.remoteStrokePrevMid[sid]; }
+        } else {
+          drawSmoothPolyline(dctx, rawPts, msg.color, msg.size);
+          if (sid && !msg.end) {
+            state.remoteStrokeLastPt[sid] = rawPts[rawPts.length - 1];
+            state.remoteStrokePrevMid[sid] = rawPts[rawPts.length - 1];
           }
         }
-        drawSmoothPolyline(dctx, pts, msg.color, msg.size);
-        if (msg.sid && pts.length > 0) {
-          state.remoteStrokeLastPt[msg.sid] = pts[pts.length - 1];
-        }
+      } else if (msg.tool === 'spray') {
+        const rawPts = unpackFlatPts(msg);
+        drawSprayDots(dctx, rawPts, msg.color, msg.size);
       } else if (msg.tool === 'line') {
         drawSmoothPolyline(dctx, [{ x: msg.x1, y: msg.y1 }, { x: msg.x2, y: msg.y2 }], msg.color, msg.size);
       } else if (msg.tool === 'rect') {
-        dctx.strokeStyle = msg.color; dctx.lineWidth = msg.size;
+        dctx.strokeStyle = msg.color; dctx.lineWidth = msg.size; dctx.lineJoin = 'round';
         dctx.strokeRect(msg.x1, msg.y1, msg.x2 - msg.x1, msg.y2 - msg.y1);
       } else if (msg.tool === 'circle') {
         dctx.strokeStyle = msg.color; dctx.lineWidth = msg.size;
@@ -1631,18 +1663,55 @@
       }
     }
 
-    function flushNetStrokeBatch() {
-      if (state.netBatchPts.length < 2) return;
+    function flushNetStrokeBatch(isEnd = false) {
+      if (state.netBatchPts.length === 0 && !isEnd) return;
       const col = state.tool === 'eraser' ? '#ffffff' : state.color;
-      const sz = state.tool === 'spray' ? Math.max(2, state.size * 0.7) : state.size;
-      const ptsToSend = state.netBatchPts.map(p => ({ x: Math.round(p.x), y: Math.round(p.y) }));
-      sendNet('draw_stroke', { tool: 'smooth', sid: state.activeStrokeId, color: col, size: sz, pts: ptsToSend });
-      state.netBatchPts = [state.netBatchPts[state.netBatchPts.length - 1]];
+      const flat = [];
+      for (let i = 0; i < state.netBatchPts.length; i++) {
+        flat.push(Math.round(state.netBatchPts[i].x), Math.round(state.netBatchPts[i].y));
+      }
+      if (flat.length === 0 && state.pts.length > 0) {
+        const lp = state.pts[state.pts.length - 1];
+        flat.push(Math.round(lp.x), Math.round(lp.y));
+      }
+      if (flat.length > 0) {
+        const kind = state.tool === 'spray' ? 'spray' : 'smooth';
+        sendNet('draw_stroke', {
+          tool: kind,
+          sid: state.activeStrokeId,
+          seq: state.netBatchSeq++,
+          color: col,
+          size: state.size,
+          p: flat,
+          end: isEnd ? 1 : 0
+        });
+      }
+      state.netBatchPts = [];
+    }
+
+    function pushLocalBrushPoint(x, y) {
+      const col = state.tool === 'eraser' ? '#ffffff' : state.color;
+      const n = state.pts.length;
+      const p0 = n >= 2 ? state.pts[n - 2] : state.pts[n - 1];
+      const p1 = state.pts[n - 1];
+      const dist = Math.hypot(x - p1.x, y - p1.y);
+      if (dist < 1.2) return;
+      const mid0x = (p0.x + p1.x) * 0.5, mid0y = (p0.y + p1.y) * 0.5;
+      const mid1x = (p1.x + x) * 0.5, mid1y = (p1.y + y) * 0.5;
+      dctx.strokeStyle = col; dctx.lineWidth = state.size; dctx.lineCap = 'round'; dctx.lineJoin = 'round';
+      dctx.beginPath(); dctx.moveTo(mid0x, mid0y); dctx.quadraticCurveTo(p1.x, p1.y, mid1x, mid1y); dctx.stroke();
+      state.pts.push({ x, y });
+      state.netBatchPts.push({ x, y });
+      state.lastX = x; state.lastY = y;
     }
 
     function onDrawDown(e) {
       if (state.phase !== 'game' || state.currentDrawerId !== state.myId) return;
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
       e.preventDefault();
+      if (e.pointerId !== undefined && drawCanvas.setPointerCapture) {
+        try { drawCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+      }
       const { x, y } = getCanvasCoords(e);
       if (state.tool === 'eyedrop') {
         const p = dctx.getImageData(Math.floor(x), Math.floor(y), 1, 1).data;
@@ -1655,51 +1724,49 @@
       if (state.tool === 'fill') { floodFillCanvas(x, y, state.color, true); return; }
 
       state.isDrawing = true; state.startX = x; state.startY = y; state.lastX = x; state.lastY = y;
-      state.activeStrokeId = `${state.myId}_${state.currentRound}_${state.turnIdx}_${Date.now()}_${Math.random().toString(36).slice(2,5)}`;
+      state.activeStrokeId = `${state.myId}_${state.currentRound}_${state.turnIdx}_${Date.now().toString(36)}`;
+      state.netBatchSeq = 0;
       state.pts = [{ x, y }];
-      state.netBatchPts = [{ x, y }];
+      state.netBatchPts = [];
 
       if (['line', 'rect', 'circle'].includes(state.tool)) {
         state.snapshotBeforeShape = dctx.getImageData(0, 0, drawCanvas.width, drawCanvas.height);
+      } else if (state.tool === 'spray') {
+        drawSprayDots(dctx, [{ x, y }], state.color, state.size);
+        state.netBatchPts.push({ x, y });
+        if (state.netFlushTimer) clearInterval(state.netFlushTimer);
+        state.netFlushTimer = setInterval(() => flushNetStrokeBatch(false), 55);
       } else {
         const col = state.tool === 'eraser' ? '#ffffff' : state.color;
         drawSmoothPolyline(dctx, state.pts, col, state.size);
-        sendNet('draw_stroke', { tool: 'smooth', sid: state.activeStrokeId, color: col, size: state.size, pts: [{ x: Math.round(x), y: Math.round(y) }] });
+        sendNet('draw_stroke', { tool: 'smooth', sid: state.activeStrokeId, seq: state.netBatchSeq++, color: col, size: state.size, p: [Math.round(x), Math.round(y)], end: 0 });
         if (state.netFlushTimer) clearInterval(state.netFlushTimer);
-        state.netFlushTimer = setInterval(flushNetStrokeBatch, 85);
+        state.netFlushTimer = setInterval(() => flushNetStrokeBatch(false), 55);
       }
     }
 
     function onDrawMove(e) {
       if (!state.isDrawing || state.currentDrawerId !== state.myId) return;
-      if (e.type === 'mousemove' && e.buttons === 0) { onDrawUp(); return; }
+      if (e.pointerType === 'mouse' && e.buttons === 0) { onDrawUp(e); return; }
       e.preventDefault();
-      const { x, y } = getCanvasCoords(e);
+      const events = (typeof e.getCoalescedEvents === 'function') ? e.getCoalescedEvents() : [e];
+      const list = events && events.length ? events : [e];
       const col = state.tool === 'eraser' ? '#ffffff' : state.color;
 
       if (state.tool === 'brush' || state.tool === 'eraser') {
-        // O(1) incremental Bezier segment — zero putImageData lag even on super-fast mouse flicks!
-        const p0 = state.pts.length >= 2 ? state.pts[state.pts.length - 2] : state.pts[state.pts.length - 1];
-        const p1 = state.pts[state.pts.length - 1];
-        const mid0x = (p0.x + p1.x) * 0.5, mid0y = (p0.y + p1.y) * 0.5;
-        const mid1x = (p1.x + x) * 0.5, mid1y = (p1.y + y) * 0.5;
-        dctx.strokeStyle = col; dctx.lineWidth = state.size; dctx.lineCap = 'round'; dctx.lineJoin = 'round';
-        dctx.beginPath(); dctx.moveTo(mid0x, mid0y); dctx.quadraticCurveTo(p1.x, p1.y, mid1x, mid1y); dctx.stroke();
-
-        state.pts.push({ x, y });
-        state.netBatchPts.push({ x, y });
-        state.lastX = x; state.lastY = y;
-      } else if (state.tool === 'spray') {
-        dctx.fillStyle = col;
-        for (let i = 0; i < 16; i++) {
-          const ang = Math.random() * Math.PI * 2, rad = Math.random() * state.size * 1.5;
-          dctx.fillRect(x + Math.cos(ang) * rad, y + Math.sin(ang) * rad, 2, 2);
+        for (let i = 0; i < list.length; i++) {
+          const pt = getCanvasCoords(list[i]);
+          pushLocalBrushPoint(pt.x, pt.y);
         }
-        state.netBatchPts.push({ x, y });
-        state.lastX = x; state.lastY = y;
+      } else if (state.tool === 'spray') {
+        const pt = getCanvasCoords(list[list.length - 1]);
+        drawSprayDots(dctx, [pt], col, state.size);
+        state.netBatchPts.push(pt);
+        state.lastX = pt.x; state.lastY = pt.y;
       } else if (['line', 'rect', 'circle'].includes(state.tool) && state.snapshotBeforeShape) {
+        const { x, y } = getCanvasCoords(list[list.length - 1]);
         dctx.putImageData(state.snapshotBeforeShape, 0, 0);
-        dctx.strokeStyle = col; dctx.lineWidth = state.size; dctx.lineCap = 'round';
+        dctx.strokeStyle = col; dctx.lineWidth = state.size; dctx.lineCap = 'round'; dctx.lineJoin = 'round';
         if (state.tool === 'line') drawSmoothPolyline(dctx, [{ x: state.startX, y: state.startY }, { x, y }], col, state.size);
         else if (state.tool === 'rect') dctx.strokeRect(state.startX, state.startY, x - state.startX, y - state.startY);
         else { dctx.beginPath(); dctx.arc(state.startX, state.startY, Math.hypot(x - state.startX, y - state.startY), 0, Math.PI * 2); dctx.stroke(); }
@@ -1707,27 +1774,47 @@
       }
     }
 
-    function onDrawUp() {
+    function onDrawUp(e) {
       if (!state.isDrawing) return;
       state.isDrawing = false;
+      if (e && e.pointerId !== undefined && drawCanvas.releasePointerCapture) {
+        try { drawCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      }
       if (state.netFlushTimer) { clearInterval(state.netFlushTimer); state.netFlushTimer = null; }
-      if (state.tool === 'brush' || state.tool === 'eraser' || state.tool === 'spray') {
-        flushNetStrokeBatch();
+      if (state.tool === 'brush' || state.tool === 'eraser') {
+        // Draw final tip segment so fast strokes never cut off short!
+        if (state.pts.length >= 2) {
+          const n = state.pts.length;
+          const p0 = state.pts[n - 2], p1 = state.pts[n - 1];
+          const midX = (p0.x + p1.x) * 0.5, midY = (p0.y + p1.y) * 0.5;
+          const col = state.tool === 'eraser' ? '#ffffff' : state.color;
+          dctx.strokeStyle = col; dctx.lineWidth = state.size; dctx.lineCap = 'round';
+          dctx.beginPath(); dctx.moveTo(midX, midY); dctx.lineTo(p1.x, p1.y); dctx.stroke();
+        }
+        flushNetStrokeBatch(true);
+      } else if (state.tool === 'spray') {
+        flushNetStrokeBatch(true);
       } else if (['line', 'rect', 'circle'].includes(state.tool)) {
-        sendNet('draw_stroke', { tool: state.tool, color: state.color, size: state.size, x1: state.startX, y1: state.startY, x2: state.lastX, y2: state.lastY });
+        sendNet('draw_stroke', {
+          tool: state.tool,
+          color: state.color,
+          size: state.size,
+          x1: Math.round(state.startX),
+          y1: Math.round(state.startY),
+          x2: Math.round(state.lastX),
+          y2: Math.round(state.lastY)
+        });
       }
       state.snapshotBeforeShape = null;
       state.pts = [];
       state.netBatchPts = [];
     }
 
-    drawCanvas.addEventListener('mousedown', onDrawDown);
-    window.addEventListener('mousemove', onDrawMove);
-    window.addEventListener('mouseup', onDrawUp);
+    drawCanvas.addEventListener('pointerdown', onDrawDown);
+    drawCanvas.addEventListener('pointermove', onDrawMove);
+    drawCanvas.addEventListener('pointerup', onDrawUp);
+    drawCanvas.addEventListener('pointercancel', onDrawUp);
     window.addEventListener('blur', onDrawUp);
-    drawCanvas.addEventListener('touchstart', onDrawDown, { passive: false });
-    drawCanvas.addEventListener('touchmove', onDrawMove, { passive: false });
-    drawCanvas.addEventListener('touchend', onDrawUp);
 
     window.addEventListener('keydown', (e) => {
       if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
