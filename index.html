@@ -9,7 +9,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>SKRIBBL VN! v1.6.6 — Christmas Edition 🎄❄️ Lớp Học 3D</title>
+  <title>SKRIBBL VN! v1.6.7 — Christmas Edition 🎄❄️ Lớp Học 3D</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -139,7 +139,7 @@
         </div>
         <div class="truncate">
           <h1 class="text-base sm:text-lg font-black tracking-tight bg-gradient-to-r from-rose-300 via-amber-200 to-emerald-300 bg-clip-text text-transparent leading-tight">
-            SKRIBBL VN! <span class="text-[10px] font-black text-[#06130f] bg-gradient-to-r from-amber-300 via-rose-300 to-emerald-300 px-2 py-0.5 rounded-md shadow">v1.6.6 🎄</span>
+            SKRIBBL VN! <span class="text-[10px] font-black text-[#06130f] bg-gradient-to-r from-amber-300 via-rose-300 to-emerald-300 px-2 py-0.5 rounded-md shadow">v1.6.7 🎄</span>
           </h1>
           <p class="text-[11px] text-emerald-100/80 truncate">Giáng Sinh 3D ❄️ • Lớp Học Tuyết Rơi • Soundtrack Ngẫu Nhiên • Bục Vinh Quang</p>
         </div>
@@ -206,8 +206,8 @@
         <h2 class="text-3xl sm:text-5xl font-black tracking-tight bg-gradient-to-r from-rose-300 via-amber-200 to-emerald-300 bg-clip-text text-transparent drop-shadow">
           🎄 SKRIBBL VN! 🎁
         </h2>
-        <p class="text-xs sm:text-sm text-emerald-100/80 max-w-xl mx-auto">
-          Phòng học 3D mùa Giáng Sinh • Nét vẽ siêu mượt không giật lag • Bục Vinh Quang tuyết rơi cùng bạn bè!
+        <p class="text-xs sm:text-sm text-emerald-100/80 max-w-lg mx-auto">
+          Phòng học 3D Giáng Sinh • Nét vẽ siêu mượt • Chơi cùng bạn bè &amp; Bot AI!
         </p>
       </div>
 
@@ -297,7 +297,7 @@
             </div>
           </div>
 
-          <!-- Smooth Paint Face & Shirt Pane (256x256, no pixelation, no yellow grid!) -->
+          <!-- Smooth HD 512x512 Paint Face & Shirt Pane -->
           <div id="studioPaintPane" class="hidden space-y-2 text-xs">
             <div class="flex items-center justify-between gap-2">
               <div class="flex gap-1">
@@ -315,13 +315,18 @@
             </div>
 
             <div class="flex items-center gap-3">
-              <canvas id="paintCanvas" width="256" height="256" class="w-28 h-28 rounded-2xl border-2 border-sky-400/50 bg-[#090d1e] cursor-crosshair touch-none shrink-0"></canvas>
+              <canvas id="paintCanvas" width="512" height="512" class="w-32 h-32 rounded-2xl border-2 border-sky-400/50 bg-[#090d1e] cursor-crosshair touch-none shrink-0 shadow-inner"></canvas>
               <div class="flex-1 space-y-1.5 min-w-0">
                 <div class="flex items-center gap-1 flex-wrap">
                   <button id="pToolBrush" type="button" class="px-2 py-1 rounded-lg bg-sky-400 text-[#060813] font-black">Cọ</button>
                   <button id="pToolEraser" type="button" class="px-2 py-1 rounded-lg bg-white/10 text-white font-bold">Tẩy</button>
                   <button id="pToolBucket" type="button" class="px-2 py-1 rounded-lg bg-white/10 text-white font-bold">Đổ</button>
                   <button id="btnClearCharPaint" type="button" class="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold">Reset</button>
+                </div>
+                <div class="flex items-center gap-1.5 bg-[#090d1e]/60 px-2 py-1 rounded-lg border border-white/10">
+                  <span class="text-[10px] font-bold text-slate-300 shrink-0">Cỡ cọ:</span>
+                  <input id="charBrushSize" type="range" min="3" max="48" value="14" class="flex-1 min-w-0 accent-sky-400" />
+                  <span id="charBrushSizeVal" class="text-[10px] font-black text-sky-300 w-6 text-right">14</span>
                 </div>
                 <div class="flex items-center gap-1.5 flex-wrap" id="charQuickPalette">
                   <button data-ccol="#0f172a" type="button" class="w-4 h-4 rounded-full bg-[#0f172a] border border-white/50"></button>
@@ -340,10 +345,6 @@
                 </div>
               </div>
             </div>
-          </div>
-
-          <div class="rounded-2xl bg-gradient-to-r from-rose-500/15 via-amber-400/10 to-emerald-500/15 border border-amber-300/25 p-2.5 text-[11px] text-emerald-100/90 leading-relaxed">
-            🎄 <strong class="text-amber-200">Mới v1.6.6 Noel:</strong> Lớp học 3D cây thông tuyết rơi, soundtrack ngẫu nhiên cực chill &amp; tối ưu mượt trên điện thoại!
           </div>
         </div>
 
@@ -734,7 +735,7 @@
     const AV_COLORS = ['#38bdf8', '#f472b6', '#a78bfa', '#34d399', '#fbbf24', '#fb7185', '#60a5fa', '#f97316', '#2dd4bf', '#e879f9', '#facc15', '#4ade80'];
     const BOT_NAMES = ['Bot Picasso', 'Bot Mèo Nguệch', 'Bot Nét Mượt', 'Bot Tay Run', 'Bot Thần Bút', 'Bot Bút Chì', 'Bot Tẩy Trắng', 'Bot Cọ Lông', 'Bot Vẽ Bậy', 'Bot Họa Sĩ', 'Bot Sơn Dầu'];
     const MQTT_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
-    const TOPIC_PREFIX = 'skribbl_vn_v166';
+    const TOPIC_PREFIX = 'skribbl_vn_v167';
     const DIR_TOPIC = `${TOPIC_PREFIX}/lobby_directory`;
 
     function getPersistentId() {
@@ -874,18 +875,72 @@
       }
     }
 
-    // ==================== MP3 SOUNDTRACKS & RANDOM BGM PLAYLIST ====================
-    const BGM_PLAYLIST = ['fallrain', 'jafbgm', 'stvbgm', 'nop', 'mrcm'];
+    // ==================== MP3 SOUNDTRACKS (0ms BUFFER CACHE) & RANDOM BGM ====================
+    const BGM_PLAYLIST = ['fallrain', 'jafbgm', 'stvbgm', 'nop', 'mrcm', 'xmas', 'cotb'];
+    const SFX_TRACK_NAMES = ['chuong_reo', 'squish_tomato', 'boom', 'susboom', 'ayooogima', 'shit', 'yeee'];
+    const TRACK_VOLUMES = {
+      chuong_reo: 0.40,
+      squish_tomato: 0.48,
+      boom: 0.38,
+      susboom: 0.38,
+      ayooogima: 0.36,
+      shit: 0.42,
+      yeee: 0.45
+    };
+    const sfxBufferCache = {};
+    const sfxHtmlAudioPool = {};
+    let sfxPreloadStarted = false;
+
     state.bgmMuted = false;
     state.bgmIdx = Math.floor(Math.random() * BGM_PLAYLIST.length);
     let bgmAudio = null;
 
+    function preloadSoundtracks() {
+      if (sfxPreloadStarted) return;
+      sfxPreloadStarted = true;
+      const ctx = getAudioCtx();
+      SFX_TRACK_NAMES.forEach((name) => {
+        try {
+          const a = new Audio(`./soundtracks/${name}.mp3`);
+          a.preload = 'auto';
+          sfxHtmlAudioPool[name] = a;
+        } catch (_) {}
+        if (ctx && typeof fetch === 'function') {
+          fetch(`./soundtracks/${name}.mp3`)
+            .then((res) => (res.ok ? res.arrayBuffer() : null))
+            .then((arr) => (arr ? ctx.decodeAudioData(arr) : null))
+            .then((decoded) => { if (decoded) sfxBufferCache[name] = decoded; })
+            .catch(() => {});
+        }
+      });
+    }
+
     function playTrack(name, opts = {}) {
       if (state.sfxMuted && !opts.isBgm) return null;
+      const vol = opts.volume !== undefined ? opts.volume : (TRACK_VOLUMES[name] !== undefined ? TRACK_VOLUMES[name] : 0.45);
+      const ctx = getAudioCtx();
+      if (ctx && sfxBufferCache[name]) {
+        try {
+          const src = ctx.createBufferSource();
+          const gain = ctx.createGain();
+          src.buffer = sfxBufferCache[name];
+          gain.gain.setValueAtTime(vol, ctx.currentTime);
+          src.connect(gain);
+          gain.connect(ctx.destination);
+          src.loop = Boolean(opts.loop);
+          src.start(0);
+          if (opts.maxDurationMs) {
+            setTimeout(() => { try { src.stop(); } catch (_) {} }, opts.maxDurationMs);
+          }
+          return src;
+        } catch (_) {}
+      }
       try {
-        const audio = new Audio(`./soundtracks/${name}.mp3`);
-        audio.volume = opts.volume !== undefined ? opts.volume : 0.85;
+        const base = sfxHtmlAudioPool[name];
+        const audio = base ? base.cloneNode() : new Audio(`./soundtracks/${name}.mp3`);
+        audio.volume = vol;
         audio.loop = Boolean(opts.loop);
+        audio.currentTime = 0;
         audio.play().catch(() => {});
         if (opts.maxDurationMs) {
           setTimeout(() => { try { audio.pause(); audio.currentTime = 0; } catch (_) {} }, opts.maxDurationMs);
@@ -908,7 +963,8 @@
       const btn = $('btnMuteBgm');
       const trackName = BGM_PLAYLIST[state.bgmIdx] || 'fallrain';
       if (btn) btn.textContent = state.bgmMuted ? '🔇 Tắt Nhạc' : `🎵 ${trackName}`;
-      if (state.bgmMuted) {
+      const allowBgm = (state.phase === 'home' || state.phase === 'lobby');
+      if (state.bgmMuted || !allowBgm) {
         if (bgmAudio && !bgmAudio.paused) bgmAudio.pause();
         return;
       }
@@ -918,11 +974,11 @@
           bgmAudio.addEventListener('ended', playNextRandomBgm);
         } catch (_) { return; }
       }
-      bgmAudio.volume = (state.phase === 'home' || state.phase === 'lobby') ? 0.34 : 0.18;
+      bgmAudio.volume = 0.26;
       if (bgmAudio.paused) bgmAudio.play().catch(() => {});
     }
 
-    const unlockBgmOnce = () => { syncBgmState(); };
+    const unlockBgmOnce = () => { preloadSoundtracks(); syncBgmState(); };
     window.addEventListener('pointerdown', unlockBgmOnce, { passive: true });
     window.addEventListener('keydown', unlockBgmOnce, { passive: true });
 
@@ -1045,12 +1101,12 @@
     function makeSmoothTex(liveCanvas, dataUrl) {
       if (liveCanvas) {
         const t = new THREE.CanvasTexture(liveCanvas);
-        t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = false;
+        t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true;
         return t;
       }
       if (dataUrl) {
         const img = new Image(), tex = new THREE.Texture(img);
-        tex.minFilter = THREE.LinearFilter; tex.magFilter = THREE.LinearFilter; tex.generateMipmaps = false;
+        tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.generateMipmaps = true;
         img.onload = () => { tex.needsUpdate = true; }; img.src = dataUrl;
         return tex;
       }
@@ -1229,20 +1285,28 @@
         row.appendChild(b);
       });
 
-      const faceCanvasOff = document.createElement('canvas'); faceCanvasOff.width = 256; faceCanvasOff.height = 256;
-      const shirtCanvasOff = document.createElement('canvas'); shirtCanvasOff.width = 256; shirtCanvasOff.height = 256;
+      const PAINT_RES = 512;
+      const faceCanvasOff = document.createElement('canvas'); faceCanvasOff.width = PAINT_RES; faceCanvasOff.height = PAINT_RES;
+      const shirtCanvasOff = document.createElement('canvas'); shirtCanvasOff.width = PAINT_RES; shirtCanvasOff.height = PAINT_RES;
+      [faceCanvasOff, shirtCanvasOff].forEach((cv) => {
+        const c = cv.getContext('2d'); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+      });
 
       const drawDefFace = (ctx) => {
+        ctx.save(); ctx.scale(2, 2);
         ctx.fillStyle = state.myAv.color || '#38bdf8'; ctx.fillRect(0, 0, 256, 256);
         ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 8; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.arc(92, 108, 13, 0, Math.PI * 2); ctx.arc(164, 108, 13, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(88, 103, 4, 0, Math.PI * 2); ctx.arc(160, 103, 4, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(128, 136, 32, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+        ctx.restore();
       };
       const drawDefShirt = (ctx) => {
+        ctx.save(); ctx.scale(2, 2);
         ctx.fillStyle = state.myAv.color || '#38bdf8'; ctx.fillRect(0, 0, 256, 256);
         ctx.fillStyle = '#ffffff'; ctx.fillRect(92, 72, 72, 112);
         ctx.fillStyle = '#38bdf8'; ctx.font = '900 42px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('A+', 128, 142);
+        ctx.restore();
       };
 
       const savedName = (() => { try { return localStorage.getItem('skribbl_vn_name'); } catch (_) { return ''; } })();
@@ -1252,14 +1316,15 @@
 
       const loadImgToCanvas = (dataUrl, canvas, fallbackFn) => {
         const ctx = canvas.getContext('2d');
-        if (dataUrl) { const im = new Image(); im.onload = () => { ctx.drawImage(im, 0, 0, 256, 256); if (activeTab === 'face' && canvas === faceCanvasOff) syncPaintPreview(); if (state.preview3d) state.preview3d.rebuild(); }; im.src = dataUrl; }
+        if (dataUrl) { const im = new Image(); im.onload = () => { ctx.drawImage(im, 0, 0, PAINT_RES, PAINT_RES); if (activeTab === 'face' && canvas === faceCanvasOff) syncPaintPreview(); if (state.preview3d) state.preview3d.rebuild(); }; im.src = dataUrl; }
         else fallbackFn(ctx);
       };
 
-      let activeTab = 'face', pTool = 'brush', brushCol = '#0f172a', painting = false, lp = null;
+      let activeTab = 'face', pTool = 'brush', brushCol = '#0f172a', brushSize = 14, painting = false, lp = null, pMid = null;
       const paintC = $('paintCanvas'), pctx = paintC.getContext('2d');
+      pctx.imageSmoothingEnabled = true; pctx.imageSmoothingQuality = 'high';
       const syncPaintPreview = () => {
-        pctx.clearRect(0, 0, 256, 256);
+        pctx.clearRect(0, 0, PAINT_RES, PAINT_RES);
         pctx.drawImage(activeTab === 'face' ? faceCanvasOff : shirtCanvasOff, 0, 0);
       };
       const saveCharData = () => {
@@ -1308,8 +1373,14 @@
       document.querySelectorAll('#charQuickPalette [data-ccol]').forEach(b => b.addEventListener('click', () => { brushCol = b.getAttribute('data-ccol'); $('charBrushColor').value = brushCol; setPT('brush'); }));
       $('btnClearCharPaint').addEventListener('click', () => { if (activeTab === 'face') drawDefFace(faceCanvasOff.getContext('2d')); else drawDefShirt(shirtCanvasOff.getContext('2d')); syncPaintPreview(); saveCharData(); if (state.preview3d) state.preview3d.rebuild(); });
 
+      $('charBrushSize').addEventListener('input', (e) => {
+        brushSize = parseInt(e.target.value, 10) || 14;
+        $('charBrushSizeVal').textContent = String(brushSize);
+      });
+
       document.querySelectorAll('.cface-preset').forEach(btn => btn.addEventListener('click', () => {
         const type = btn.getAttribute('data-fpreset'), ctx = faceCanvasOff.getContext('2d');
+        ctx.save(); ctx.scale(2, 2);
         ctx.fillStyle = state.myAv.color || '#38bdf8'; ctx.fillRect(0, 0, 256, 256);
         ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 8; ctx.lineCap = 'round';
         if (type === 'happy') {
@@ -1326,32 +1397,44 @@
           ctx.beginPath(); ctx.arc(90, 108, 12, 0, Math.PI * 2); ctx.arc(166, 108, 12, 0, Math.PI * 2); ctx.fill();
           ctx.beginPath(); ctx.arc(114, 144, 14, 0, Math.PI); ctx.arc(142, 144, 14, 0, Math.PI); ctx.stroke();
         }
+        ctx.restore();
         activeTab = 'face'; syncPaintPreview(); saveCharData(); if (state.preview3d) state.preview3d.rebuild();
       }));
 
       const getPPos = (e) => {
         const r = paintC.getBoundingClientRect();
         const cx = e.touches ? e.touches[0].clientX : e.clientX, cy = e.touches ? e.touches[0].clientY : e.clientY;
-        return { x: ((cx - r.left) / r.width) * 256, y: ((cy - r.top) / r.height) * 256 };
+        return { x: ((cx - r.left) / r.width) * PAINT_RES, y: ((cy - r.top) / r.height) * PAINT_RES };
       };
-      const doPaint = (p1, p2) => {
+      const doPaintSmooth = (np) => {
         const off = activeTab === 'face' ? faceCanvasOff : shirtCanvasOff;
         const ctx = off.getContext('2d');
-        if (pTool === 'bucket') { ctx.fillStyle = brushCol; ctx.fillRect(0, 0, 256, 256); syncPaintPreview(); return; }
+        if (pTool === 'bucket') { ctx.fillStyle = brushCol; ctx.fillRect(0, 0, PAINT_RES, PAINT_RES); syncPaintPreview(); return; }
         ctx.strokeStyle = pTool === 'eraser' ? (state.myAv.color || '#38bdf8') : brushCol;
-        ctx.lineWidth = pTool === 'eraser' ? 18 : 10; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
-        if (activeTab === 'face' && $('chkSymmetry').checked) {
-          ctx.beginPath(); ctx.moveTo(256 - p1.x, p1.y); ctx.lineTo(256 - p2.x, p2.y); ctx.stroke();
+        ctx.fillStyle = ctx.strokeStyle;
+        ctx.lineWidth = pTool === 'eraser' ? Math.max(brushSize * 1.4, 16) : brushSize;
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        const sym = activeTab === 'face' && $('chkSymmetry').checked;
+        if (!lp || !pMid) {
+          ctx.beginPath(); ctx.arc(np.x, np.y, ctx.lineWidth * 0.5, 0, Math.PI * 2); ctx.fill();
+          if (sym) { ctx.beginPath(); ctx.arc(PAINT_RES - np.x, np.y, ctx.lineWidth * 0.5, 0, Math.PI * 2); ctx.fill(); }
+          lp = np; pMid = np;
+        } else {
+          const mid = { x: (lp.x + np.x) * 0.5, y: (lp.y + np.y) * 0.5 };
+          ctx.beginPath(); ctx.moveTo(pMid.x, pMid.y); ctx.quadraticCurveTo(lp.x, lp.y, mid.x, mid.y); ctx.stroke();
+          if (sym) {
+            ctx.beginPath(); ctx.moveTo(PAINT_RES - pMid.x, pMid.y); ctx.quadraticCurveTo(PAINT_RES - lp.x, lp.y, PAINT_RES - mid.x, mid.y); ctx.stroke();
+          }
+          lp = np; pMid = mid;
         }
         syncPaintPreview();
       };
-      paintC.addEventListener('mousedown', (e) => { painting = true; lp = getPPos(e); doPaint(lp, lp); });
-      window.addEventListener('mousemove', (e) => { if (!painting) return; const np = getPPos(e); doPaint(lp, np); lp = np; });
-      window.addEventListener('mouseup', () => { if (painting) { painting = false; saveCharData(); if (state.preview3d) state.preview3d.rebuild(); } });
-      paintC.addEventListener('touchstart', (e) => { e.preventDefault(); painting = true; lp = getPPos(e); doPaint(lp, lp); }, { passive: false });
-      paintC.addEventListener('touchmove', (e) => { e.preventDefault(); if (!painting) return; const np = getPPos(e); doPaint(lp, np); lp = np; }, { passive: false });
-      paintC.addEventListener('touchend', () => { if (painting) { painting = false; saveCharData(); if (state.preview3d) state.preview3d.rebuild(); } });
+      paintC.addEventListener('mousedown', (e) => { painting = true; lp = null; pMid = null; doPaintSmooth(getPPos(e)); });
+      window.addEventListener('mousemove', (e) => { if (!painting) return; doPaintSmooth(getPPos(e)); });
+      window.addEventListener('mouseup', () => { if (painting) { painting = false; lp = null; pMid = null; saveCharData(); if (state.preview3d) state.preview3d.rebuild(); } });
+      paintC.addEventListener('touchstart', (e) => { e.preventDefault(); painting = true; lp = null; pMid = null; doPaintSmooth(getPPos(e)); }, { passive: false });
+      paintC.addEventListener('touchmove', (e) => { e.preventDefault(); if (!painting) return; doPaintSmooth(getPPos(e)); }, { passive: false });
+      paintC.addEventListener('touchend', () => { if (painting) { painting = false; lp = null; pMid = null; saveCharData(); if (state.preview3d) state.preview3d.rebuild(); } });
 
       // Clean Square Image Upload (no yellow grid!)
       let cropImg = null, cropX = 0, cropY = 0, cropDrag = false, cropLx = 0, cropLy = 0, cropZoom = 1;
@@ -1384,7 +1467,7 @@
       $('btnCancelCrop').addEventListener('click', () => { $('cropModal').classList.add('hidden'); cropImg = null; });
       $('btnConfirmCrop').addEventListener('click', () => {
         const off = activeTab === 'face' ? faceCanvasOff : shirtCanvasOff;
-        off.getContext('2d').drawImage(cropC, 0, 0, 256, 256);
+        off.getContext('2d').drawImage(cropC, 0, 0, PAINT_RES, PAINT_RES);
         syncPaintPreview(); saveCharData(); if (state.preview3d) state.preview3d.rebuild();
         $('cropModal').classList.add('hidden'); cropImg = null;
       });
@@ -1430,7 +1513,7 @@
               const rw = Math.round(r.width), rh = Math.round(r.height);
               if (rw !== lw || rh !== lh) { lw = rw; lh = rh; ren.setSize(rw, rh, false); cam.aspect = rw / rh; cam.updateProjectionMatrix(); }
             }
-            if (!drag) rotY += 0.008;
+            // Auto-rotation disabled so character stays steady while painting/editing
             cg.rotation.y = rotY;
             if (cg.userData.torsoPivot) cg.userData.torsoPivot.position.y = Math.sin(now * 0.004) * 0.025;
             ren.render(scene, cam);
@@ -2015,14 +2098,13 @@
 
         if (state.isHost && state.players[drawerId]?.isBot) {
           const t = setTimeout(() => {
-            const botPool = Object.keys(BOT_ART).filter(w => state.settings.lang === 'en' ? /^[a-z]+$/.test(w) : true);
-            const w = botPool[Math.floor(Math.random() * botPool.length)] || pick3Words()[0];
+            const w = pick3Words()[Math.floor(Math.random() * 3)];
             state.currentWord = w;
             const mask = maskWord(w, []);
             sendNet('turn_draw', { drawerId, word: w, wordLen: w.length, wordMask: mask });
             enterTurnDraw(drawerId, w.length, mask);
             runBotDrawing(w);
-          }, 1400);
+          }, 1300);
           state.botActionTimers.push(t);
         }
       }
@@ -2047,9 +2129,19 @@
       if (state.isHost) {
         const bots = Object.values(state.players).filter(p => p.isBot && p.id !== drawerId);
         bots.forEach((bot, idx) => {
-          const guessDelay = (12 + idx * 10 + Math.random() * 10) * 1000;
+          // Smart AI observation chat while watching the canvas
+          const obsDelay = (6 + idx * 5 + Math.random() * 5) * 1000;
+          const tObs = setTimeout(() => {
+            if (state.phase !== 'game' || !state.currentWord || state.guessedMap[bot.id]) return;
+            const obsText = generateBotCanvasComment(state.currentWord);
+            if (obsText) handleIncomingGuessOrChat(bot.id, obsText);
+          }, obsDelay);
+          state.botActionTimers.push(tObs);
+
+          // Final solve (bots also react faster once the canvas has rich detail)
+          const guessDelay = (14 + idx * 9 + Math.random() * 9) * 1000;
           const t = setTimeout(() => {
-            if (state.phase !== 'game' || !state.currentWord) return;
+            if (state.phase !== 'game' || !state.currentWord || state.guessedMap[bot.id]) return;
             handleIncomingGuessOrChat(bot.id, state.currentWord);
           }, guessDelay);
           state.botActionTimers.push(t);
@@ -2089,8 +2181,214 @@
       }, 1000);
     }
 
+    // ==================== SMART AI BOT ENGINE (CANVAS VISION + 1000-WORD VARIATION) ====================
+    function analyzeDrawCanvas() {
+      const c = $('drawCanvas');
+      if (!c) return { inkRatio: 0, domColorName: 'trắng', colorCount: 0 };
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      const data = ctx.getImageData(0, 0, c.width, c.height).data;
+      const step = 18;
+      let total = 0, inked = 0;
+      const buckets = { 'đỏ': 0, 'cam': 0, 'vàng': 0, 'xanh lá': 0, 'xanh dương': 0, 'tím': 0, 'hồng': 0, 'nâu': 0, 'đen': 0 };
+      for (let y = 0; y < c.height; y += step) {
+        for (let x = 0; x < c.width; x += step) {
+          const i = (y * c.width + x) * 4;
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          total++;
+          if (r > 242 && g > 242 && b > 242) continue;
+          inked++;
+          if (r < 65 && g < 65 && b < 65) buckets['đen']++;
+          else if (r > 180 && g < 90 && b < 90) buckets['đỏ']++;
+          else if (r > 200 && g > 100 && g < 185 && b < 90) buckets['cam']++;
+          else if (r > 195 && g > 180 && b < 100) buckets['vàng']++;
+          else if (g > r + 25 && g > b + 20) buckets['xanh lá']++;
+          else if (b > r + 25 && b > g) buckets['xanh dương']++;
+          else if (r > 180 && b > 140 && g < 150) buckets['hồng']++;
+          else if (r > 110 && b > 160 && g < 110) buckets['tím']++;
+          else buckets['nâu']++;
+        }
+      }
+      let dom = 'đen', best = 0, activeColors = 0;
+      Object.entries(buckets).forEach(([k, v]) => {
+        if (v > 2) activeColors++;
+        if (v > best) { best = v; dom = k; }
+      });
+      return { inkRatio: total ? inked / total : 0, domColorName: dom, colorCount: activeColors };
+    }
+
+    function generateBotCanvasComment(word) {
+      const info = analyzeDrawCanvas();
+      if (info.inkRatio < 0.008) {
+        const emptyMsgs = ['Chưa thấy nét nào luôn á 👀', 'Khoan, đang suy nghĩ bố cục hả bạn?', 'Vẽ lẹ tay nào họa sĩ ơi!'];
+        return emptyMsgs[Math.floor(Math.random() * emptyMsgs.length)];
+      }
+      const wNorm = stripAccents(word || '');
+      const pool = (state.settings.lang === 'en') ? WORDS_EN : WORDS_VI;
+      const candidates = pool.filter(x => stripAccents(x) !== wNorm && (x.length === word.length || stripAccents(x)[0] === wNorm[0]));
+      const nearGuess = candidates.length ? candidates[Math.floor(Math.random() * candidates.length)] : pool[Math.floor(Math.random() * pool.length)];
+      const templates = [
+        `Thấy màu ${info.domColorName} kìa... có phải ${nearGuess} không ta?`,
+        `Nét ${info.domColorName} này trông giống ${nearGuess} ghê 🤔`,
+        `Từ ${word.length} chữ cái mà vẽ kiểu này... khoan, để nghĩ chút!`,
+        info.colorCount >= 3 ? `Nhiều màu quá trời (${info.colorCount} màu), nhìn nghệ thuật phết 🎨` : `Đang vẽ hình khối màu ${info.domColorName} đúng không?`
+      ];
+      return templates[Math.floor(Math.random() * templates.length)];
+    }
+
+    function classifyBotWord(word) {
+      const w = stripAccents(word || '');
+      if (/(meo|cat|ho|tiger|su tu|lion|bao|leopard|cheetah|cao|fox)/.test(w)) return 'feline';
+      if (/(cho|dog|soi|wolf)/.test(w)) return 'canine';
+      if (/(ca map|ca voi|ca heo|ca vang|ca chep|shark|whale|dolphin|fish|goldfish|swordfish|stingray)/.test(w)) return 'fish';
+      if (/(chim|ga|vit|cu meo|dai bang|vet|cong|thien nga|penguin|owl|eagle|parrot|duck|chicken|rooster|swan|flamingo|peacock)/.test(w)) return 'bird';
+      if (/(bach tuoc|cua|sua|sao bien|octopus|crab|jellyfish|starfish)/.test(w)) return 'sea_critter';
+      if (/(buom|ong|nhen|chuon chuon|bo|kien|butterfly|bee|spider|dragonfly|ladybug|ant)/.test(w)) return 'insect';
+      if (/(khung long|rong|ran|ca sau|than lan|dinosaur|dragon|snake|cobra|crocodile)/.test(w)) return 'reptile';
+      if (/(voi|huou|gau|tho|rua|khi|lon|bo|trau|ngua|cuu|de|elephant|giraffe|bear|panda|rabbit|turtle|monkey|pig|cow|horse|sheep)/.test(w)) return 'mammal';
+      if (/(nha|lau dai|truong|benh vien|nha tho|chua|house|castle|school|hospital|church|cabin|barn|igloo|tent)/.test(w)) return 'building';
+      if (/(cay|thong|dua|tre|da|xuong rong|tree|pine|palm|cactus|bamboo|forest)/.test(w)) return 'tree';
+      if (/(hoa|hong|sen|dao|mai|cuc|huong duong|flower|rose|tulip|daisy|lotus|sunflower)/.test(w)) return 'flower';
+      if (/(mat troi|sun|mat trang|moon|ngoi sao|star|dam may|cloud|cau vong|rainbow|set|lightning|tuyet|snowflake)/.test(w)) return 'sky';
+      if (/(nui|mountain|nui lua|volcano|dao|island|thac|waterfall|song|bien|beach|ocean)/.test(w)) return 'landscape';
+      if (/(ten lua|rocket|may bay|airplane|truc thang|helicopter|khinh khi cau|balloon|spaceship|ufo)/.test(w)) return 'air_vehicle';
+      if (/(o to|xe|tau hoa|car|bus|truck|train|taxi|ambulance|firetruck|police car|tractor|tank)/.test(w)) return 'ground_vehicle';
+      if (/(thuyen|tau ngam|du thuyen|sailboat|submarine|yacht|kayak|ferry)/.test(w)) return 'boat';
+      if (/(xe dap|xe may|bicycle|motorcycle|scooter|skateboard)/.test(w)) return 'two_wheel';
+      if (/(pizza|banh|burger|hamburger|sandwich|cake|donut|cupcake|pie|croissant)/.test(w)) return 'bakery_fastfood';
+      if (/(pho|bun|mi|ramen|soup|chao|noodles|spaghetti|rice)/.test(w)) return 'bowl_food';
+      if (/(tra sua|ca phe|nuoc|sinh to|bia|coffee|tea|bubble tea|soda|milkshake|juice|lemonade|kem|ice cream)/.test(w)) return 'drink_ice';
+      if (/(tao|cam|chanh|chuoi|dua hau|dau tay|nho|xoai|ca chua|ca rot|bi do|apple|orange|banana|watermelon|strawberry|grape|mango|carrot|pumpkin|pineapple)/.test(w)) return 'fruit_veg';
+      if (/(guitar|piano|trong|drum|violin|ken|trumpet|sao|flute|micro|microphone|tai nghe|headphones|loa|speaker)/.test(w)) return 'music';
+      if (/(dien thoai|may tinh|tivi|may anh|dong ho|smartphone|laptop|monitor|television|camera|clock|glasses|kinh)/.test(w)) return 'tech_item';
+      if (/(sach|vo|but|keo|bua|chia khoa|vuong mien|kim cuong|du|book|pencil|scissors|hammer|key|crown|diamond|umbrella)/.test(w)) return 'object_tool';
+      if (/(nguoi|ong gia noel|santa|tuyet|snowman|ma|ghost|robot|alien|ninja|cong chua|hoang tu|vua|wizard|pirate|superhero|knight)/.test(w)) return 'character';
+      if (/(bong|soccer|basketball|tennis|volleyball|cup|trophy|co vua)/.test(w)) return 'sport';
+      return 'symbolic';
+    }
+
+    function makeVariedArchetypeStrokes(kind, word) {
+      const r = (min, max) => min + Math.random() * (max - min);
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+      const flipX = Math.random() < 0.5;
+      const sx = r(0.84, 1.12), sy = r(0.84, 1.12);
+      const ox = r(-0.07, 0.07), oy = r(-0.06, 0.06);
+      const j = () => (Math.random() - 0.5) * 0.014;
+      const tr = (pts) => {
+        const out = [];
+        for (let i = 0; i < pts.length; i += 2) {
+          let x = 0.5 + (pts[i] - 0.5) * sx + ox + j();
+          let y = 0.5 + (pts[i + 1] - 0.5) * sy + oy + j();
+          if (flipX) x = 1 - x;
+          out.push(Math.max(0.06, Math.min(0.94, x)), Math.max(0.08, Math.min(0.92, y)));
+        }
+        return out;
+      };
+      const circ = (cx, cy, rx, ry, n = 10) => {
+        const pts = [];
+        for (let i = 0; i <= n; i++) {
+          const a = (i / n) * Math.PI * 2;
+          pts.push(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry);
+        }
+        return pts;
+      };
+      const pal = pick([
+        ['#0f172a', '#ef4444', '#f59e0b', '#38bdf8'],
+        ['#1e293b', '#f97316', '#22c55e', '#a855f7'],
+        ['#0f172a', '#ec4899', '#eab308', '#06b6d4'],
+        ['#312e81', '#fb7185', '#10b981', '#facc15']
+      ]);
+      const st = [];
+      const add = (c, s, pts) => st.push({ c, s: Math.round(s * r(0.85, 1.2)), pts: tr(pts) });
+
+      if (kind === 'feline' || kind === 'canine' || kind === 'mammal') {
+        const bodyC = kind === 'feline' ? pick(['#f97316', '#64748b', '#eab308', '#0f172a']) : pick(['#b45309', '#78350f', '#64748b', '#f59e0b']);
+        add(bodyC, 8, circ(0.5, 0.54, 0.16, 0.16)); // head
+        add(bodyC, 7, kind === 'canine' ? [0.36,0.44, 0.30,0.62, 0.38,0.56] : [0.37,0.44, 0.38,0.26, 0.46,0.39]); // ear L
+        add(bodyC, 7, kind === 'canine' ? [0.64,0.44, 0.70,0.62, 0.62,0.56] : [0.63,0.44, 0.62,0.26, 0.54,0.39]); // ear R
+        add(bodyC, 8, circ(0.5, 0.76, 0.14, 0.12)); // body
+        add(bodyC, 6, [0.63,0.78, 0.78,0.70, 0.82,0.58]); // tail
+        add('#0f172a', 9, [0.44,0.50, 0.44,0.51]); add('#0f172a', 9, [0.56,0.50, 0.56,0.51]); // eyes
+        add('#ec4899', 6, [0.48,0.58, 0.50,0.61, 0.52,0.58]); // nose/smile
+      } else if (kind === 'fish' || kind === 'sea_critter') {
+        const c1 = pick(['#38bdf8', '#f97316', '#ec4899', '#6366f1']);
+        add(c1, 8, circ(0.48, 0.5, 0.22, 0.14));
+        add(c1, 8, [0.68,0.5, 0.84,0.36, 0.84,0.64, 0.68,0.5]);
+        add('#0f172a', 9, [0.35,0.46, 0.35,0.47]);
+        add('#38bdf8', 5, [0.22,0.38, 0.20,0.34]); add('#38bdf8', 5, [0.18,0.28, 0.16,0.24]);
+      } else if (kind === 'bird' || kind === 'insect') {
+        const c1 = pick(['#eab308', '#ec4899', '#38bdf8', '#22c55e']);
+        add(c1, 8, circ(0.5, 0.52, 0.13, 0.15));
+        add(c1, 7, [0.38,0.48, 0.20,0.34, 0.26,0.58, 0.38,0.54]);
+        add(c1, 7, [0.62,0.48, 0.80,0.34, 0.74,0.58, 0.62,0.54]);
+        add('#f97316', 7, [0.47,0.44, 0.53,0.44, 0.50,0.50]);
+        add('#0f172a', 8, [0.45,0.41, 0.45,0.42]); add('#0f172a', 8, [0.55,0.41, 0.55,0.42]);
+      } else if (kind === 'building') {
+        add(pal[1], 8, [0.28,0.46, 0.72,0.46, 0.72,0.82, 0.28,0.82, 0.28,0.46]);
+        add(pal[2], 9, [0.22,0.46, 0.5,0.20, 0.78,0.46]);
+        add('#78350f', 7, [0.44,0.82, 0.44,0.62, 0.56,0.62, 0.56,0.82]);
+        add('#38bdf8', 6, [0.34,0.55, 0.40,0.55, 0.40,0.62, 0.34,0.62, 0.34,0.55]);
+        add('#facc15', 8, circ(0.82, 0.22, 0.06, 0.06, 8));
+      } else if (kind === 'tree' || kind === 'flower') {
+        if (kind === 'tree') {
+          add('#78350f', 10, [0.5,0.84, 0.5,0.54]);
+          add('#15803d', 9, [0.32,0.56, 0.5,0.22, 0.68,0.56, 0.32,0.56]);
+          add('#22c55e', 9, circ(0.5, 0.38, 0.18, 0.16, 10));
+        } else {
+          add('#22c55e', 8, [0.5,0.85, 0.5,0.52]);
+          const fc = pick(['#ec4899', '#ef4444', '#facc15', '#a855f7']);
+          for (let k = 0; k < 5; k++) {
+            const a = (k / 5) * Math.PI * 2;
+            add(fc, 9, circ(0.5 + Math.cos(a) * 0.11, 0.4 + Math.sin(a) * 0.11, 0.07, 0.07, 7));
+          }
+          add('#f59e0b', 10, circ(0.5, 0.4, 0.06, 0.06, 8));
+        }
+      } else if (kind === 'sky' || kind === 'landscape') {
+        add('#eab308', 9, circ(0.5, 0.44, 0.13, 0.13));
+        add('#f97316', 6, [0.5,0.22, 0.5,0.28]); add('#f97316', 6, [0.5,0.60, 0.5,0.66]);
+        add('#f97316', 6, [0.28,0.44, 0.34,0.44]); add('#f97316', 6, [0.66,0.44, 0.72,0.44]);
+        add('#64748b', 8, [0.16,0.80, 0.36,0.58, 0.56,0.80]);
+        add('#22c55e', 7, [0.42,0.80, 0.68,0.54, 0.88,0.80]);
+      } else if (kind === 'air_vehicle') {
+        add('#64748b', 8, [0.5,0.16, 0.38,0.44, 0.38,0.72, 0.62,0.72, 0.62,0.44, 0.5,0.16]);
+        add('#ef4444', 8, [0.38,0.62, 0.25,0.78, 0.38,0.72]);
+        add('#ef4444', 8, [0.62,0.62, 0.75,0.78, 0.62,0.72]);
+        add('#f97316', 9, [0.44,0.74, 0.5,0.90, 0.56,0.74]);
+      } else if (kind === 'ground_vehicle' || kind === 'two_wheel' || kind === 'boat') {
+        const vc = pick(['#ef4444', '#3b82f6', '#eab308', '#10b981']);
+        add(vc, 9, [0.22,0.58, 0.78,0.58, 0.78,0.72, 0.22,0.72, 0.22,0.58]);
+        add(vc, 8, [0.32,0.58, 0.40,0.40, 0.64,0.40, 0.70,0.58]);
+        add('#0f172a', 9, circ(0.35, 0.74, 0.07, 0.07, 8));
+        add('#0f172a', 9, circ(0.65, 0.74, 0.07, 0.07, 8));
+      } else if (kind === 'bakery_fastfood' || kind === 'bowl_food' || kind === 'drink_ice' || kind === 'fruit_veg') {
+        const fc = pick(['#f59e0b', '#ef4444', '#22c55e', '#ec4899']);
+        add(fc, 9, circ(0.5, 0.52, 0.20, 0.18));
+        add('#ef4444', 10, [0.42,0.46, 0.43,0.47]); add('#22c55e', 10, [0.56,0.52, 0.57,0.53]);
+        add('#facc15', 8, [0.48,0.60, 0.52,0.60]);
+      } else if (kind === 'character') {
+        add(pal[1], 8, circ(0.5, 0.34, 0.12, 0.12));
+        add(pal[2], 9, [0.5,0.46, 0.5,0.72]);
+        add(pal[2], 7, [0.34,0.56, 0.66,0.56]);
+        add(pal[0], 7, [0.5,0.72, 0.40,0.88]); add(pal[0], 7, [0.5,0.72, 0.60,0.88]);
+        add('#0f172a', 8, [0.46,0.32, 0.46,0.33]); add('#0f172a', 8, [0.54,0.32, 0.54,0.33]);
+      } else {
+        // Expressive unique sketch seeded by word + random variation
+        const seed = word.split('').reduce((a, ch) => a + ch.charCodeAt(0), 0);
+        const sides = 3 + (seed % 4);
+        const poly = [];
+        for (let i = 0; i <= sides; i++) {
+          const a = (i / sides) * Math.PI * 2 + r(-0.2, 0.2);
+          poly.push(0.5 + Math.cos(a) * r(0.18, 0.26), 0.5 + Math.sin(a) * r(0.16, 0.24));
+        }
+        add(pal[1], 8, poly);
+        add(pal[2], 7, circ(0.5 + r(-0.08, 0.08), 0.48 + r(-0.08, 0.08), 0.11, 0.11, 8));
+        add(pal[3], 6, [0.30,0.74, 0.50,0.66, 0.70,0.74]);
+      }
+      return st;
+    }
+
     function runBotDrawing(word) {
-      const strokes = BOT_ART[word] || BOT_ART['ngôi nhà'];
+      const kind = classifyBotWord(word);
+      const strokes = makeVariedArchetypeStrokes(kind, word);
       const c = $('drawCanvas');
       strokes.forEach((st, sIdx) => {
         const t = setTimeout(() => {
@@ -2102,7 +2400,7 @@
           const msg = { tool: 'smooth', color: st.c, size: st.s, pts };
           applyRemoteStroke(msg);
           sendNet('draw_stroke', msg);
-        }, 650 + sIdx * 800);
+        }, 550 + sIdx * 650);
         state.botActionTimers.push(t);
       });
     }
@@ -2987,24 +3285,51 @@
       const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 6.5, 14), AssetManager.toonMat(0xfde68a));
       rightWall.position.set(10, 3.25, 0); scene.add(rightWall);
 
-      // Door & Windows
+      // Festive Red & Gold Aisle Carpet
+      const carpet = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 10.6), AssetManager.toonMat(0x991b1b));
+      carpet.rotation.x = -Math.PI / 2; carpet.position.set(0, 0.015, 0.9); carpet.receiveShadow = true;
+      const carpetTrim = new THREE.Mesh(new THREE.PlaneGeometry(2.26, 10.75), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+      carpetTrim.rotation.x = -Math.PI / 2; carpetTrim.position.set(0, 0.01, 0.9);
+      scene.add(carpetTrim, carpet);
+
+      // Door with Christmas Wreath & Red Bow + Snowy Winter Night Windows
       const door = new THREE.Mesh(new THREE.BoxGeometry(0.25, 3.6, 2.0), AssetManager.toonMat(0x78350f));
       door.position.set(-9.82, 1.8, -4.6); scene.add(door);
+      const wreath = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.09, 8, 16), AssetManager.toonMat(0x15803d));
+      wreath.rotation.y = Math.PI / 2; wreath.position.set(-9.66, 2.35, -4.6);
+      const bow = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.22, 0.28), AssetManager.toonMat(0xef4444));
+      bow.position.set(-9.62, 2.0, -4.6);
+      scene.add(wreath, bow);
       [-1.0, 2.8].forEach(wz => {
-        const win = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.2, 2.6), new THREE.MeshBasicMaterial({ color: 0xe0f2fe }));
-        win.position.set(-9.82, 3.4, wz); scene.add(win);
+        const winFrame = new THREE.Mesh(new THREE.BoxGeometry(0.24, 2.36, 2.76), AssetManager.toonMat(0xffffff));
+        winFrame.position.set(-9.84, 3.4, wz);
+        const win = new THREE.Mesh(new THREE.BoxGeometry(0.26, 2.1, 2.5), new THREE.MeshBasicMaterial({ color: 0x1e3a8a }));
+        win.position.set(-9.82, 3.4, wz);
+        const sill = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.14, 2.85), AssetManager.toonMat(0xf8fafc));
+        sill.position.set(-9.76, 2.22, wz);
+        scene.add(winFrame, win, sill);
       });
 
-      // Blackboard + Chalk Ledge + Wall Clock
+      // Blackboard + Chalk Ledge + Garland & Fairy Lights + Wall Clock
       const bbFrame = new THREE.Mesh(new THREE.BoxGeometry(7.6, 2.8, 0.16), AssetManager.toonMat(0x78350f));
       bbFrame.position.set(0.4, 3.2, -6.78); AssetManager.addOutline(bbFrame, 1.02);
       const bb = new THREE.Mesh(new THREE.BoxGeometry(7.2, 2.4, 0.18), AssetManager.toonMat(0x14532d));
       bb.position.set(0.4, 3.2, -6.75);
       const ledge = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.12, 0.32), AssetManager.toonMat(0x92400e));
       ledge.position.set(0.4, 1.95, -6.62);
+      const garland = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 7.6, 8), AssetManager.toonMat(0x15803d));
+      garland.rotation.z = Math.PI / 2; garland.position.set(0.4, 4.62, -6.68);
+      scene.add(bbFrame, bb, ledge, garland);
+      const bulbCols = [0xef4444, 0xfacc15, 0x38bdf8, 0xf472b6, 0x4ade80];
+      for (let bi = 0; bi < 11; bi++) {
+        const bx = -3.1 + bi * 0.7;
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 6), new THREE.MeshBasicMaterial({ color: bulbCols[bi % bulbCols.length] }));
+        bulb.position.set(bx, 4.52 - Math.abs(Math.sin(bi * 0.8)) * 0.1, -6.6);
+        scene.add(bulb);
+      }
       const clock = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.12, 18), AssetManager.toonMat(0xffffff));
-      clock.rotation.x = Math.PI / 2; clock.position.set(0.4, 5.2, -6.78); AssetManager.addOutline(clock, 1.06);
-      scene.add(bbFrame, bb, ledge, clock);
+      clock.rotation.x = Math.PI / 2; clock.position.set(0.4, 5.25, -6.78); AssetManager.addOutline(clock, 1.06);
+      scene.add(clock);
 
       // Podium & Teacher's Desk with Flower Pot & Globe
       const podium = new THREE.Mesh(new THREE.BoxGeometry(11.5, 0.28, 2.6), AssetManager.toonMat(0xb45309));
@@ -3035,7 +3360,11 @@
       gift1.position.set(7.4, 0.21, -5.3); AssetManager.addOutline(gift1, 1.05);
       const gift2 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.42), AssetManager.toonMat(0xfacc15));
       gift2.position.set(7.9, 0.18, -4.8); AssetManager.addOutline(gift2, 1.05);
-      scene.add(xmasTree, gift1, gift2);
+      const smBase = new THREE.Mesh(new THREE.SphereGeometry(0.36, 12, 10), AssetManager.toonMat(0xf8fafc)); smBase.position.set(-8.2, 0.36, -5.6);
+      const smHead = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), AssetManager.toonMat(0xf8fafc)); smHead.position.set(-8.2, 0.86, -5.6);
+      const smScarf = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.09, 10), AssetManager.toonMat(0xef4444)); smScarf.position.set(-8.2, 0.68, -5.6);
+      const smNose = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.18, 6), AssetManager.toonMat(0xf97316)); smNose.rotation.x = Math.PI / 2; smNose.position.set(-8.2, 0.86, -5.36);
+      scene.add(xmasTree, gift1, gift2, smBase, smHead, smScarf, smNose);
 
       // 12 Student Desks & Chairs
       SEATS.forEach((s) => {
