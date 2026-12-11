@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SKRIBBL VN! v1.7.1 — Christmas Edition 🎄❄️ Vẽ Tranh Đoán Chữ</title>
+  <title>SKRIBBL VN! v1.7.2 — Christmas Edition 🎄❄️ Vẽ Tranh Đoán Chữ</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
@@ -70,6 +70,32 @@
     }
     .canvas-wrap {
       box-shadow: 0 0 0 1px rgba(255,255,255,0.12), 0 16px 40px rgba(0,0,0,0.5);
+      touch-action: none;
+      overscroll-behavior: none;
+    }
+    html, body { overscroll-behavior-y: contain; min-height: 100dvh; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Mobile Landscape 3-Column Arena */
+    @media (orientation: landscape) and (max-height: 580px) {
+      body.in-game-mode header { display: none !important; }
+      body.in-game-mode main { padding: 4px 6px !important; }
+      #viewGame { gap: 4px !important; height: calc(100dvh - 8px); }
+      #gameStatusBar { padding: 4px 10px !important; gap: 6px !important; }
+      #gameArenaGrid {
+        display: grid !important;
+        grid-template-columns: 175px minmax(0, 1fr) 210px !important;
+        gap: 6px !important;
+        flex: 1 1 0% !important;
+        min-height: 0 !important;
+      }
+      #colPlayers { order: 1 !important; height: 100%; min-height: 0; overflow: hidden; padding: 6px !important; }
+      #colCanvas { order: 2 !important; height: 100%; min-height: 0; overflow-y: auto; gap: 4px !important; }
+      #colChat { order: 3 !important; height: 100%; min-height: 0; overflow: hidden; padding: 6px !important; }
+      #gamePlayerList { grid-template-columns: 1fr !important; max-height: none !important; flex: 1 1 0%; min-height: 0; }
+      #gameChatLog { min-height: 0 !important; max-height: none !important; flex: 1 1 0%; }
+      #drawCanvas { max-height: calc(100dvh - 130px); width: auto !important; max-width: 100%; margin: 0 auto; }
     }
   </style>
 </head>
@@ -91,7 +117,7 @@
         </div>
         <div class="truncate">
           <h1 class="text-base sm:text-lg font-black tracking-tight bg-gradient-to-r from-rose-300 via-amber-200 to-emerald-300 bg-clip-text text-transparent leading-tight">
-            SKRIBBL VN! <span class="text-[10px] font-black text-[#06130f] bg-gradient-to-r from-amber-300 via-rose-300 to-emerald-300 px-2 py-0.5 rounded-md shadow">v1.7.1 🎄</span>
+            SKRIBBL VN! <span class="text-[10px] font-black text-[#06130f] bg-gradient-to-r from-amber-300 via-rose-300 to-emerald-300 px-2 py-0.5 rounded-md shadow">v1.7.2 🎄</span>
           </h1>
           <p class="text-[11px] text-emerald-200/75 truncate">Christmas Edition ❄️ • 1000 Từ Vựng • Nét Vẽ Siêu Mượt</p>
         </div>
@@ -109,7 +135,7 @@
     </div>
   </header>
 
-  <div id="toastBox" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none px-4 sm:px-0"></div>
+  <div id="toastBox" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 max-w-xs w-full pointer-events-none px-3"></div>
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-4 flex flex-col">
 
@@ -373,121 +399,122 @@
     </section>
 
     <!-- ==================== VIEW 3: MAIN SKRIBBL ARENA ==================== -->
-    <section id="viewGame" class="hidden flex-1 flex flex-col gap-3 stage-pop">
-      <!-- Top Status Bar with SVG Circular Timer + Glowing Word Pill -->
-      <div class="glass-card rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="relative w-12 h-12 flex items-center justify-center shrink-0">
-            <svg class="w-12 h-12 -rotate-90" viewBox="0 0 44 44">
+    <section id="viewGame" class="hidden flex-1 flex flex-col gap-2 sm:gap-3 stage-pop min-h-0">
+      <!-- Top Status Bar -->
+      <div id="gameStatusBar" class="glass-card rounded-2xl px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="relative w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center shrink-0">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 44 44">
               <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="4" />
               <circle id="timerRing" cx="22" cy="22" r="18" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="0" />
             </svg>
-            <span id="gameTimer" class="absolute text-sm font-black tabular-nums text-white">60</span>
+            <span id="gameTimer" class="absolute text-xs sm:text-sm font-black tabular-nums text-white">60</span>
           </div>
-          <div>
-            <div id="gameRoundText" class="text-xs font-black text-sky-400">VÒNG 1 / 3</div>
-            <div id="gameDrawerText" class="text-xs text-slate-300 font-semibold">Lượt của: ...</div>
+          <div class="min-w-0">
+            <div id="gameRoundText" class="text-[11px] sm:text-xs font-black text-sky-400">VÒNG 1 / 3</div>
+            <div id="gameDrawerText" class="text-[11px] sm:text-xs text-slate-300 font-semibold truncate max-w-[130px] sm:max-w-[200px]">Lượt của: ...</div>
           </div>
         </div>
 
-        <div class="flex flex-col items-center px-4 py-1.5 rounded-2xl bg-[#090d1e]/75 border border-white/10">
-          <span id="wordHintLabel" class="text-[10px] font-bold uppercase tracking-wider text-slate-400">ĐOÁN TỪ KHÓA</span>
-          <div id="wordHintDisplay" class="text-lg sm:text-2xl font-black tracking-[0.22em] text-amber-300 font-mono">_ _ _ _</div>
+        <div class="order-3 sm:order-2 w-full sm:w-auto flex flex-col items-center px-3 py-1 rounded-xl sm:rounded-2xl bg-[#090d1e]/80 border border-white/10 min-w-0">
+          <span id="wordHintLabel" class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400">ĐOÁN TỪ KHÓA</span>
+          <div id="wordHintDisplay" class="text-sm sm:text-2xl font-black tracking-[0.12em] sm:tracking-[0.22em] text-amber-300 font-mono text-center break-words max-w-full">_ _ _ _</div>
         </div>
 
-        <div class="flex items-center gap-2">
-          <button id="btnSkipTurn" type="button" class="hidden px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200">⏭️ Qua lượt</button>
-          <button id="btnSavePng" type="button" title="Tải tranh về máy" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-xs font-bold text-emerald-300">💾 Lưu</button>
+        <div class="order-2 sm:order-3 flex items-center gap-1.5 shrink-0">
+          <button id="btnSkipTurn" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] sm:text-xs font-bold text-slate-200">⏭️ Qua lượt</button>
+          <button id="btnSavePng" type="button" title="Tải tranh về máy" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-[11px] sm:text-xs font-bold text-emerald-300">💾 Lưu</button>
         </div>
       </div>
 
-      <!-- 3-Column Arena -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 min-h-0">
+      <!-- 3-Column Arena (Mobile Portrait: Canvas -> Chat/Answer -> Players; Desktop/Mobile Landscape: Players | Canvas | Chat) -->
+      <div id="gameArenaGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 sm:gap-3 flex-1 min-h-0">
         <!-- Left: Live Players -->
-        <div class="lg:col-span-3 glass-card rounded-2xl p-3 flex flex-col gap-2 order-2 lg:order-1">
-          <h3 class="text-xs font-black uppercase tracking-wider text-slate-400 px-1">🏆 Bảng Điểm</h3>
-          <div id="gamePlayerList" class="space-y-1.5 max-h-[450px] overflow-y-auto custom-scroll"></div>
+        <div id="colPlayers" class="lg:col-span-3 glass-card rounded-2xl p-2.5 sm:p-3 flex flex-col gap-2 order-3 lg:order-1 min-h-0">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-xs font-black uppercase tracking-wider text-slate-400">🏆 Bảng Điểm (<span id="gamePlayerCount">0</span>)</h3>
+          </div>
+          <div id="gamePlayerList" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-1.5 max-h-60 lg:max-h-[460px] overflow-y-auto custom-scroll pr-0.5"></div>
         </div>
 
         <!-- Center: Canvas & Studio Toolbar -->
-        <div class="lg:col-span-6 flex flex-col gap-2.5 order-1 lg:order-2">
-          <div class="glass-card rounded-2xl p-2.5 relative overflow-hidden">
+        <div id="colCanvas" class="lg:col-span-6 flex flex-col gap-2 order-1 lg:order-2 min-h-0">
+          <div class="glass-card rounded-2xl p-1.5 sm:p-2.5 relative overflow-hidden">
             <div class="canvas-wrap rounded-xl overflow-hidden bg-white relative">
-              <canvas id="drawCanvas" width="800" height="540" class="w-full aspect-[800/540] bg-white block touch-none cursor-crosshair"></canvas>
+              <canvas id="drawCanvas" width="800" height="540" class="w-full aspect-[800/540] bg-white block touch-none select-none cursor-crosshair"></canvas>
               <div id="canvasReactLayer" class="inset-0 absolute pointer-events-none overflow-hidden"></div>
             </div>
 
             <!-- Word Choice Overlay -->
-            <div id="wordPickOverlay" class="hidden absolute inset-0 bg-[#090d1e]/92 backdrop-blur-md flex flex-col items-center justify-center p-5 text-center gap-4 z-20">
-              <span class="px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 text-xs font-black">🎨 ĐẾN LƯỢT BẠN VẼ!</span>
-              <h3 class="text-xl sm:text-2xl font-black text-white">Chọn 1 từ khóa để vẽ:</h3>
-              <div id="wordChoicesRow" class="flex flex-wrap items-center justify-center gap-3"></div>
-              <p id="wordPickTimerText" class="text-xs text-slate-400">Tự động chọn sau 12s...</p>
+            <div id="wordPickOverlay" class="hidden absolute inset-0 bg-[#090d1e]/94 flex flex-col items-center justify-center p-2.5 sm:p-5 text-center gap-2 sm:gap-4 z-20 overflow-y-auto">
+              <span class="px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 text-[11px] sm:text-xs font-black">🎨 ĐẾN LƯỢT BẠN VẼ!</span>
+              <h3 class="text-base sm:text-2xl font-black text-white">Chọn 1 từ khóa để vẽ:</h3>
+              <div id="wordChoicesRow" class="flex flex-wrap items-center justify-center gap-2 sm:gap-3"></div>
+              <p id="wordPickTimerText" class="text-[11px] sm:text-xs text-slate-400">Tự động chọn sau 12s...</p>
             </div>
 
             <!-- Waiting Overlay -->
-            <div id="waitingPickOverlay" class="hidden absolute inset-0 bg-[#090d1e]/88 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center gap-2 z-20">
-              <div class="text-4xl animate-bounce">✏️</div>
-              <h3 id="waitingPickText" class="text-lg font-black text-white">Đang chọn từ khóa...</h3>
+            <div id="waitingPickOverlay" class="hidden absolute inset-0 bg-[#090d1e]/92 flex flex-col items-center justify-center p-3 sm:p-5 text-center gap-2 z-20">
+              <div class="text-3xl sm:text-4xl animate-bounce">✏️</div>
+              <h3 id="waitingPickText" class="text-sm sm:text-lg font-black text-white">Đang chọn từ khóa...</h3>
             </div>
 
             <!-- Turn End Overlay -->
-            <div id="turnEndOverlay" class="hidden absolute inset-0 bg-[#090d1e]/92 backdrop-blur-md flex flex-col items-center justify-center p-5 text-center gap-3 z-20">
+            <div id="turnEndOverlay" class="hidden absolute inset-0 bg-[#090d1e]/94 flex flex-col items-center justify-center p-3 sm:p-5 text-center gap-2 sm:gap-3 z-20">
               <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Hết lượt!</span>
-              <div class="text-sm text-slate-300">Từ khóa bí mật là:</div>
-              <div id="turnEndWord" class="text-2xl sm:text-3xl font-black text-emerald-400 tracking-wide">---</div>
+              <div class="text-xs sm:text-sm text-slate-300">Từ khóa bí mật là:</div>
+              <div id="turnEndWord" class="text-xl sm:text-3xl font-black text-emerald-400 tracking-wide">---</div>
             </div>
           </div>
 
           <!-- Pro Drawing Toolbar -->
-          <div id="drawerToolbar" class="hidden glass-card rounded-2xl p-3 flex flex-col gap-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="drawerToolbar" class="hidden glass-card rounded-2xl p-2 sm:p-3 flex flex-col gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
               <div class="flex items-center gap-1 flex-wrap">
-                <button data-tool="brush" type="button" title="Cọ mượt (B)" class="tool-btn px-2.5 py-1.5 rounded-xl bg-sky-400 text-[#060813] text-xs font-black">🖌️</button>
-                <button data-tool="eraser" type="button" title="Tẩy (E)" class="tool-btn px-2.5 py-1.5 rounded-xl bg-white/10 text-white text-xs font-bold">🧽</button>
-                <button data-tool="fill" type="button" title="Đổ màu (G)" class="tool-btn px-2.5 py-1.5 rounded-xl bg-white/10 text-white text-xs font-bold">🪣</button>
-                <button data-tool="spray" type="button" title="Xịt màu" class="tool-btn px-2.5 py-1.5 rounded-xl bg-white/10 text-white text-xs font-bold">💨</button>
-                <button data-tool="line" type="button" title="Đường thẳng" class="tool-btn px-2.5 py-1.5 rounded-xl bg-white/10 text-white text-xs font-bold">📏</button>
-                <button data-tool="rect" type="button" title="Hình chữ nhật" class="tool-btn px-2.5 py-1.5 rounded-xl bg-white/10 text-white text-xs font-bold">⬜</button>
-                <button data-tool="circle" type="button" title="Hình tròn" class="tool-btn px-2.5 py-1.5 rounded-xl bg-white/10 text-white text-xs font-bold">⭕</button>
-                <button data-tool="eyedrop" type="button" title="Hút màu" class="tool-btn px-2.5 py-1.5 rounded-xl bg-white/10 text-white text-xs font-bold">💉</button>
+                <button data-tool="brush" type="button" title="Cọ mượt (B)" class="tool-btn px-2 sm:px-2.5 py-1.5 rounded-xl bg-sky-400 text-[#060813] text-xs font-black">🖌️</button>
+                <button data-tool="eraser" type="button" title="Tẩy (E)" class="tool-btn px-2 sm:px-2.5 py-1.5 rounded-xl bg-white/10 text-white text-xs font-bold">🧽</button>
+                <button data-tool="fill" type="button" title="Đổ màu (G)" class="tool-btn px-2 sm:px-2.5 py-1.5 rounded-xl bg-white/10 text-white text-xs font-bold">🪣</button>
+                <button data-tool="spray" type="button" title="Xịt màu" class="tool-btn px-2 sm:px-2.5 py-1.5 rounded-xl bg-white/10 text-white text-xs font-bold">💨</button>
+                <button data-tool="line" type="button" title="Đường thẳng" class="tool-btn px-2 sm:px-2.5 py-1.5 rounded-xl bg-white/10 text-white text-xs font-bold">📏</button>
+                <button data-tool="rect" type="button" title="Hình chữ nhật" class="tool-btn px-2 sm:px-2.5 py-1.5 rounded-xl bg-white/10 text-white text-xs font-bold">⬜</button>
+                <button data-tool="circle" type="button" title="Hình tròn" class="tool-btn px-2 sm:px-2.5 py-1.5 rounded-xl bg-white/10 text-white text-xs font-bold">⭕</button>
+                <button data-tool="eyedrop" type="button" title="Hút màu" class="tool-btn px-2 sm:px-2.5 py-1.5 rounded-xl bg-white/10 text-white text-xs font-bold">💉</button>
               </div>
 
-              <div class="flex items-center gap-1.5">
-                <!-- Quick Size Dots -->
+              <div class="flex items-center gap-1">
                 <button data-size="4" type="button" class="size-dot w-6 h-6 rounded-lg bg-white/10 flex items-center justify-center"><span class="w-1.5 h-1.5 rounded-full bg-white"></span></button>
                 <button data-size="9" type="button" class="size-dot w-6 h-6 rounded-lg bg-sky-400/30 border border-sky-400 flex items-center justify-center"><span class="w-2.5 h-2.5 rounded-full bg-white"></span></button>
                 <button data-size="18" type="button" class="size-dot w-6 h-6 rounded-lg bg-white/10 flex items-center justify-center"><span class="w-3.5 h-3.5 rounded-full bg-white"></span></button>
-                <input id="rngDrawSize" type="range" min="2" max="36" value="9" class="w-16 sm:w-20 accent-sky-400" />
-                <button id="btnDrawUndo" type="button" title="Hoàn tác (Ctrl+Z)" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white">↩️</button>
-                <button id="btnDrawClear" type="button" title="Xóa bảng" class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-xs font-bold text-rose-300">🗑️</button>
+                <input id="rngDrawSize" type="range" min="2" max="36" value="9" class="w-14 sm:w-20 accent-sky-400" />
+                <button id="btnDrawUndo" type="button" title="Hoàn tác (Ctrl+Z)" class="px-2 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white">↩️</button>
+                <button id="btnDrawClear" type="button" title="Xóa bảng" class="px-2 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-xs font-bold text-rose-300">🗑️</button>
               </div>
             </div>
 
-            <div class="flex items-center gap-1.5 flex-wrap pt-1.5 border-t border-white/10">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap pt-1.5 border-t border-white/10">
               <input id="drawColorWheel" type="color" value="#0f172a" title="Vòng tròn màu" class="w-6 h-6 shrink-0 mr-1" />
-              <div id="drawPalette" class="flex items-center gap-1.5 flex-wrap"></div>
+              <div id="drawPalette" class="flex items-center gap-1.5 shrink-0 sm:flex-wrap"></div>
             </div>
           </div>
 
-          <div id="viewerReactBar" class="hidden glass-card rounded-2xl p-2.5 flex flex-wrap items-center justify-center gap-2">
-            <span class="text-xs font-bold text-slate-400">Thả cảm xúc:</span>
-            <button data-react="👍" type="button" class="react-btn px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/30 text-sm font-bold text-emerald-200 transition">👍 Đẹp</button>
-            <button data-react="😂" type="button" class="react-btn px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/30 text-sm font-bold text-amber-200 transition">😂 Lầy</button>
-            <button data-react="💩" type="button" title="Cục cức" class="react-btn px-3.5 py-1.5 rounded-xl bg-amber-800/35 hover:bg-amber-700/55 border border-amber-500/30 text-base font-bold transition">💩</button>
-            <button data-react="👎" type="button" class="react-btn px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-sm font-bold text-rose-200 transition">👎 Hơi ố</button>
-            <span id="reactQuotaBadge" class="text-[11px] font-black px-2 py-0.5 rounded-lg bg-white/10 text-sky-300">5/5</span>
+          <div id="viewerReactBar" class="hidden glass-card rounded-2xl p-2 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+            <span class="text-[11px] sm:text-xs font-bold text-slate-400">Thả icon:</span>
+            <button data-react="👍" type="button" class="react-btn px-2.5 py-1 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/30 text-xs sm:text-sm font-bold text-emerald-200 transition">👍 Đẹp</button>
+            <button data-react="😂" type="button" class="react-btn px-2.5 py-1 rounded-xl bg-amber-500/15 hover:bg-amber-500/30 text-xs sm:text-sm font-bold text-amber-200 transition">😂 Lầy</button>
+            <button data-react="💩" type="button" title="Cục cức" class="react-btn px-3 py-1 rounded-xl bg-amber-800/35 hover:bg-amber-700/55 border border-amber-500/30 text-sm sm:text-base font-bold transition">💩</button>
+            <button data-react="👎" type="button" class="react-btn px-2.5 py-1 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-xs sm:text-sm font-bold text-rose-200 transition">👎 Hơi ố</button>
+            <span id="reactQuotaBadge" class="text-[10px] sm:text-[11px] font-black px-2 py-0.5 rounded-lg bg-white/10 text-sky-300">5/5</span>
           </div>
         </div>
 
-        <!-- Right: Guess & Chat Box -->
-        <div class="lg:col-span-3 glass-card rounded-2xl p-3 flex flex-col gap-2 order-3">
-          <h3 class="text-xs font-black uppercase tracking-wider text-slate-400 px-1">💬 Đoán Từ & Chat</h3>
-          <div id="gameChatLog" class="flex-1 min-h-[180px] max-h-[400px] overflow-y-auto custom-scroll space-y-1.5 pr-1 text-xs"></div>
-          <form id="gameChatForm" class="flex gap-1.5">
-            <input id="gameChatInput" type="text" maxlength="60" placeholder="Gõ đáp án tại đây..."
-              class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs text-white font-semibold focus:outline-none focus:border-sky-400" />
-            <button type="submit" class="px-3 py-2 rounded-xl bg-sky-400 text-[#060813] text-xs font-black shrink-0">Gửi</button>
+        <!-- Right: Guess & Chat Box (Order 2 on Mobile Portrait so typing answer is right under canvas!) -->
+        <div id="colChat" class="lg:col-span-3 glass-card rounded-2xl p-2.5 sm:p-3 flex flex-col gap-2 order-2 lg:order-3 min-h-0">
+          <h3 class="text-xs font-black uppercase tracking-wider text-slate-400 px-1">💬 Đoán Từ &amp; Chat</h3>
+          <div id="gameChatLog" class="flex-1 min-h-[110px] max-h-[170px] lg:max-h-[420px] overflow-y-auto custom-scroll space-y-1 pr-1 text-xs"></div>
+          <form id="gameChatForm" class="flex gap-1.5 shrink-0">
+            <input id="gameChatInput" type="text" maxlength="60" autocomplete="off" enterkeyhint="send" placeholder="Gõ đáp án tại đây..."
+              class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#090d1e]/90 border border-white/15 text-xs sm:text-sm text-white font-semibold focus:outline-none focus:border-sky-400" />
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-sky-400 text-[#060813] text-xs font-black shrink-0">Gửi</button>
           </form>
         </div>
       </div>
@@ -577,7 +604,7 @@
     const AV_COLORS = ['#38bdf8', '#f472b6', '#a78bfa', '#34d399', '#fbbf24', '#fb7185', '#60a5fa', '#f97316', '#2dd4bf', '#e879f9', '#facc15', '#4ade80'];
     const BOT_NAMES = ['Bot Picasso', 'Bot Mèo Nguệch', 'Bot Nét Mượt', 'Bot Tay Run', 'Bot Thần Bút', 'Bot Bút Chì', 'Bot Tẩy Trắng', 'Bot Cọ Lông', 'Bot Vẽ Bậy', 'Bot Họa Sĩ', 'Bot Sơn Dầu'];
     const MQTT_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
-    const TOPIC_PREFIX = 'skribbl_vn_v171';
+    const TOPIC_PREFIX = 'skribbl_vn_v172';
     const DIR_TOPIC = `${TOPIC_PREFIX}/lobby_directory`;
 
     function getPersistentId() {
@@ -645,6 +672,7 @@
     function showView(vId) {
       views.forEach(v => $(v).classList.toggle('hidden', v !== vId));
       $('btnLeaveRoom').classList.toggle('hidden', vId === 'viewHome');
+      document.body.classList.toggle('in-game-mode', vId === 'viewGame');
       if (vId === 'viewHome') state.phase = 'home';
       else if (vId === 'viewLobby') state.phase = 'lobby';
       else if (vId === 'viewGame') state.phase = 'game';
@@ -1046,7 +1074,10 @@
           if (p) {
             delete state.players[msg.playerId]; delete state.playerLastSeen[msg.playerId];
             if (state.phase === 'lobby') { appendLobbyChat('Hệ thống', `${p.name} đã rời phòng.`, true); renderLobby(); }
-            else renderGamePlayers();
+            else {
+              renderGamePlayers();
+              if (state.isHost && state.phase === 'game' && msg.playerId === state.currentDrawerId) hostEndTurn();
+            }
             if (state.isHost) sendNet('room_sync', { hostId: state.hostId, settings: state.settings, players: state.players, phase: state.phase });
           }
           break;
@@ -1367,7 +1398,7 @@
       clearAllTimers();
       state.phase = 'game'; state.currentRound = round; state.turnIdx = tIdx;
       state.currentDrawerId = drawerId; state.guessedMap = {}; state.revealedIndices = [];
-      state.turnEnded = false; state.currentWord = ''; state.turnReactCount = 0; state.lastReactAt = 0; state.remoteInteractGuard = {}; state.undoStack = []; state.remoteUndoStack = []; state.remoteStrokeLastPt = {}; if (typeof updateReactUi === 'function') updateReactUi(); state.remoteStrokePrevMid = {}; state.remoteStrokeSeq = {};
+      state.turnEnded = false; state.currentWord = ''; state.turnEnded = false; state.turnReactCount = 0; state.lastReactAt = 0; state.remoteInteractGuard = {}; state.undoStack = []; state.remoteUndoStack = []; state.remoteStrokeLastPt = {}; if (typeof updateReactUi === 'function') updateReactUi(); state.remoteStrokePrevMid = {}; state.remoteStrokeSeq = {};
       clearDrawCanvas(false);
 
       $('gameRoundText').textContent = `VÒNG ${round} / ${state.settings.rounds}`;
@@ -1778,6 +1809,7 @@
 
     function renderGamePlayers() {
       const list = Object.values(state.players).sort((a, b) => b.score - a.score);
+      const cntEl = $('gamePlayerCount'); if (cntEl) cntEl.textContent = String(list.length);
       const box = $('gamePlayerList'); box.innerHTML = '';
       list.forEach((p, idx) => {
         const isDraw = p.id === state.currentDrawerId;
@@ -1964,7 +1996,8 @@
       };
 
       const stack = [[sx, sy]];
-      while (stack.length) {
+      let iter = 0, maxIter = w * h;
+      while (stack.length && iter++ < maxIter) {
         let [x, y] = stack.pop();
         let lx = x;
         while (lx >= 0 && match(lx, y)) lx--;
@@ -1998,7 +2031,6 @@
         if (rawPts.length === 0) return;
         const sid = msg.sid;
         if (sid && state.remoteStrokeLastPt[sid]) {
-          // Stitch continuously from previous batch's last point & midpoint (eliminates đứt nét!)
           let p0 = state.remoteStrokePrevMid[sid] || state.remoteStrokeLastPt[sid];
           let p1 = state.remoteStrokeLastPt[sid];
           dctx.strokeStyle = msg.color; dctx.fillStyle = msg.color; dctx.lineWidth = msg.size;
@@ -2019,10 +2051,13 @@
           state.remoteStrokeLastPt[sid] = p1;
           if (msg.end) { delete state.remoteStrokeLastPt[sid]; delete state.remoteStrokePrevMid[sid]; }
         } else {
+          // Self-contained anchor fallback so even reordered/late packets never break a stroke!
           drawSmoothPolyline(dctx, rawPts, msg.color, msg.size);
           if (sid && !msg.end) {
-            state.remoteStrokeLastPt[sid] = rawPts[rawPts.length - 1];
-            state.remoteStrokePrevMid[sid] = rawPts[rawPts.length - 1];
+            const last = rawPts[rawPts.length - 1];
+            const prev = rawPts.length >= 2 ? rawPts[rawPts.length - 2] : last;
+            state.remoteStrokeLastPt[sid] = last;
+            state.remoteStrokePrevMid[sid] = { x: (prev.x + last.x) * 0.5, y: (prev.y + last.y) * 0.5 };
           }
         }
       } else if (msg.tool === 'spray') {
@@ -2045,6 +2080,10 @@
       if (state.netBatchPts.length === 0 && !isEnd) return;
       const col = state.tool === 'eraser' ? '#ffffff' : state.color;
       const flat = [];
+      // Prepend previous anchor point so every batch connects seamlessly even under packet jitter
+      if (state.tool !== 'spray' && state.lastSentPt && state.netBatchPts.length > 0) {
+        flat.push(Math.round(state.lastSentPt.x), Math.round(state.lastSentPt.y));
+      }
       for (let i = 0; i < state.netBatchPts.length; i++) {
         flat.push(Math.round(state.netBatchPts[i].x), Math.round(state.netBatchPts[i].y));
       }
@@ -2063,6 +2102,8 @@
           p: flat,
           end: isEnd ? 1 : 0
         });
+        const tail = state.netBatchPts[state.netBatchPts.length - 1];
+        if (tail) state.lastSentPt = tail;
       }
       state.netBatchPts = [];
     }
@@ -2074,7 +2115,8 @@
       const p1 = state.pts[n - 1];
       const dist = Math.hypot(x - p1.x, y - p1.y);
       if (dist < 1.2) return;
-      const mid0x = (p0.x + p1.x) * 0.5, mid0y = (p0.y + p1.y) * 0.5;
+      const mid0x = n === 1 ? p1.x : (p0.x + p1.x) * 0.5;
+      const mid0y = n === 1 ? p1.y : (p0.y + p1.y) * 0.5;
       const mid1x = (p1.x + x) * 0.5, mid1y = (p1.y + y) * 0.5;
       dctx.strokeStyle = col; dctx.lineWidth = state.size; dctx.lineCap = 'round'; dctx.lineJoin = 'round';
       dctx.beginPath(); dctx.moveTo(mid0x, mid0y); dctx.quadraticCurveTo(p1.x, p1.y, mid1x, mid1y); dctx.stroke();
@@ -2106,6 +2148,7 @@
       state.netBatchSeq = 0;
       state.pts = [{ x, y }];
       state.netBatchPts = [];
+      state.lastSentPt = { x, y };
 
       if (['line', 'rect', 'circle'].includes(state.tool)) {
         state.snapshotBeforeShape = dctx.getImageData(0, 0, drawCanvas.width, drawCanvas.height);
@@ -2186,6 +2229,7 @@
       state.snapshotBeforeShape = null;
       state.pts = [];
       state.netBatchPts = [];
+      state.lastSentPt = null;
     }
 
     drawCanvas.addEventListener('pointerdown', onDrawDown);
