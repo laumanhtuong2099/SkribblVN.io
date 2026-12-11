@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SKRIBBL VN! v1.7 — Christmas Edition 🎄❄️ Vẽ Tranh Đoán Chữ</title>
+  <title>SKRIBBL VN! v1.7.1 — Christmas Edition 🎄❄️ Vẽ Tranh Đoán Chữ</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
@@ -91,7 +91,7 @@
         </div>
         <div class="truncate">
           <h1 class="text-base sm:text-lg font-black tracking-tight bg-gradient-to-r from-rose-300 via-amber-200 to-emerald-300 bg-clip-text text-transparent leading-tight">
-            SKRIBBL VN! <span class="text-[10px] font-black text-[#06130f] bg-gradient-to-r from-amber-300 via-rose-300 to-emerald-300 px-2 py-0.5 rounded-md shadow">v1.7 🎄</span>
+            SKRIBBL VN! <span class="text-[10px] font-black text-[#06130f] bg-gradient-to-r from-amber-300 via-rose-300 to-emerald-300 px-2 py-0.5 rounded-md shadow">v1.7.1 🎄</span>
           </h1>
           <p class="text-[11px] text-emerald-200/75 truncate">Christmas Edition ❄️ • 1000 Từ Vựng • Nét Vẽ Siêu Mượt</p>
         </div>
@@ -131,27 +131,30 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch max-w-6xl w-full mx-auto">
         <!-- Left: Avatar Studio Card -->
         <div class="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4 border border-sky-400/20">
-          <div class="flex items-center justify-between">
-            <h3 class="text-lg font-black text-white flex items-center gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
               <span class="w-7 h-7 rounded-lg bg-sky-500/20 flex items-center justify-center text-sm">✏️</span>
               Họa Sĩ Của Bạn
             </h3>
-            <button id="btnRandAv" type="button" class="px-3 py-1.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/30 text-xs font-bold text-amber-300 transition">🎲 Ngẫu nhiên</button>
+            <div class="flex items-center gap-1.5">
+              <button id="btnAvModePreset" type="button" class="px-2.5 py-1 rounded-xl bg-sky-400 text-[#060813] text-[11px] font-black">🎭 Có Sẵn</button>
+              <button id="btnAvModeDraw" type="button" class="px-2.5 py-1 rounded-xl bg-white/10 text-slate-200 text-[11px] font-bold">🎨 Tự Vẽ</button>
+              <button id="btnRandAv" type="button" class="px-2.5 py-1 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/30 text-[11px] font-bold text-amber-300">🎲</button>
+            </div>
           </div>
 
-          <div class="flex items-center gap-4 bg-gradient-to-br from-[#0d132b] to-[#171c3d] border border-white/10 rounded-2xl p-4 shadow-inner">
+          <div class="flex items-center gap-4 bg-gradient-to-br from-[#0d132b] to-[#171c3d] border border-white/10 rounded-2xl p-3.5 shadow-inner">
             <div class="relative shrink-0">
-              <div class="absolute inset-0 rounded-2xl bg-sky-400/20 blur-md"></div>
-              <canvas id="homeAvCanvas" width="96" height="96" class="relative w-24 h-24 rounded-2xl bg-[#131936] border border-white/15"></canvas>
+              <canvas id="homeAvCanvas" width="96" height="96" class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#131936] border border-white/15"></canvas>
             </div>
-            <div class="flex-1 min-w-0 space-y-2">
+            <div class="flex-1 min-w-0 space-y-1.5">
               <label for="inputName" class="block text-[11px] font-bold uppercase tracking-wider text-sky-300">Tên hiển thị</label>
               <input id="inputName" type="text" maxlength="16" placeholder="VD: Picasso Việt Nam"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-[#090d1e]/90 border border-white/15 text-sm text-white font-bold focus:outline-none focus:border-sky-400 transition" />
+                class="w-full px-3.5 py-2 rounded-xl bg-[#090d1e]/90 border border-white/15 text-sm text-white font-bold focus:outline-none focus:border-sky-400 transition" />
             </div>
           </div>
 
-          <div class="space-y-3 text-xs">
+          <div id="avPresetPane" class="space-y-3 text-xs">
             <div class="flex items-center justify-between gap-2 bg-[#090d1e]/50 p-2.5 rounded-xl border border-white/5">
               <span class="font-bold text-slate-300">Màu nhân vật:</span>
               <div class="flex items-center gap-1.5 flex-wrap">
@@ -194,6 +197,38 @@
             </div>
           </div>
 
+          <!-- Custom Freehand Avatar Drawing Pane -->
+          <div id="avDrawPane" class="hidden space-y-2 text-xs">
+            <div class="flex items-center gap-3">
+              <canvas id="avDrawCanvas" width="256" height="256" class="w-28 h-28 rounded-2xl border-2 border-sky-400/50 bg-white cursor-crosshair touch-none shrink-0 shadow-inner"></canvas>
+              <div class="flex-1 space-y-1.5 min-w-0">
+                <div class="flex items-center gap-1 flex-wrap">
+                  <button id="avToolBrush" type="button" class="px-2 py-1 rounded-lg bg-sky-400 text-[#060813] font-black">Cọ</button>
+                  <button id="avToolEraser" type="button" class="px-2 py-1 rounded-lg bg-white/10 text-white font-bold">Tẩy</button>
+                  <button id="avToolBucket" type="button" class="px-2 py-1 rounded-lg bg-white/10 text-white font-bold">Đổ nền</button>
+                  <button id="btnClearAvDraw" type="button" class="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold">Xóa</button>
+                </div>
+                <div class="flex items-center gap-1.5 bg-[#090d1e]/60 px-2 py-1 rounded-lg border border-white/10">
+                  <span class="text-[10px] font-bold text-slate-300 shrink-0">Cỡ:</span>
+                  <input id="avBrushSize" type="range" min="2" max="28" value="8" class="flex-1 min-w-0 accent-sky-400" />
+                  <span id="avBrushSizeVal" class="text-[10px] font-black text-sky-300 w-5 text-right">8</span>
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap" id="avDrawPalette">
+                  <button data-avcol="#0f172a" type="button" class="w-4 h-4 rounded-full bg-[#0f172a] border border-white/50"></button>
+                  <button data-avcol="#ef4444" type="button" class="w-4 h-4 rounded-full bg-[#ef4444] border border-white/50"></button>
+                  <button data-avcol="#f59e0b" type="button" class="w-4 h-4 rounded-full bg-[#f59e0b] border border-white/50"></button>
+                  <button data-avcol="#22c55e" type="button" class="w-4 h-4 rounded-full bg-[#22c55e] border border-white/50"></button>
+                  <button data-avcol="#38bdf8" type="button" class="w-4 h-4 rounded-full bg-[#38bdf8] border border-white/50"></button>
+                  <button data-avcol="#ec4899" type="button" class="w-4 h-4 rounded-full bg-[#ec4899] border border-white/50"></button>
+                  <input id="avDrawColor" type="color" value="#0f172a" class="w-5 h-5" />
+                  <label class="flex items-center gap-1 text-[10px] font-bold text-sky-300 cursor-pointer ml-auto">
+                    <input id="chkAvSym" type="checkbox" class="accent-sky-400" /> Đối xứng
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div class="rounded-2xl bg-gradient-to-r from-indigo-500/10 to-sky-500/10 border border-indigo-400/20 p-3 text-xs text-slate-300 leading-relaxed">
             💡 <strong class="text-white">Mẹo:</strong> Gõ đáp án không cần dấu tiếng Việt cũng tính đúng, gõ gần đúng sẽ hiện gợi ý <span class="text-amber-300 font-bold">Gần đúng!</span>
           </div>
@@ -201,7 +236,7 @@
 
         <!-- Right: Create Room + Public Online Rooms -->
         <div class="lg:col-span-7 flex flex-col gap-4 justify-between">
-          <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col gap-4 border border-pink-400/20">
+          <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col gap-3.5 border border-pink-400/20">
             <div class="flex items-center justify-between">
               <h3 class="text-lg font-black text-white flex items-center gap-2">
                 <span class="w-7 h-7 rounded-lg bg-pink-500/20 flex items-center justify-center text-sm">👑</span>
@@ -209,45 +244,9 @@
               </h3>
               <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-bold border border-emerald-500/30">Online • Tối đa 12 người</span>
             </div>
-
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <div>
-                <label for="selRounds" class="block text-[11px] font-bold text-slate-400 mb-1">Số Vòng</label>
-                <select id="selRounds" class="w-full px-3 py-2 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-bold text-white">
-                  <option value="2">2 Vòng</option>
-                  <option value="3" selected>3 Vòng</option>
-                  <option value="5">5 Vòng</option>
-                </select>
-              </div>
-              <div>
-                <label for="selDrawTime" class="block text-[11px] font-bold text-slate-400 mb-1">Thời Gian Vẽ</label>
-                <select id="selDrawTime" class="w-full px-3 py-2 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-bold text-white">
-                  <option value="45">45 giây</option>
-                  <option value="60" selected>60 giây</option>
-                  <option value="80">80 giây</option>
-                  <option value="100">100 giây</option>
-                </select>
-              </div>
-              <div>
-                <label for="selLang" class="block text-[11px] font-bold text-slate-400 mb-1">Bộ Từ Vựng</label>
-                <select id="selLang" class="w-full px-3 py-2 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-bold text-white">
-                  <option value="vi" selected>🇻🇳 Tiếng Việt</option>
-                  <option value="en">🇬🇧 English</option>
-                  <option value="mix">🌍 Việt + Anh</option>
-                </select>
-              </div>
-              <div>
-                <label for="selHints" class="block text-[11px] font-bold text-slate-400 mb-1">Gợi Ý Chữ</label>
-                <select id="selHints" class="w-full px-3 py-2 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-bold text-white">
-                  <option value="2" selected>Mở 2 chữ</option>
-                  <option value="3">Mở 3 chữ</option>
-                  <option value="0">Tắt gợi ý</option>
-                </select>
-              </div>
-            </div>
-
-            <button id="btnCreateRoom" type="button" class="neon-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#38bdf8] via-[#818cf8] to-[#f472b6] text-[#060813] font-black text-base shadow-xl shadow-indigo-500/25">
-              🚀 Tạo Phòng & Mở Online Ngay
+            <p class="text-xs text-slate-300">Tạo phòng nhanh rồi vào sảnh để Chủ phòng tùy chỉnh số vòng, thời gian vẽ, bộ từ &amp; thêm Bot!</p>
+            <button id="btnCreateRoom" type="button" class="neon-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-400 via-amber-300 to-emerald-400 text-[#060813] font-black text-base shadow-xl">
+              🚀 Tạo Phòng &amp; Vào Sảnh Ngay
             </button>
           </div>
 
@@ -304,6 +303,48 @@
               <span class="text-xs text-slate-400">Tối thiểu 2 người (hoặc 1 người + 1 Bot)</span>
             </div>
             <div id="lobbyPlayerGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5"></div>
+          </div>
+
+          <div id="hostRoomSettingsBox" class="hidden glass-card rounded-3xl p-5 flex flex-col gap-3 border border-amber-300/20">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-white">⚙️ Cài Đặt Phòng (Chỉ Chủ Phòng)</h3>
+              <span class="text-[11px] text-emerald-300 font-bold">Đồng bộ tự động</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div>
+                <label for="selRounds" class="block text-[11px] font-bold text-slate-400 mb-1">Số Vòng</label>
+                <select id="selRounds" class="w-full px-3 py-2 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-bold text-white">
+                  <option value="2">2 Vòng</option>
+                  <option value="3" selected>3 Vòng</option>
+                  <option value="5">5 Vòng</option>
+                </select>
+              </div>
+              <div>
+                <label for="selDrawTime" class="block text-[11px] font-bold text-slate-400 mb-1">Thời Gian Vẽ</label>
+                <select id="selDrawTime" class="w-full px-3 py-2 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-bold text-white">
+                  <option value="45">45 giây</option>
+                  <option value="60" selected>60 giây</option>
+                  <option value="80">80 giây</option>
+                  <option value="100">100 giây</option>
+                </select>
+              </div>
+              <div>
+                <label for="selLang" class="block text-[11px] font-bold text-slate-400 mb-1">Bộ Từ Vựng</label>
+                <select id="selLang" class="w-full px-3 py-2 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-bold text-white">
+                  <option value="vi" selected>🇻🇳 Tiếng Việt</option>
+                  <option value="en">🇬🇧 English</option>
+                  <option value="mix">🌍 Việt + Anh</option>
+                </select>
+              </div>
+              <div>
+                <label for="selHints" class="block text-[11px] font-bold text-slate-400 mb-1">Gợi Ý Chữ</label>
+                <select id="selHints" class="w-full px-3 py-2 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-bold text-white">
+                  <option value="2" selected>Mở 2 chữ</option>
+                  <option value="3">Mở 3 chữ</option>
+                  <option value="0">Tắt gợi ý</option>
+                </select>
+              </div>
+            </div>
           </div>
 
           <div id="hostCustomWordsBox" class="hidden glass-card rounded-3xl p-5 flex flex-col gap-2.5">
@@ -536,7 +577,7 @@
     const AV_COLORS = ['#38bdf8', '#f472b6', '#a78bfa', '#34d399', '#fbbf24', '#fb7185', '#60a5fa', '#f97316', '#2dd4bf', '#e879f9', '#facc15', '#4ade80'];
     const BOT_NAMES = ['Bot Picasso', 'Bot Mèo Nguệch', 'Bot Nét Mượt', 'Bot Tay Run', 'Bot Thần Bút', 'Bot Bút Chì', 'Bot Tẩy Trắng', 'Bot Cọ Lông', 'Bot Vẽ Bậy', 'Bot Họa Sĩ', 'Bot Sơn Dầu'];
     const MQTT_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
-    const TOPIC_PREFIX = 'skribbl_vn_v17';
+    const TOPIC_PREFIX = 'skribbl_vn_v171';
     const DIR_TOPIC = `${TOPIC_PREFIX}/lobby_directory`;
 
     function getPersistentId() {
@@ -628,7 +669,9 @@
     // Zero audio mode (silent)
 
     // ==================== AVATAR RENDERER & HOME STUDIO ====================
+    const customAvImgCache = {};
     function getAvatarDataUrl(av) {
+      if (av && av.customImg) return av.customImg;
       const key = `${av.color}|${av.eyes}|${av.mouth}|${av.hat}`;
       if (state.avatarCache[key]) return state.avatarCache[key];
       const c = document.createElement('canvas'); c.width = 64; c.height = 64;
@@ -641,8 +684,15 @@
     function drawAvatar(canvas, av) {
       if (!canvas) return;
       const ctx = canvas.getContext('2d'); const w = canvas.width, h = canvas.height;
-      const cx = w / 2, cy = h / 2 + 4, r = Math.min(w, h) * 0.34;
       ctx.clearRect(0, 0, w, h);
+      if (av && av.customImg) {
+        let im = customAvImgCache[av.customImg];
+        if (im && im.complete) { ctx.drawImage(im, 0, 0, w, h); return; }
+        if (!im) { im = new Image(); customAvImgCache[av.customImg] = im; im.src = av.customImg; }
+        im.addEventListener('load', () => { try { ctx.drawImage(im, 0, 0, w, h); } catch (_) {} }, { once: true });
+        return;
+      }
+      const cx = w / 2, cy = h / 2 + 4, r = Math.min(w, h) * 0.34;
 
       ctx.fillStyle = av?.color || '#38bdf8';
       ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
@@ -731,18 +781,114 @@
     $('selAvEyes').addEventListener('change', (e) => { state.myAv.eyes = e.target.value; drawAvatar($('homeAvCanvas'), state.myAv); });
     $('selAvMouth').addEventListener('change', (e) => { state.myAv.mouth = e.target.value; drawAvatar($('homeAvCanvas'), state.myAv); });
     $('selAvHat').addEventListener('change', (e) => { state.myAv.hat = e.target.value; drawAvatar($('homeAvCanvas'), state.myAv); });
-    $('btnRandAv').addEventListener('click', () => { const eyes = ['cute', 'cool', 'derpy', 'wink', 'star']; const mouths = ['smile', 'open', 'cat', 'smirk']; const hats = ['santa', 'reindeer', 'beret', 'crown', 'cat', 'halo', 'none'];
+    $('btnRandAv').addEventListener('click', () => {
+      const eyes = ['cute', 'cool', 'derpy', 'wink', 'star'];
+      const mouths = ['smile', 'open', 'cat', 'smirk'];
+      const hats = ['santa', 'reindeer', 'beret', 'crown', 'cat', 'halo', 'none'];
       state.myAv = {
         color: AV_COLORS[Math.floor(Math.random() * AV_COLORS.length)],
-        eyes: eyes[Math.floor(Math.random() * eyes.length)], mouth: mouths[Math.floor(Math.random() * mouths.length)], hat: hats[Math.floor(Math.random() * hats.length)]
+        eyes: eyes[Math.floor(Math.random() * eyes.length)],
+        mouth: mouths[Math.floor(Math.random() * mouths.length)],
+        hat: hats[Math.floor(Math.random() * hats.length)],
+        customImg: ''
       };
+      setAvMode('preset');
       initHomeStudio();
     });
+
+    // Freehand Avatar Drawing Studio
+    const avDrawC = $('avDrawCanvas');
+    const avDctx = avDrawC.getContext('2d');
+    avDctx.fillStyle = '#ffffff'; avDctx.fillRect(0, 0, 256, 256);
+    let avTool = 'brush', avCol = '#0f172a', avSize = 8, avPainting = false, avLp = null, avMid = null;
+
+    function setAvMode(mode) {
+      const isDraw = mode === 'draw';
+      $('avPresetPane').classList.toggle('hidden', isDraw);
+      $('avDrawPane').classList.toggle('hidden', !isDraw);
+      $('btnAvModePreset').className = !isDraw ? 'px-2.5 py-1 rounded-xl bg-sky-400 text-[#060813] text-[11px] font-black' : 'px-2.5 py-1 rounded-xl bg-white/10 text-slate-200 text-[11px] font-bold';
+      $('btnAvModeDraw').className = isDraw ? 'px-2.5 py-1 rounded-xl bg-sky-400 text-[#060813] text-[11px] font-black' : 'px-2.5 py-1 rounded-xl bg-white/10 text-slate-200 text-[11px] font-bold';
+      if (!isDraw) {
+        state.myAv.customImg = '';
+        drawAvatar($('homeAvCanvas'), state.myAv);
+      } else {
+        commitCustomAv();
+      }
+    }
+
+    function commitCustomAv() {
+      try {
+        const tmp = document.createElement('canvas'); tmp.width = 128; tmp.height = 128;
+        const tctx = tmp.getContext('2d'); tctx.imageSmoothingEnabled = true; tctx.imageSmoothingQuality = 'high';
+        tctx.drawImage(avDrawC, 0, 0, 128, 128);
+        const webp = tmp.toDataURL('image/webp', 0.72);
+        state.myAv.customImg = webp.startsWith('data:image/webp') ? webp : tmp.toDataURL('image/jpeg', 0.75);
+        drawAvatar($('homeAvCanvas'), state.myAv);
+      } catch (_) {}
+    }
+
+    $('btnAvModePreset').addEventListener('click', () => setAvMode('preset'));
+    $('btnAvModeDraw').addEventListener('click', () => setAvMode('draw'));
+
+    const setAvTool = (t) => {
+      avTool = t;
+      ['avToolBrush', 'avToolEraser', 'avToolBucket'].forEach(id => {
+        const active = (id === 'avToolBrush' && t === 'brush') || (id === 'avToolEraser' && t === 'eraser') || (id === 'avToolBucket' && t === 'bucket');
+        $(id).className = active ? 'px-2 py-1 rounded-lg bg-sky-400 text-[#060813] font-black' : 'px-2 py-1 rounded-lg bg-white/10 text-white font-bold';
+      });
+    };
+    $('avToolBrush').addEventListener('click', () => setAvTool('brush'));
+    $('avToolEraser').addEventListener('click', () => setAvTool('eraser'));
+    $('avToolBucket').addEventListener('click', () => setAvTool('bucket'));
+    $('avBrushSize').addEventListener('input', (e) => { avSize = parseInt(e.target.value, 10) || 8; $('avBrushSizeVal').textContent = String(avSize); });
+    $('avDrawColor').addEventListener('input', (e) => { avCol = e.target.value; setAvTool('brush'); });
+    document.querySelectorAll('#avDrawPalette [data-avcol]').forEach(b => b.addEventListener('click', () => {
+      avCol = b.getAttribute('data-avcol'); $('avDrawColor').value = avCol; setAvTool('brush');
+    }));
+    $('btnClearAvDraw').addEventListener('click', () => { avDctx.fillStyle = '#ffffff'; avDctx.fillRect(0, 0, 256, 256); commitCustomAv(); });
+
+    const getAvPos = (e) => {
+      const r = avDrawC.getBoundingClientRect();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX, cy = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: ((cx - r.left) / r.width) * 256, y: ((cy - r.top) / r.height) * 256 };
+    };
+    const paintAvSmooth = (np) => {
+      if (avTool === 'bucket') { avDctx.fillStyle = avCol; avDctx.fillRect(0, 0, 256, 256); commitCustomAv(); return; }
+      avDctx.strokeStyle = avTool === 'eraser' ? '#ffffff' : avCol;
+      avDctx.fillStyle = avDctx.strokeStyle;
+      avDctx.lineWidth = avTool === 'eraser' ? Math.max(avSize * 1.4, 10) : avSize;
+      avDctx.lineCap = 'round'; avDctx.lineJoin = 'round';
+      const sym = $('chkAvSym').checked;
+      if (!avLp || !avMid) {
+        avDctx.beginPath(); avDctx.arc(np.x, np.y, avDctx.lineWidth * 0.5, 0, Math.PI * 2); avDctx.fill();
+        if (sym) { avDctx.beginPath(); avDctx.arc(256 - np.x, np.y, avDctx.lineWidth * 0.5, 0, Math.PI * 2); avDctx.fill(); }
+        avLp = np; avMid = np;
+      } else {
+        const mid = { x: (avLp.x + np.x) * 0.5, y: (avLp.y + np.y) * 0.5 };
+        avDctx.beginPath(); avDctx.moveTo(avMid.x, avMid.y); avDctx.quadraticCurveTo(avLp.x, avLp.y, mid.x, mid.y); avDctx.stroke();
+        if (sym) {
+          avDctx.beginPath(); avDctx.moveTo(256 - avMid.x, avMid.y); avDctx.quadraticCurveTo(256 - avLp.x, avLp.y, 256 - mid.x, mid.y); avDctx.stroke();
+        }
+        avLp = np; avMid = mid;
+      }
+    };
+    avDrawC.addEventListener('mousedown', (e) => { avPainting = true; avLp = null; avMid = null; paintAvSmooth(getAvPos(e)); });
+    window.addEventListener('mousemove', (e) => { if (avPainting) paintAvSmooth(getAvPos(e)); });
+    window.addEventListener('mouseup', () => { if (avPainting) { avPainting = false; avLp = null; avMid = null; commitCustomAv(); } });
+    avDrawC.addEventListener('touchstart', (e) => { e.preventDefault(); avPainting = true; avLp = null; avMid = null; paintAvSmooth(getAvPos(e)); }, { passive: false });
+    avDrawC.addEventListener('touchmove', (e) => { e.preventDefault(); if (avPainting) paintAvSmooth(getAvPos(e)); }, { passive: false });
+    avDrawC.addEventListener('touchend', () => { if (avPainting) { avPainting = false; avLp = null; avMid = null; commitCustomAv(); } });
 
     try {
       const sn = localStorage.getItem('skribbl_vn_name'); const sa = localStorage.getItem('skribbl_vn_av');
       if (sn) $('inputName').value = sn; if (sa) state.myAv = { ...state.myAv, ...JSON.parse(sa) };
     } catch (_) {}
+    if (state.myAv.customImg) {
+      const im = new Image();
+      im.onload = () => { avDctx.drawImage(im, 0, 0, 256, 256); };
+      im.src = state.myAv.customImg;
+      setAvMode('draw');
+    }
     initHomeStudio();
 
     function stripAccents(str) {
@@ -1005,10 +1151,10 @@
       let code = ''; for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
       state.roomCode = code; state.isHost = true; state.hostId = state.myId;
       state.settings = {
-        rounds: parseInt($('selRounds').value, 10) || 3,
-        drawTime: parseInt($('selDrawTime').value, 10) || 60,
-        lang: $('selLang').value || 'vi',
-        hints: parseInt($('selHints').value, 10) || 2,
+        rounds: 3,
+        drawTime: 60,
+        lang: 'vi',
+        hints: 2,
         onlyCustomWords: false, customWords: []
       };
       state.players = { [state.myId]: makePlayerObj() };
@@ -1103,9 +1249,30 @@
 
       $('btnAddBot').classList.toggle('hidden', !state.isHost);
       $('btnStartGame').classList.toggle('hidden', !state.isHost);
+      $('hostRoomSettingsBox').classList.toggle('hidden', !state.isHost);
       $('hostCustomWordsBox').classList.toggle('hidden', !state.isHost);
+      if (state.isHost) {
+        $('selRounds').value = String(state.settings.rounds || 3);
+        $('selDrawTime').value = String(state.settings.drawTime || 60);
+        $('selLang').value = state.settings.lang || 'vi';
+        $('selHints').value = String(state.settings.hints ?? 2);
+      }
       $('btnStartGame').disabled = list.length < 2;
     }
+
+    ['selRounds', 'selDrawTime', 'selLang', 'selHints'].forEach(id => {
+      $(id).addEventListener('change', () => {
+        if (!state.isHost) return;
+        state.settings.rounds = parseInt($('selRounds').value, 10) || 3;
+        state.settings.drawTime = parseInt($('selDrawTime').value, 10) || 60;
+        state.settings.lang = $('selLang').value || 'vi';
+        const hVal = parseInt($('selHints').value, 10);
+        state.settings.hints = Number.isNaN(hVal) ? 2 : hVal;
+        renderLobby();
+        advertiseRoom(false);
+        sendNet('room_sync', { hostId: state.hostId, settings: state.settings, players: state.players, phase: state.phase });
+      });
+    });
 
     $('btnCopyCode').addEventListener('click', () => { if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(state.roomCode).then(() => showToast(`Đã copy mã ${state.roomCode}!`, 'success')).catch(() => {});
