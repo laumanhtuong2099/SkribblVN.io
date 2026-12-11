@@ -9,7 +9,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>SKRIBBL VN! v1.6.7 — Christmas Edition 🎄❄️ Lớp Học 3D</title>
+  <title>SKRIBBL VN! v1.6.7.1 — Christmas Edition 🎄❄️ Lớp Học 3D</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -32,10 +32,14 @@
       overflow-x: hidden;
     }
     .glass-card {
-      background: linear-gradient(145deg, rgba(13, 34, 29, 0.84), rgba(24, 15, 26, 0.86));
-      backdrop-filter: blur(20px);
+      background: linear-gradient(145deg, rgba(13, 34, 29, 0.86), rgba(24, 15, 26, 0.88));
+      backdrop-filter: blur(12px);
       border: 1px solid rgba(254, 240, 138, 0.20);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 20px 50px rgba(0, 0, 0, 0.55);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 16px 40px rgba(0, 0, 0, 0.5);
+    }
+    #viewGame .glass-card {
+      backdrop-filter: none;
+      background: rgba(12, 24, 22, 0.94);
     }
     .xmas-lights {
       display: flex; justify-content: space-around; align-items: center;
@@ -139,7 +143,7 @@
         </div>
         <div class="truncate">
           <h1 class="text-base sm:text-lg font-black tracking-tight bg-gradient-to-r from-rose-300 via-amber-200 to-emerald-300 bg-clip-text text-transparent leading-tight">
-            SKRIBBL VN! <span class="text-[10px] font-black text-[#06130f] bg-gradient-to-r from-amber-300 via-rose-300 to-emerald-300 px-2 py-0.5 rounded-md shadow">v1.6.7 🎄</span>
+            SKRIBBL VN! <span class="text-[10px] font-black text-[#06130f] bg-gradient-to-r from-amber-300 via-rose-300 to-emerald-300 px-2 py-0.5 rounded-md shadow">v1.6.7.1 🎄</span>
           </h1>
           <p class="text-[11px] text-emerald-100/80 truncate">Giáng Sinh 3D ❄️ • Lớp Học Tuyết Rơi • Soundtrack Ngẫu Nhiên • Bục Vinh Quang</p>
         </div>
@@ -561,7 +565,7 @@
             </div>
 
             <!-- Word Choice Overlay -->
-            <div id="wordPickOverlay" class="hidden absolute inset-0 bg-[#090d1e]/92 backdrop-blur-md flex flex-col items-center justify-center p-5 text-center gap-4 z-20">
+            <div id="wordPickOverlay" class="hidden absolute inset-0 bg-[#090d1e]/95 flex flex-col items-center justify-center p-5 text-center gap-4 z-20">
               <span class="px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 text-xs font-black">🎨 ĐẾN LƯỢT BẠN VẼ!</span>
               <h3 class="text-xl sm:text-2xl font-black text-white">Chọn 1 từ khóa để vẽ:</h3>
               <div id="wordChoicesRow" class="flex flex-wrap items-center justify-center gap-3"></div>
@@ -569,13 +573,13 @@
             </div>
 
             <!-- Waiting Overlay -->
-            <div id="waitingPickOverlay" class="hidden absolute inset-0 bg-[#090d1e]/88 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center gap-2 z-20">
+            <div id="waitingPickOverlay" class="hidden absolute inset-0 bg-[#090d1e]/94 flex flex-col items-center justify-center p-5 text-center gap-2 z-20">
               <div class="text-4xl animate-bounce">✏️</div>
               <h3 id="waitingPickText" class="text-lg font-black text-white">Đang chọn từ khóa...</h3>
             </div>
 
             <!-- Turn End Overlay -->
-            <div id="turnEndOverlay" class="hidden absolute inset-0 bg-[#090d1e]/92 backdrop-blur-md flex flex-col items-center justify-center p-5 text-center gap-3 z-20">
+            <div id="turnEndOverlay" class="hidden absolute inset-0 bg-[#090d1e]/95 flex flex-col items-center justify-center p-5 text-center gap-3 z-20">
               <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Hết lượt!</span>
               <div class="text-sm text-slate-300">Từ khóa bí mật là:</div>
               <div id="turnEndWord" class="text-2xl sm:text-3xl font-black text-emerald-400 tracking-wide">---</div>
@@ -614,12 +618,13 @@
             </div>
           </div>
 
-          <div id="viewerReactBar" class="hidden glass-card rounded-2xl p-2.5 flex items-center justify-center gap-2.5">
+          <div id="viewerReactBar" class="hidden glass-card rounded-2xl p-2.5 flex flex-wrap items-center justify-center gap-2">
             <span class="text-xs font-bold text-slate-400">Thả cảm xúc:</span>
             <button data-react="👍" type="button" class="react-btn px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/30 text-sm font-bold text-emerald-200 transition">👍 Đẹp</button>
             <button data-react="😂" type="button" class="react-btn px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/30 text-sm font-bold text-amber-200 transition">😂 Lầy</button>
             <button data-react="💩" type="button" title="Cục cức" class="react-btn px-3.5 py-1.5 rounded-xl bg-amber-800/35 hover:bg-amber-700/55 border border-amber-500/30 text-base font-bold transition">💩</button>
             <button data-react="👎" type="button" class="react-btn px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-sm font-bold text-rose-200 transition">👎 Hơi ố</button>
+            <span id="reactQuotaBadge" class="text-[11px] font-black px-2 py-0.5 rounded-lg bg-white/10 text-sky-300">5/5</span>
           </div>
         </div>
 
@@ -735,7 +740,7 @@
     const AV_COLORS = ['#38bdf8', '#f472b6', '#a78bfa', '#34d399', '#fbbf24', '#fb7185', '#60a5fa', '#f97316', '#2dd4bf', '#e879f9', '#facc15', '#4ade80'];
     const BOT_NAMES = ['Bot Picasso', 'Bot Mèo Nguệch', 'Bot Nét Mượt', 'Bot Tay Run', 'Bot Thần Bút', 'Bot Bút Chì', 'Bot Tẩy Trắng', 'Bot Cọ Lông', 'Bot Vẽ Bậy', 'Bot Họa Sĩ', 'Bot Sơn Dầu'];
     const MQTT_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
-    const TOPIC_PREFIX = 'skribbl_vn_v167';
+    const TOPIC_PREFIX = 'skribbl_vn_v1671';
     const DIR_TOPIC = `${TOPIC_PREFIX}/lobby_directory`;
 
     function getPersistentId() {
@@ -801,7 +806,7 @@
       netBatchPts: [],
       netFlushTimer: null,
       activeStrokeId: 0,
-      remoteStrokeLastPt: {}, remoteStrokePrevMid: {}, remoteStrokeSeq: {}, netBatchSeq: 0, selectedThrow: 'tomato', lastThrowAt: 0, playerSplats: {}, thrownProps: [], bananaProjectiles: [], balloonProjectiles: [], recessCount: 0, usedMinigames: [], mg: null, podium3d: null, currentTurnReactions: 0, mg3dGroup: null,
+      remoteStrokeLastPt: {}, remoteStrokePrevMid: {}, remoteStrokeSeq: {}, netBatchSeq: 0, selectedThrow: 'tomato', lastThrowAt: 0, turnThrowCount: 0, lastReactAt: 0, turnReactCount: 0, remoteInteractGuard: {}, playerSplats: {}, thrownProps: [], bananaProjectiles: [], balloonProjectiles: [], recessCount: 0, usedMinigames: [], mg: null, podium3d: null, currentTurnReactions: 0, mg3dGroup: null,
       startX: 0, startY: 0, lastX: 0, lastY: 0,
       snapshotBeforeShape: null,
       undoStack: [],
@@ -876,7 +881,7 @@
     }
 
     // ==================== MP3 SOUNDTRACKS (0ms BUFFER CACHE) & RANDOM BGM ====================
-    const BGM_PLAYLIST = ['fallrain', 'jafbgm', 'stvbgm', 'nop', 'mrcm', 'xmas', 'cotb'];
+    const BGM_PLAYLIST = ['fallrain', 'jafbgm', 'stvbgm', 'nop', 'mrcm'];
     const SFX_TRACK_NAMES = ['chuong_reo', 'squish_tomato', 'boom', 'susboom', 'ayooogima', 'shit', 'yeee'];
     const TRACK_VOLUMES = {
       chuong_reo: 0.40,
@@ -1327,9 +1332,20 @@
         pctx.clearRect(0, 0, PAINT_RES, PAINT_RES);
         pctx.drawImage(activeTab === 'face' ? faceCanvasOff : shirtCanvasOff, 0, 0);
       };
+      const compressForNet = (srcCanvas) => {
+        try {
+          const tmp = document.createElement('canvas');
+          tmp.width = 160; tmp.height = 160;
+          const tctx = tmp.getContext('2d');
+          tctx.imageSmoothingEnabled = true; tctx.imageSmoothingQuality = 'high';
+          tctx.drawImage(srcCanvas, 0, 0, 160, 160);
+          const webp = tmp.toDataURL('image/webp', 0.72);
+          return webp.startsWith('data:image/webp') ? webp : tmp.toDataURL('image/jpeg', 0.75);
+        } catch (_) { return srcCanvas.toDataURL('image/png'); }
+      };
       const saveCharData = () => {
-        state.myAv.paintData = faceCanvasOff.toDataURL('image/png');
-        state.myAv.shirtData = shirtCanvasOff.toDataURL('image/png');
+        state.myAv.paintData = compressForNet(faceCanvasOff);
+        state.myAv.shirtData = compressForNet(shirtCanvasOff);
         try { localStorage.setItem('skribbl_vn_av', JSON.stringify(state.myAv)); } catch (_) {}
       };
 
@@ -1529,12 +1545,21 @@
       }
     }
 
+    const avatarImgCache = {};
     function drawAvatar(canvas, av) {
       if (!canvas || !av) return;
       const ctx = canvas.getContext('2d'); const w = canvas.width, h = canvas.height;
       ctx.clearRect(0, 0, w, h);
       if (av.paintData) {
-        const im = new Image(); im.onload = () => { ctx.drawImage(im, 0, 0, w, h); }; im.src = av.paintData; return;
+        let im = avatarImgCache[av.paintData];
+        if (im && im.complete) { ctx.drawImage(im, 0, 0, w, h); return; }
+        if (!im) {
+          im = new Image();
+          avatarImgCache[av.paintData] = im;
+          im.src = av.paintData;
+        }
+        im.addEventListener('load', () => { try { ctx.drawImage(im, 0, 0, w, h); } catch (_) {} }, { once: true });
+        return;
       }
       ctx.fillStyle = av.color || '#38bdf8';
       ctx.beginPath(); ctx.arc(w / 2, h / 2, w * 0.4, 0, Math.PI * 2); ctx.fill();
@@ -1574,7 +1599,7 @@
           const msg = JSON.parse(payload.toString());
           if (msg.action === 'disband' && msg.roomCode) delete state.publicRooms[msg.roomCode];
           else if (msg.roomCode) state.publicRooms[msg.roomCode] = { ...msg, ts: Date.now() };
-          renderPublicRooms();
+          if (state.phase === 'home') renderPublicRooms();
         } catch (_) {}
       });
       setInterval(() => {
@@ -1786,8 +1811,26 @@
           if (!state.isHost) { state.players = msg.players; triggerEndGameWalkout(msg.players); }
           break;
         }
-        case 'react': { spawnCanvasReact(msg.emoji); break; }
-        case 'throw_item': { launchThrowAnim(msg.fromId, msg.toId, msg.kind); break; }
+        case 'react': {
+          const sid = msg.senderId || 'anon';
+          const g = state.remoteInteractGuard[sid] || { lastReact: 0, reacts: 0, lastThrow: 0, throws: 0 };
+          const nowTs = Date.now();
+          if (nowTs - g.lastReact >= 2500 && g.reacts < 5) {
+            g.lastReact = nowTs; g.reacts++; state.remoteInteractGuard[sid] = g;
+            spawnCanvasReact(msg.emoji);
+          }
+          break;
+        }
+        case 'throw_item': {
+          const sid = msg.senderId || msg.fromId || 'anon';
+          const g = state.remoteInteractGuard[sid] || { lastReact: 0, reacts: 0, lastThrow: 0, throws: 0 };
+          const nowTs = Date.now();
+          if (nowTs - g.lastThrow >= 2500 && g.throws < 5) {
+            g.lastThrow = nowTs; g.throws++; state.remoteInteractGuard[sid] = g;
+            launchThrowAnim(msg.fromId, msg.toId, msg.kind);
+          }
+          break;
+        }
         case 'play_again': { if (!state.isHost) resetToLobby(); break; }
       }
     }
@@ -2053,7 +2096,7 @@
       clearAllTimers();
       state.phase = 'game'; state.currentRound = round; state.turnIdx = tIdx;
       state.currentDrawerId = drawerId; state.guessedMap = {}; state.revealedIndices = [];
-      state.currentWord = ''; state.turnRevealed = false; state.currentTurnReactions = 0; state.undoStack = []; state.remoteUndoStack = []; state.remoteStrokeLastPt = {};
+      state.currentWord = ''; state.turnRevealed = false; state.currentTurnReactions = 0; state.turnThrowCount = 0; state.turnReactCount = 0; state.lastThrowAt = 0; state.lastReactAt = 0; state.remoteInteractGuard = {}; state.undoStack = []; state.remoteUndoStack = []; state.remoteStrokeLastPt = {}; if (typeof updateInteractUi === 'function') updateInteractUi();
       clearDrawCanvas(false);
 
       $('gameRoundText').textContent = `VÒNG ${round} / ${state.settings.rounds}`;
@@ -2546,8 +2589,18 @@
         btn.addEventListener('click', () => {
           const targetId = btn.getAttribute('data-throw-target');
           const nowTs = Date.now();
-          if (nowTs - state.lastThrowAt < 900) return;
+          if (state.turnThrowCount >= 5) {
+            showToast('Bạn đã dùng hết 5/5 lượt ném trong lượt vẽ này!', 'warn');
+            return;
+          }
+          const leftMs = 3000 - (nowTs - state.lastThrowAt);
+          if (leftMs > 0) {
+            showToast(`Đợi ${(leftMs / 1000).toFixed(1)}s nữa mới ném tiếp được!`, 'warn');
+            return;
+          }
           state.lastThrowAt = nowTs;
+          state.turnThrowCount++;
+          updateInteractUi();
           const kind = state.selectedThrow || 'tomato';
           launchThrowAnim(state.myId, targetId, kind);
           sendNet('throw_item', { fromId: state.myId, toId: targetId, kind });
@@ -2835,7 +2888,7 @@
       dctx.beginPath(); dctx.moveTo(mid0x, mid0y); dctx.quadraticCurveTo(p1.x, p1.y, mid1x, mid1y); dctx.stroke();
       state.pts.push({ x, y });
       const lastNet = state.netBatchPts.length ? state.netBatchPts[state.netBatchPts.length - 1] : p1;
-      if (Math.hypot(x - lastNet.x, y - lastNet.y) >= 2.2) state.netBatchPts.push({ x, y });
+      if (Math.hypot(x - lastNet.x, y - lastNet.y) >= 3.5) state.netBatchPts.push({ x, y });
       state.lastX = x; state.lastY = y;
     }
 
@@ -2869,13 +2922,13 @@
         drawSprayDots(dctx, [{ x, y }], state.color, state.size);
         state.netBatchPts.push({ x, y });
         if (state.netFlushTimer) clearInterval(state.netFlushTimer);
-        state.netFlushTimer = setInterval(() => flushNetStrokeBatch(false), 55);
+        state.netFlushTimer = setInterval(() => flushNetStrokeBatch(false), 75);
       } else {
         const col = state.tool === 'eraser' ? '#ffffff' : state.color;
         drawSmoothPolyline(dctx, state.pts, col, state.size);
         sendNet('draw_stroke', { tool: 'smooth', sid: state.activeStrokeId, seq: state.netBatchSeq++, color: col, size: state.size, p: [Math.round(x), Math.round(y)], end: 0 });
         if (state.netFlushTimer) clearInterval(state.netFlushTimer);
-        state.netFlushTimer = setInterval(() => flushNetStrokeBatch(false), 55);
+        state.netFlushTimer = setInterval(() => flushNetStrokeBatch(false), 75);
       }
     }
 
@@ -2954,17 +3007,66 @@
       else if (e.key.toLowerCase() === 'g') setTool('fill');
     });
 
+    let interactUiTimer = null;
+    function updateInteractUi() {
+      const reactLeft = Math.max(0, 5 - (state.turnReactCount || 0));
+      const throwLeft = Math.max(0, 5 - (state.turnThrowCount || 0));
+      const nowTs = Date.now();
+      const reactCd = Math.max(0, Math.ceil((3000 - (nowTs - (state.lastReactAt || 0))) / 1000));
+      const throwCd = Math.max(0, Math.ceil((3000 - (nowTs - (state.lastThrowAt || 0))) / 1000));
+
+      const badge = $('reactQuotaBadge');
+      if (badge) {
+        badge.textContent = reactLeft <= 0 ? 'Hết lượt (0/5)' : (reactCd > 0 ? `${reactLeft}/5 • Hồi ${reactCd}s` : `${reactLeft}/5`);
+      }
+      document.querySelectorAll('.react-btn').forEach(b => {
+        const disabled = reactLeft <= 0 || reactCd > 0;
+        b.style.opacity = disabled ? '0.45' : '1';
+      });
+      document.querySelectorAll('[data-throw-target]').forEach(b => {
+        b.style.opacity = (throwLeft <= 0 || throwCd > 0) ? '0.45' : '1';
+      });
+
+      if ((reactCd > 0 || throwCd > 0) && !interactUiTimer) {
+        interactUiTimer = setInterval(() => {
+          const n = Date.now();
+          const rc = 3000 - (n - (state.lastReactAt || 0));
+          const tc = 3000 - (n - (state.lastThrowAt || 0));
+          if (rc <= 0 && tc <= 0) { clearInterval(interactUiTimer); interactUiTimer = null; }
+          updateInteractUi();
+        }, 400);
+      }
+    }
+
     function spawnCanvasReact(emoji) {
       if (emoji === '👍' || emoji === '💩' || emoji === '😂') state.currentTurnReactions = (state.currentTurnReactions || 0) + 1;
       if (emoji === '😂') playTrack('ayooogima', { maxDurationMs: 2000 });
       else if (emoji === '💩') playTrack('shit', {});
-      const layer = $('canvasReactLayer'); const el = document.createElement('div');
+      const layer = $('canvasReactLayer');
+      if (!layer) return;
+      while (layer.childElementCount >= 6) layer.firstElementChild.remove();
+      const el = document.createElement('div');
       el.className = 'float-react'; el.textContent = emoji;
       el.style.left = (20 + Math.random() * 60) + '%'; el.style.bottom = '14px';
       layer.appendChild(el); setTimeout(() => el.remove(), 1450);
     }
     document.querySelectorAll('.react-btn').forEach(btn => btn.addEventListener('click', () => {
-      const em = btn.getAttribute('data-react'); spawnCanvasReact(em); sendNet('react', { emoji: em });
+      if (state.turnReactCount >= 5) {
+        showToast('Bạn đã thả tối đa 5/5 cảm xúc cho người vẽ này!', 'warn');
+        return;
+      }
+      const nowTs = Date.now();
+      const leftMs = 3000 - (nowTs - state.lastReactAt);
+      if (leftMs > 0) {
+        showToast(`Đợi ${(leftMs / 1000).toFixed(1)}s nữa mới thả tiếp được!`, 'warn');
+        return;
+      }
+      state.lastReactAt = nowTs;
+      state.turnReactCount++;
+      updateInteractUi();
+      const em = btn.getAttribute('data-react');
+      spawnCanvasReact(em);
+      sendNet('react', { emoji: em });
     }));
 
     document.querySelectorAll('.throw-pick-btn').forEach(btn => {
@@ -3034,8 +3136,7 @@
         row.insertAdjacentHTML('afterbegin', buildSplatOverlayHtml(kind, '1'));
         if (kind === 'bomb') {
           row.classList.remove('animate-card-shake');
-          void row.offsetWidth;
-          row.classList.add('animate-card-shake');
+          requestAnimationFrame(() => row.classList.add('animate-card-shake'));
         }
       }
       setTimeout(() => {
@@ -3851,7 +3952,7 @@
       let last = 0;
       function tick(now) {
         requestAnimationFrame(tick);
-        if (now - last < 33 || state.isDrawing) return;
+        if (now - last < 40 || state.isDrawing || (state.phase === 'game' && state.classroomMode === 'class')) return;
         last = now;
         if (sc.width !== window.innerWidth || sc.height !== window.innerHeight) {
           w = sc.width = window.innerWidth; h = sc.height = window.innerHeight;
