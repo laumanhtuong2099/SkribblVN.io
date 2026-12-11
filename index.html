@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#090d1e" />
+  <meta name="theme-color" content="#071612" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>SKRIBBL VN! v1.6.5 — Lớp Học 3D, Ra Chơi Đồ Chơi &amp; Mobile App</title>
+  <title>SKRIBBL VN! v1.6.6 — Christmas Edition 🎄❄️ Lớp Học 3D</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -22,21 +22,34 @@
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background:
-        radial-gradient(ellipse 85% 55% at 12% 8%, rgba(56, 189, 248, 0.20), transparent 65%),
-        radial-gradient(ellipse 75% 55% at 88% 15%, rgba(168, 85, 247, 0.18), transparent 65%),
-        radial-gradient(ellipse 80% 55% at 75% 92%, rgba(244, 114, 182, 0.17), transparent 65%),
-        linear-gradient(160deg, #070b1a 0%, #0d1330 50%, #090d1f 100%);
+        radial-gradient(ellipse 85% 55% at 14% 10%, rgba(16, 185, 129, 0.22), transparent 65%),
+        radial-gradient(ellipse 75% 55% at 86% 12%, rgba(239, 68, 68, 0.22), transparent 65%),
+        radial-gradient(ellipse 80% 55% at 50% 92%, rgba(250, 204, 21, 0.13), transparent 65%),
+        linear-gradient(165deg, #05130f 0%, #0b221b 48%, #180b14 100%);
       color: #f8fafc;
       min-height: 100vh;
       margin: 0;
       overflow-x: hidden;
     }
     .glass-card {
-      background: linear-gradient(145deg, rgba(22, 30, 66, 0.84), rgba(13, 18, 42, 0.86));
+      background: linear-gradient(145deg, rgba(13, 34, 29, 0.84), rgba(24, 15, 26, 0.86));
       backdrop-filter: blur(20px);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 20px 50px rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(254, 240, 138, 0.20);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 20px 50px rgba(0, 0, 0, 0.55);
     }
+    .xmas-lights {
+      display: flex; justify-content: space-around; align-items: center;
+      height: 6px; width: 100%; overflow: hidden; pointer-events: none;
+    }
+    .xmas-bulb {
+      width: 7px; height: 7px; border-radius: 9999px;
+      animation: xmasTwinkle 1.6s ease-in-out infinite alternate;
+    }
+    .xmas-bulb:nth-child(4n+1) { background: #ef4444; box-shadow: 0 0 8px #ef4444; animation-delay: 0s; }
+    .xmas-bulb:nth-child(4n+2) { background: #22c55e; box-shadow: 0 0 8px #22c55e; animation-delay: 0.4s; }
+    .xmas-bulb:nth-child(4n+3) { background: #facc15; box-shadow: 0 0 8px #facc15; animation-delay: 0.8s; }
+    .xmas-bulb:nth-child(4n+4) { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; animation-delay: 1.2s; }
+    @keyframes xmasTwinkle { 0% { opacity: 0.45; transform: scale(0.85); } 100% { opacity: 1; transform: scale(1.15); } }
     @keyframes cardShake {
       0%, 100% { transform: translate(0, 0) rotate(0deg); }
       20% { transform: translate(-5px, 2px) rotate(-2deg); }
@@ -115,19 +128,20 @@
   </style>
 </head>
 <body class="flex flex-col min-h-screen">
+  <canvas id="snowCanvas" class="fixed inset-0 pointer-events-none z-10 w-full h-full"></canvas>
 
-  <!-- TOP HEADER -->
-  <header class="w-full border-b border-white/10 bg-[#090d1e]/85 backdrop-blur-md sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+  <!-- TOP HEADER (CHRISTMAS EDITION) -->
+  <header class="w-full border-b border-amber-300/20 bg-[#071814]/88 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-2 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#38bdf8] via-[#818cf8] to-[#f472b6] flex items-center justify-center shadow-lg shadow-indigo-500/30 shrink-0 text-lg">
-          🎨
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 via-amber-400 to-emerald-500 flex items-center justify-center shadow-lg shadow-rose-500/30 shrink-0 text-lg">
+          🎄
         </div>
         <div class="truncate">
-          <h1 class="text-base sm:text-lg font-black tracking-tight bg-gradient-to-r from-[#38bdf8] via-[#a78bfa] to-[#f472b6] bg-clip-text text-transparent leading-tight">
-            SKRIBBL VN! <span class="text-[10px] font-black text-[#060813] bg-gradient-to-r from-amber-300 via-rose-300 to-cyan-300 px-2 py-0.5 rounded-md shadow">v1.6.5</span>
+          <h1 class="text-base sm:text-lg font-black tracking-tight bg-gradient-to-r from-rose-300 via-amber-200 to-emerald-300 bg-clip-text text-transparent leading-tight">
+            SKRIBBL VN! <span class="text-[10px] font-black text-[#06130f] bg-gradient-to-r from-amber-300 via-rose-300 to-emerald-300 px-2 py-0.5 rounded-md shadow">v1.6.6 🎄</span>
           </h1>
-          <p class="text-[11px] text-slate-300 truncate">Lớp Học 3D • Soundtrack MP3 • Hoạt Ảnh Ra Vào Lớp • Bục Vinh Quang 3D</p>
+          <p class="text-[11px] text-emerald-100/80 truncate">Giáng Sinh 3D ❄️ • Lớp Học Tuyết Rơi • Soundtrack Ngẫu Nhiên • Bục Vinh Quang</p>
         </div>
       </div>
 
@@ -147,6 +161,7 @@
         </button>
       </div>
     </div>
+    <div class="xmas-lights" aria-hidden="true"><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span></div>
   </header>
 
   <div id="toastBox" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none px-4 sm:px-0"></div>
@@ -181,18 +196,18 @@
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-4 flex flex-col">
 
-    <!-- ==================== VIEW 1: HOME (REDESIGNED ARCADE STUDIO) ==================== -->
-    <section id="viewHome" class="flex-1 flex flex-col justify-center gap-5 stage-pop py-2">
+    <!-- ==================== VIEW 1: HOME (CHRISTMAS EDITION STUDIO) ==================== -->
+    <section id="viewHome" class="relative z-20 flex-1 flex flex-col justify-center gap-5 stage-pop py-2">
       <!-- Hero Title Banner -->
       <div class="text-center space-y-1.5">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gradient-to-r from-sky-500/20 via-indigo-500/20 to-pink-500/20 border border-white/15 text-xs font-extrabold text-sky-300 shadow-lg">
-          <span>🎨</span> VẼ TRANH ĐOÁN CHỮ ONLINE <span>⚡</span>
+        <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-gradient-to-r from-rose-500/25 via-amber-400/20 to-emerald-500/25 border border-amber-300/35 text-xs font-extrabold text-amber-200 shadow-lg">
+          <span>🎅</span> MERRY CHRISTMAS • VẼ TRANH ĐOÁN CHỮ 3D <span>❄️</span>
         </div>
-        <h2 class="text-3xl sm:text-5xl font-black tracking-tight bg-gradient-to-r from-[#38bdf8] via-[#c084fc] to-[#f472b6] bg-clip-text text-transparent drop-shadow">
-          SKRIBBL VN!
+        <h2 class="text-3xl sm:text-5xl font-black tracking-tight bg-gradient-to-r from-rose-300 via-amber-200 to-emerald-300 bg-clip-text text-transparent drop-shadow">
+          🎄 SKRIBBL VN! 🎁
         </h2>
-        <p class="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto">
-          Tạo phòng chơi cùng bạn bè hoặc AI Bot • Nét vẽ mượt thời gian thực • Hỗ trợ gõ tiếng Việt không dấu
+        <p class="text-xs sm:text-sm text-emerald-100/80 max-w-xl mx-auto">
+          Phòng học 3D mùa Giáng Sinh • Nét vẽ siêu mượt không giật lag • Bục Vinh Quang tuyết rơi cùng bạn bè!
         </p>
       </div>
 
@@ -244,6 +259,8 @@
               <div>
                 <label for="selCharHat" class="block text-[10px] font-bold text-slate-400 mb-1">Mũ / Tóc</label>
                 <select id="selCharHat" class="w-full px-2 py-1.5 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-semibold text-white">
+                  <option value="santa" selected>🎅 Mũ Noel</option>
+                  <option value="reindeer">🦌 Sừng Tuần Lộc</option>
                   <option value="chef">Mũ Họa Sĩ</option>
                   <option value="crown">Vương Miện</option>
                   <option value="cat">Tai Mèo</option>
@@ -325,8 +342,8 @@
             </div>
           </div>
 
-          <div class="rounded-2xl bg-gradient-to-r from-indigo-500/10 to-sky-500/10 border border-indigo-400/20 p-2.5 text-[11px] text-slate-300 leading-relaxed">
-            🏫 <strong class="text-white">Mới v1.5:</strong> Ngồi học trong lớp 3D, hết mỗi vòng ra chơi 35s bắn vỏ chuối, đập búa đầu to &amp; leo lên đầu bạn!
+          <div class="rounded-2xl bg-gradient-to-r from-rose-500/15 via-amber-400/10 to-emerald-500/15 border border-amber-300/25 p-2.5 text-[11px] text-emerald-100/90 leading-relaxed">
+            🎄 <strong class="text-amber-200">Mới v1.6.6 Noel:</strong> Lớp học 3D cây thông tuyết rơi, soundtrack ngẫu nhiên cực chill &amp; tối ưu mượt trên điện thoại!
           </div>
         </div>
 
@@ -341,12 +358,12 @@
               <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-bold border border-emerald-500/30">Online • Tối đa 12 người</span>
             </div>
 
-            <p class="text-xs text-slate-300 leading-relaxed">
-              Tạo phòng xong bạn có thể tùy chỉnh <strong>Số vòng, Thời gian vẽ, Bộ từ vựng, Gợi ý chữ &amp; Bật/Tắt Giờ ra chơi 3D</strong> ngay trong phòng chờ!
+            <p class="text-xs text-emerald-100/80 leading-relaxed">
+              Tạo phòng xong bạn tùy chỉnh <strong>Số vòng, Thời gian vẽ, Bộ từ vựng, Gợi ý chữ &amp; Từ tùy chỉnh</strong> ngay trong phòng chờ!
             </p>
 
-            <button id="btnCreateRoom" type="button" class="neon-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#38bdf8] via-[#818cf8] to-[#f472b6] text-[#060813] font-black text-base shadow-xl shadow-indigo-500/25">
-              🚀 Tạo Phòng & Mở Online Ngay
+            <button id="btnCreateRoom" type="button" class="neon-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-400 text-[#06130f] font-black text-base shadow-xl shadow-rose-500/25">
+              🎄 Tạo Phòng Noel &amp; Mở Online Ngay
             </button>
           </div>
 
@@ -717,7 +734,7 @@
     const AV_COLORS = ['#38bdf8', '#f472b6', '#a78bfa', '#34d399', '#fbbf24', '#fb7185', '#60a5fa', '#f97316', '#2dd4bf', '#e879f9', '#facc15', '#4ade80'];
     const BOT_NAMES = ['Bot Picasso', 'Bot Mèo Nguệch', 'Bot Nét Mượt', 'Bot Tay Run', 'Bot Thần Bút', 'Bot Bút Chì', 'Bot Tẩy Trắng', 'Bot Cọ Lông', 'Bot Vẽ Bậy', 'Bot Họa Sĩ', 'Bot Sơn Dầu'];
     const MQTT_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
-    const TOPIC_PREFIX = 'skribbl_vn_v165';
+    const TOPIC_PREFIX = 'skribbl_vn_v166';
     const DIR_TOPIC = `${TOPIC_PREFIX}/lobby_directory`;
 
     function getPersistentId() {
@@ -731,7 +748,7 @@
     const state = {
       myId: getPersistentId(),
       myName: '',
-      myAv: { color: '#38bdf8', eyes: 'cute', mouth: 'smile', hat: 'chef', body: 'bean', acc: 'backpack', paintData: '', shirtData: '', headScale: 1, handScale: 1 },
+      myAv: { color: '#38bdf8', eyes: 'cute', mouth: 'smile', hat: 'santa', body: 'bean', acc: 'backpack', paintData: '', shirtData: '', headScale: 1, handScale: 1 },
       roomCode: '',
       isHost: false,
       hostId: '',
@@ -835,6 +852,7 @@
 
     function playSfx(type) {
       if (state.sfxMuted) return;
+      if (type === 'bell') { playTrack('chuong_reo'); return; }
       const ctx = getAudioCtx(); if (!ctx) return;
       const now = ctx.currentTime; const o = ctx.createOscillator(); const g = ctx.createGain();
       o.connect(g); g.connect(ctx.destination);
@@ -850,89 +868,58 @@
       } else if (type === 'tick') {
         o.type = 'sine'; o.frequency.setValueAtTime(900, now);
         g.gain.setValueAtTime(0.06, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.04); o.start(now); o.stop(now + 0.05);
-      } else if (type === 'fanfare') {
-        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-          const osc = ctx.createOscillator(); const gn = ctx.createGain();
-          osc.type = 'triangle'; osc.frequency.setValueAtTime(f, now + i * 0.09);
-          gn.gain.setValueAtTime(0.11, now + i * 0.09); gn.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.25);
-          osc.connect(gn); gn.connect(ctx.destination); osc.start(now + i * 0.09); osc.stop(now + i * 0.09 + 0.26);
-        });
-      } else if (type === 'bell') {
-        try { const a = new Audio('./soundtracks/chuong_reo.mp3'); a.volume = 0.85; a.play().catch(() => {}); } catch (_) {}
-        // School bell "chuong_reo" metallic ring-ring-ring!
-        for (let hit = 0; hit < 14; hit++) {
-          const t0 = now + hit * 0.085;
-          [920, 1480, 2240].forEach((freq, k) => {
-            const osc = ctx.createOscillator(); const gn = ctx.createGain();
-            osc.type = k === 0 ? 'triangle' : 'sine';
-            osc.frequency.setValueAtTime(freq + (hit % 2 ? 14 : 0), t0);
-            gn.gain.setValueAtTime(k === 0 ? 0.09 : 0.045, t0);
-            gn.gain.exponentialRampToValueAtTime(0.001, t0 + 0.095);
-            osc.connect(gn); gn.connect(ctx.destination); osc.start(t0); osc.stop(t0 + 0.1);
-          });
-        }
-      } else if (type === 'boing') {
-        o.type = 'sine'; o.frequency.setValueAtTime(180, now); o.frequency.exponentialRampToValueAtTime(640, now + 0.18);
-        o.frequency.exponentialRampToValueAtTime(320, now + 0.34);
-        g.gain.setValueAtTime(0.16, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
-        o.start(now); o.stop(now + 0.37);
-      } else if (type === 'slip') {
-        o.type = 'sawtooth'; o.frequency.setValueAtTime(720, now); o.frequency.exponentialRampToValueAtTime(160, now + 0.28);
-        g.gain.setValueAtTime(0.1, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
-        o.start(now); o.stop(now + 0.31);
       } else if (type === 'whoosh') {
         o.type = 'sine'; o.frequency.setValueAtTime(340, now); o.frequency.exponentialRampToValueAtTime(760, now + 0.14);
         g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.16); o.start(now); o.stop(now + 0.17);
-      } else if (type === 'splat') {
-        o.type = 'sawtooth'; o.frequency.setValueAtTime(190, now); o.frequency.exponentialRampToValueAtTime(55, now + 0.16);
-        g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.18); o.start(now); o.stop(now + 0.19);
-      } else if (type === 'boom') {
-        o.type = 'sawtooth'; o.frequency.setValueAtTime(135, now); o.frequency.exponentialRampToValueAtTime(28, now + 0.42);
-        g.gain.setValueAtTime(0.24, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.45); o.start(now); o.stop(now + 0.46);
-      } else if (type === 'ping') {
-        o.type = 'sine'; o.frequency.setValueAtTime(1180, now); o.frequency.exponentialRampToValueAtTime(1560, now + 0.09);
-        g.gain.setValueAtTime(0.12, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-        o.start(now); o.stop(now + 0.12);
       }
     }
 
-    // ==================== MP3 SOUNDTRACKS (./soundtracks/*.mp3) ====================
+    // ==================== MP3 SOUNDTRACKS & RANDOM BGM PLAYLIST ====================
+    const BGM_PLAYLIST = ['fallrain', 'jafbgm', 'stvbgm', 'nop', 'mrcm'];
     state.bgmMuted = false;
+    state.bgmIdx = Math.floor(Math.random() * BGM_PLAYLIST.length);
     let bgmAudio = null;
+
     function playTrack(name, opts = {}) {
       if (state.sfxMuted && !opts.isBgm) return null;
       try {
         const audio = new Audio(`./soundtracks/${name}.mp3`);
         audio.volume = opts.volume !== undefined ? opts.volume : 0.85;
         audio.loop = Boolean(opts.loop);
-        const p = audio.play();
-        if (p && typeof p.catch === 'function') {
-          p.catch(() => { if (opts.fallback) playSfx(opts.fallback); });
-        }
+        audio.play().catch(() => {});
         if (opts.maxDurationMs) {
           setTimeout(() => { try { audio.pause(); audio.currentTime = 0; } catch (_) {} }, opts.maxDurationMs);
         }
         return audio;
-      } catch (_) {
-        if (opts.fallback) playSfx(opts.fallback);
-        return null;
+      } catch (_) { return null; }
+    }
+
+    function playNextRandomBgm() {
+      if (BGM_PLAYLIST.length > 1) {
+        let next = state.bgmIdx;
+        while (next === state.bgmIdx) next = Math.floor(Math.random() * BGM_PLAYLIST.length);
+        state.bgmIdx = next;
       }
+      if (bgmAudio) { try { bgmAudio.pause(); bgmAudio.src = ''; } catch (_) {} bgmAudio = null; }
+      syncBgmState();
     }
 
     function syncBgmState() {
-      const shouldPlay = (state.phase === 'home' || state.phase === 'lobby') && !state.bgmMuted;
+      const btn = $('btnMuteBgm');
+      const trackName = BGM_PLAYLIST[state.bgmIdx] || 'fallrain';
+      if (btn) btn.textContent = state.bgmMuted ? '🔇 Tắt Nhạc' : `🎵 ${trackName}`;
+      if (state.bgmMuted) {
+        if (bgmAudio && !bgmAudio.paused) bgmAudio.pause();
+        return;
+      }
       if (!bgmAudio) {
         try {
-          bgmAudio = new Audio('./soundtracks/jazzbgm.mp3');
-          bgmAudio.loop = true;
-          bgmAudio.volume = 0.34;
+          bgmAudio = new Audio(`./soundtracks/${trackName}.mp3`);
+          bgmAudio.addEventListener('ended', playNextRandomBgm);
         } catch (_) { return; }
       }
-      if (shouldPlay) {
-        if (bgmAudio.paused) bgmAudio.play().catch(() => {});
-      } else {
-        if (!bgmAudio.paused) bgmAudio.pause();
-      }
+      bgmAudio.volume = (state.phase === 'home' || state.phase === 'lobby') ? 0.34 : 0.18;
+      if (bgmAudio.paused) bgmAudio.play().catch(() => {});
     }
 
     const unlockBgmOnce = () => { syncBgmState(); };
@@ -989,7 +976,18 @@
         ctx.beginPath(); ctx.moveTo(cx - r * 0.2, cy + r * 0.32); ctx.quadraticCurveTo(cx + r * 0.1, cy + r * 0.35, cx + r * 0.28, cy + r * 0.18); ctx.stroke();
       } else { ctx.beginPath(); ctx.arc(cx, cy + r * 0.2, r * 0.22, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke(); }
 
-      if (av?.hat === 'crown') {
+      if (av?.hat === 'santa') {
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath(); ctx.moveTo(cx - r * 0.72, cy - r * 0.78); ctx.lineTo(cx + r * 0.1, cy - r * 1.55); ctx.lineTo(cx + r * 0.72, cy - r * 0.78); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.roundRect(cx - r * 0.78, cy - r * 0.92, r * 1.56, r * 0.24, 6); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + r * 0.14, cy - r * 1.56, r * 0.16, 0, Math.PI * 2); ctx.fill();
+      } else if (av?.hat === 'reindeer') {
+        ctx.strokeStyle = '#78350f'; ctx.lineWidth = Math.max(2.5, w * 0.04);
+        ctx.beginPath(); ctx.moveTo(cx - r * 0.35, cy - r * 0.85); ctx.lineTo(cx - r * 0.65, cy - r * 1.45);
+        ctx.moveTo(cx + r * 0.35, cy - r * 0.85); ctx.lineTo(cx + r * 0.65, cy - r * 1.45); ctx.stroke();
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(cx, cy + r * 0.04, r * 0.14, 0, Math.PI * 2); ctx.fill();
+      } else if (av?.hat === 'crown') {
         ctx.fillStyle = '#fbbf24';
         ctx.beginPath(); ctx.moveTo(cx - r * 0.55, cy - r * 0.85); ctx.lineTo(cx - r * 0.65, cy - r * 1.35);
         ctx.lineTo(cx - r * 0.2, cy - r * 1.02); ctx.lineTo(cx, cy - r * 1.45);
@@ -1142,7 +1140,22 @@
       // Hats (attached to headPivot so they scale with head!)
       const hatTop = 0.52;
       const hat = cfg.hat || 'chef';
-      if (hat === 'chef') {
+      if (hat === 'santa') {
+        const brim = new THREE.Mesh(new THREE.TorusGeometry(0.50, 0.11, 8, 20), AssetManager.toonMat(0xffffff));
+        brim.rotation.x = Math.PI / 2; brim.position.y = hatTop - 0.02;
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(0.48, 0.75, 14), AssetManager.toonMat(0xef4444));
+        cone.position.set(0, hatTop + 0.32, -0.05); cone.rotation.x = -0.18; AssetManager.addOutline(cone, 1.05);
+        const pom = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 10), AssetManager.toonMat(0xffffff));
+        pom.position.set(0, hatTop + 0.68, -0.18);
+        headPivot.add(brim, cone, pom);
+      } else if (hat === 'reindeer') {
+        const a1 = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.48, 8), AssetManager.toonMat(0x78350f));
+        a1.position.set(-0.28, hatTop + 0.22, 0); a1.rotation.z = 0.32;
+        const a2 = a1.clone(); a2.position.x = 0.28; a2.rotation.z = -0.32;
+        const rNose = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), AssetManager.toonMat(0xef4444));
+        rNose.position.set(0, 0.02, 0.56);
+        headPivot.add(a1, a2, rNose);
+      } else if (hat === 'chef') {
         const band = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.34, 0.22, 16), AssetManager.toonMat(0xffffff)); band.position.y = hatTop + 0.08;
         const puff = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 12), AssetManager.toonMat(0xffffff)); puff.position.y = hatTop + 0.36; AssetManager.addOutline(puff, 1.06);
         headPivot.add(band, puff);
@@ -1379,7 +1392,7 @@
       $('btnRandAv').addEventListener('click', () => {
         playSfx('click');
         const bodies = ['bean', 'chubby', 'tall', 'robot', 'cat'];
-        const hats = ['chef', 'crown', 'cat', 'headphones', 'cap', 'straw', 'halo', 'horns', 'none'];
+        const hats = ['santa', 'reindeer', 'chef', 'crown', 'cat', 'headphones', 'cap', 'straw', 'halo', 'horns', 'none'];
         const accs = ['none', 'backpack', 'tie', 'glasses', 'cape', 'apron', 'wings'];
         state.myAv.color = AV_COLORS[Math.floor(Math.random() * AV_COLORS.length)];
         state.myAv.body = bodies[Math.floor(Math.random() * bodies.length)];
@@ -1902,7 +1915,7 @@
 
     $('btnStartGame').addEventListener('click', () => {
       if (!state.isHost) return;
-      playSfx('fanfare');
+      playSfx('correct');
       const rawCustom = $('inputCustomWords').value.split(',').map(w => w.trim().toLowerCase()).filter(Boolean);
       state.settings.customWords = rawCustom;
       state.settings.onlyCustomWords = $('chkOnlyCustomWords').checked;
@@ -2645,8 +2658,8 @@
 
     function spawnCanvasReact(emoji) {
       if (emoji === '👍' || emoji === '💩' || emoji === '😂') state.currentTurnReactions = (state.currentTurnReactions || 0) + 1;
-      if (emoji === '😂') playTrack('ayooogima', { maxDurationMs: 2000, fallback: 'boing' });
-      else if (emoji === '💩') playTrack('shit', { fallback: 'splat' });
+      if (emoji === '😂') playTrack('ayooogima', { maxDurationMs: 2000 });
+      else if (emoji === '💩') playTrack('shit', {});
       const layer = $('canvasReactLayer'); const el = document.createElement('div');
       el.className = 'float-react'; el.textContent = emoji;
       el.style.left = (20 + Math.random() * 60) + '%'; el.style.bottom = '14px';
@@ -2776,8 +2789,8 @@
           requestAnimationFrame(step);
         } else {
           proj.remove();
-          if (kind === 'bomb') playTrack(Math.random() < 0.75 ? 'boom' : 'susboom', { fallback: 'boom' });
-          else playTrack('squish_tomato', { fallback: 'splat' });
+          if (kind === 'bomb') playTrack(Math.random() < 0.75 ? 'boom' : 'susboom', {});
+          else playTrack('squish_tomato', {});
           const curToEl = document.querySelector(`[data-player-av="${toId}"]`) || toEl;
           const r2 = curToEl.getBoundingClientRect();
           spawnImpactParticles(r2.left + r2.width / 2, r2.top + r2.height / 2, kind);
@@ -2789,7 +2802,7 @@
 
     // ==================== FINAL PODIUM & GALLERY ====================
     function enterFinalView() {
-      clearAllTimers(); state.phase = 'final'; showView('viewFinal'); playSfx('fanfare');
+      clearAllTimers(); state.phase = 'final'; showView('viewFinal'); playSfx('correct');
       if (typeof confetti === 'function') { try { confetti({ particleCount: 95, spread: 80, origin: { y: 0.6 } }); } catch (_) {} }
 
       const sorted = Object.values(state.players).sort((a, b) => b.score - a.score);
@@ -2920,6 +2933,28 @@
       state.thrownProps = []; state.bananaProjectiles = [];
     }
 
+    function buildChristmasTree3D(scale = 1) {
+      const g = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 0.55, 8), AssetManager.toonMat(0x78350f));
+      trunk.position.y = 0.28; g.add(trunk);
+      [0, 1, 2].forEach(i => {
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(0.95 - i * 0.22, 1.05 - i * 0.12, 10), AssetManager.toonMat(0x15803d));
+        cone.position.y = 0.9 + i * 0.62; AssetManager.addOutline(cone, 1.04); g.add(cone);
+      });
+      const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.22), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+      star.position.y = 2.68; g.add(star);
+      const orbCols = [0xef4444, 0xfacc15, 0x38bdf8, 0xf472b6];
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * Math.PI * 2;
+        const r = 0.68 - (k % 3) * 0.15;
+        const orb = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 6), new THREE.MeshBasicMaterial({ color: orbCols[k % 4] }));
+        orb.position.set(Math.cos(a) * r, 0.85 + (k % 3) * 0.52, Math.sin(a) * r);
+        g.add(orb);
+      }
+      g.scale.setScalar(scale);
+      return g;
+    }
+
     function initClassroom3D(turnOrder) {
       disposeClassroom3D();
       const canvas = $('classroom3dCanvas');
@@ -2994,9 +3029,13 @@
       shelf.position.set(9.4, 1.6, -2.5); AssetManager.addOutline(shelf, 1.03); scene.add(shelf);
       const cPot = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.24, 0.55, 12), AssetManager.toonMat(0xb45309));
       cPot.position.set(8.6, 0.28, -5.8); AssetManager.addOutline(cPot, 1.05);
-      const cBush = new THREE.Mesh(new THREE.DodecahedronGeometry(0.42), AssetManager.toonMat(0x22c55e));
-      cBush.position.set(8.6, 0.85, -5.8); AssetManager.addOutline(cBush, 1.05);
-      scene.add(cPot, cBush);
+      const xmasTree = buildChristmasTree3D(1.15);
+      xmasTree.position.set(8.3, 0, -5.6);
+      const gift1 = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.42, 0.5), AssetManager.toonMat(0xef4444));
+      gift1.position.set(7.4, 0.21, -5.3); AssetManager.addOutline(gift1, 1.05);
+      const gift2 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.42), AssetManager.toonMat(0xfacc15));
+      gift2.position.set(7.9, 0.18, -4.8); AssetManager.addOutline(gift2, 1.05);
+      scene.add(xmasTree, gift1, gift2);
 
       // 12 Student Desks & Chairs
       SEATS.forEach((s) => {
@@ -3256,7 +3295,7 @@
         setTimeout(() => {
           disposeClassroom3D();
           enterFinalView();
-          playTrack('yeee', { fallback: 'fanfare' });
+          playTrack('yeee', {});
           if (typeof confetti === 'function') {
             confetti({ particleCount: 95, spread: 85, origin: { y: 0.65 } });
             setTimeout(() => confetti({ particleCount: 70, angle: 60, spread: 70, origin: { x: 0.1, y: 0.7 } }), 280);
@@ -3328,6 +3367,8 @@
       const spot = new THREE.DirectionalLight(0xffffff, 1.0);
       spot.position.set(2, 8, 6); spot.castShadow = true; scene.add(spot);
 
+      const xTreeL = buildChristmasTree3D(0.95); xTreeL.position.set(-4.1, 0, -1.5); scene.add(xTreeL);
+      const xTreeR = buildChristmasTree3D(0.95); xTreeR.position.set(4.1, 0, -1.5); scene.add(xTreeR);
       const stageFloor = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 7.5, 0.25, 32), AssetManager.toonMat(0x1e293b));
       stageFloor.position.y = -0.12; stageFloor.receiveShadow = true; scene.add(stageFloor);
 
@@ -3427,7 +3468,7 @@
           tm.mesh.rotation.x += 0.25; tm.mesh.rotation.y += 0.2;
           if (p >= 1) {
             scene.remove(tm.mesh); AssetManager.disposeObject(tm.mesh); tomatoes.splice(i, 1);
-            playTrack('squish_tomato', { fallback: 'splat' });
+            playTrack('squish_tomato', {});
             for (let k = 0; k < 10; k++) {
               const sp = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 6), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
               sp.position.set(4.15, 1.25, 0.75);
@@ -3468,6 +3509,41 @@
         }).catch(() => {});
       });
     }
+    // ==================== LIGHTWEIGHT CHRISTMAS SNOWFALL ====================
+    (function initSnow() {
+      const sc = $('snowCanvas'); if (!sc) return;
+      const sctx = sc.getContext('2d');
+      const count = state.isTouchDevice ? 24 : 42;
+      let w = 0, h = 0;
+      const flakes = Array.from({ length: count }, () => ({
+        x: Math.random(), y: Math.random(), r: 1.4 + Math.random() * 2.4,
+        sp: 0.04 + Math.random() * 0.06, dr: (Math.random() - 0.5) * 0.02
+      }));
+      let last = 0;
+      function tick(now) {
+        requestAnimationFrame(tick);
+        if (now - last < 33 || state.isDrawing) return;
+        last = now;
+        if (sc.width !== window.innerWidth || sc.height !== window.innerHeight) {
+          w = sc.width = window.innerWidth; h = sc.height = window.innerHeight;
+        }
+        sctx.clearRect(0, 0, w, h);
+        sctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+        sctx.beginPath();
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.y += f.sp * 0.016; f.x += f.dr * 0.016;
+          if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); }
+          if (f.x > 1) f.x = 0; else if (f.x < 0) f.x = 1;
+          const px = f.x * w, py = f.y * h;
+          sctx.moveTo(px + f.r, py);
+          sctx.arc(px, py, f.r, 0, Math.PI * 2);
+        }
+        sctx.fill();
+      }
+      requestAnimationFrame(tick);
+    })();
+
     showView('viewHome');
   })();
   </script>
