@@ -2,17 +2,10 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#071612" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>SKRIBBL VN! v1.6.7.1 — Christmas Edition 🎄❄️ Lớp Học 3D</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SKRIBBL VN! v1.7 — Christmas Edition 🎄❄️ Vẽ Tranh Đoán Chữ</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,23 +15,21 @@
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background:
-        radial-gradient(ellipse 85% 55% at 14% 10%, rgba(16, 185, 129, 0.22), transparent 65%),
-        radial-gradient(ellipse 75% 55% at 86% 12%, rgba(239, 68, 68, 0.22), transparent 65%),
-        radial-gradient(ellipse 80% 55% at 50% 92%, rgba(250, 204, 21, 0.13), transparent 65%),
-        linear-gradient(165deg, #05130f 0%, #0b221b 48%, #180b14 100%);
+        radial-gradient(circle at 12% 10%, rgba(220, 38, 38, 0.22) 0%, transparent 46%),
+        radial-gradient(circle at 88% 15%, rgba(16, 185, 129, 0.20) 0%, transparent 46%),
+        radial-gradient(circle at 50% 90%, rgba(250, 204, 21, 0.12) 0%, transparent 50%),
+        linear-gradient(160deg, #061410 0%, #0c241d 48%, #180b12 100%);
       color: #f8fafc;
       min-height: 100vh;
       margin: 0;
       overflow-x: hidden;
     }
     .glass-card {
-      background: linear-gradient(145deg, rgba(13, 34, 29, 0.86), rgba(24, 15, 26, 0.88));
-      backdrop-filter: blur(12px);
+      background: linear-gradient(145deg, rgba(13, 34, 29, 0.88), rgba(24, 15, 26, 0.90));
       border: 1px solid rgba(254, 240, 138, 0.20);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 16px 40px rgba(0, 0, 0, 0.5);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 16px 40px rgba(0, 0, 0, 0.5);
     }
     #viewGame .glass-card {
-      backdrop-filter: none;
       background: rgba(12, 24, 22, 0.94);
     }
     .xmas-lights {
@@ -53,15 +44,10 @@
     .xmas-bulb:nth-child(4n+2) { background: #22c55e; box-shadow: 0 0 8px #22c55e; animation-delay: 0.4s; }
     .xmas-bulb:nth-child(4n+3) { background: #facc15; box-shadow: 0 0 8px #facc15; animation-delay: 0.8s; }
     .xmas-bulb:nth-child(4n+4) { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; animation-delay: 1.2s; }
-    @keyframes xmasTwinkle { 0% { opacity: 0.45; transform: scale(0.85); } 100% { opacity: 1; transform: scale(1.15); } }
-    @keyframes cardShake {
-      0%, 100% { transform: translate(0, 0) rotate(0deg); }
-      20% { transform: translate(-5px, 2px) rotate(-2deg); }
-      40% { transform: translate(5px, -2px) rotate(2deg); }
-      60% { transform: translate(-4px, -2px) rotate(-1.5deg); }
-      80% { transform: translate(4px, 2px) rotate(1.5deg); }
+    @keyframes xmasTwinkle {
+      0% { opacity: 0.45; transform: scale(0.85); }
+      100% { opacity: 1; transform: scale(1.15); }
     }
-    .animate-card-shake { animation: cardShake 0.42s ease-in-out; }
     .neon-btn { transition: transform 0.14s ease, filter 0.18s ease, box-shadow 0.18s ease; }
     .neon-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.08); }
     .neon-btn:active:not(:disabled) { transform: translateY(1px) scale(0.98); }
@@ -85,67 +71,29 @@
     .canvas-wrap {
       box-shadow: 0 0 0 1px rgba(255,255,255,0.12), 0 16px 40px rgba(0,0,0,0.5);
     }
-    .classroom-blur { filter: blur(7px) brightness(0.72); transform: scale(1.02); }
-    .skribbl-ui-slide { transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease; }
-    .skribbl-ui-hidden { transform: translateY(108%); opacity: 0; pointer-events: none !important; }
-    #skribblUiWrap {
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior: contain;
-      touch-action: pan-y;
-    }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    @media (max-width: 1023px) and (orientation: landscape), (max-height: 560px) and (min-width: 600px) {
-      #skribblUiWrap { padding: 4px 8px 10px !important; gap: 4px !important; }
-      #skribblTopBar { padding: 4px 10px !important; border-radius: 12px !important; }
-      #skribblTimerBox { width: 30px !important; height: 30px !important; }
-      #skribblTimerBox svg { width: 30px !important; height: 30px !important; }
-      #gameTimer { font-size: 10px !important; }
-      #gameRoundText, #gameDrawerText { font-size: 10px !important; line-height: 1.15 !important; }
-      #wordHintLabel { font-size: 8px !important; }
-      #wordHintDisplay { font-size: 14px !important; letter-spacing: 0.14em !important; }
-      #skribblArenaGrid {
-        display: grid !important;
-        grid-template-columns: 17% 61% 22% !important;
-        gap: 5px !important;
-        align-items: stretch !important;
-      }
-      #colPlayers { order: 1 !important; padding: 5px !important; border-radius: 12px !important; max-height: calc(100dvh - 54px) !important; }
-      #colPlayers h3 { font-size: 9px !important; }
-      #throwPickerBar button { padding: 2px 4px !important; font-size: 10px !important; }
-      #colCanvas { order: 2 !important; gap: 4px !important; justify-content: flex-start !important; }
-      #colChat { order: 3 !important; padding: 5px !important; border-radius: 12px !important; max-height: calc(100dvh - 54px) !important; }
-      #colChat h3 { font-size: 9px !important; }
-      #drawCanvasCard { padding: 4px !important; border-radius: 12px !important; display: flex !important; justify-content: center !important; align-items: center !important; }
-      #drawCanvasCard .canvas-wrap { width: min(100%, calc((100dvh - 122px) * 800 / 540)) !important; margin: 0 auto !important; }
-      #colCanvas.is-viewer #drawCanvasCard .canvas-wrap { width: min(100%, calc((100dvh - 86px) * 800 / 540)) !important; }
-      #drawCanvas { width: 100% !important; height: auto !important; aspect-ratio: 800 / 540 !important; }
-      #drawerToolbar { padding: 4px 6px !important; gap: 4px !important; border-radius: 12px !important; }
-      #drawerToolbar .tool-btn, #drawerToolbar button { padding: 3px 6px !important; font-size: 11px !important; }
-      #gamePlayerList { max-height: calc(100dvh - 96px) !important; }
-      #gameChatLog { min-height: 50px !important; max-height: calc(100dvh - 116px) !important; font-size: 10px !important; }
-      #gameChatForm input, #gameChatForm button { padding: 4px 6px !important; font-size: 10px !important; }
-    }
-    @media (max-width: 639px) and (orientation: portrait) {
-      #drawCanvas { max-height: 36dvh !important; width: auto !important; max-width: 100% !important; margin: 0 auto !important; }
-    }
   </style>
 </head>
 <body class="flex flex-col min-h-screen">
   <canvas id="snowCanvas" class="fixed inset-0 pointer-events-none z-10 w-full h-full"></canvas>
 
-  <!-- TOP HEADER (CHRISTMAS EDITION) -->
-  <header class="w-full border-b border-amber-300/20 bg-[#071814]/88 backdrop-blur-md sticky top-0 z-40">
+  <!-- TOP HEADER -->
+  <header class="w-full border-b border-amber-300/20 bg-[#071814]/92 sticky top-0 z-40">
+    <div class="xmas-lights">
+      <span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+      <span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+      <span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+      <span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+    </div>
     <div class="max-w-7xl mx-auto px-4 py-2 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 via-amber-400 to-emerald-500 flex items-center justify-center shadow-lg shadow-rose-500/30 shrink-0 text-lg">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 via-amber-400 to-emerald-500 flex items-center justify-center shadow-lg shadow-rose-500/30 shrink-0 text-lg border border-amber-200/40">
           🎄
         </div>
         <div class="truncate">
           <h1 class="text-base sm:text-lg font-black tracking-tight bg-gradient-to-r from-rose-300 via-amber-200 to-emerald-300 bg-clip-text text-transparent leading-tight">
-            SKRIBBL VN! <span class="text-[10px] font-black text-[#06130f] bg-gradient-to-r from-amber-300 via-rose-300 to-emerald-300 px-2 py-0.5 rounded-md shadow">v1.6.7.1 🎄</span>
+            SKRIBBL VN! <span class="text-[10px] font-black text-[#06130f] bg-gradient-to-r from-amber-300 via-rose-300 to-emerald-300 px-2 py-0.5 rounded-md shadow">v1.7 🎄</span>
           </h1>
-          <p class="text-[11px] text-emerald-100/80 truncate">Giáng Sinh 3D ❄️ • Lớp Học Tuyết Rơi • Soundtrack Ngẫu Nhiên • Bục Vinh Quang</p>
+          <p class="text-[11px] text-emerald-200/75 truncate">Christmas Edition ❄️ • 1000 Từ Vựng • Nét Vẽ Siêu Mượt</p>
         </div>
       </div>
 
@@ -154,201 +102,100 @@
           <span id="connDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
           <span id="connText">Chưa vào phòng</span>
         </span>
-        <button id="btnMuteBgm" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-semibold text-slate-200 transition">
-          🎵 Nhạc
-        </button>
-        <button id="btnMuteSfx" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-semibold text-slate-200 transition">
-          🔊 SFX
-        </button>
         <button id="btnLeaveRoom" type="button" class="hidden px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-bold text-rose-300 transition">
           Thoát Phòng
         </button>
       </div>
     </div>
-    <div class="xmas-lights" aria-hidden="true"><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span></div>
   </header>
 
   <div id="toastBox" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none px-4 sm:px-0"></div>
 
-  <div id="throwFxLayer" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
-  <div id="blackTransitionOverlay" class="fixed inset-0 z-[70] bg-black pointer-events-none opacity-0 transition-opacity duration-350"></div>
-
-  <!-- CLASSROOM COUNTDOWN OVERLAY -->
-  <div id="countdownOverlay" class="hidden fixed inset-0 z-50 bg-[#090d1e]/80 backdrop-blur-sm flex flex-col items-center justify-center pointer-events-none">
-    <div class="text-xs sm:text-sm font-black uppercase tracking-widest text-sky-300 mb-2">Chuẩn bị vào lớp học 3D!</div>
-    <div id="countdownNum" class="text-7xl sm:text-8xl font-black text-amber-300 drop-shadow-[0_6px_0_#000]">3</div>
-  </div>
-
-  <!-- SMOOTH SQUARE CROP MODAL (CLEAN DARK/INDIGO UI) -->
-  <div id="cropModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-card rounded-3xl p-5 max-w-sm w-full flex flex-col gap-3 border border-sky-400/30">
-      <div class="flex items-center justify-between">
-        <h3 class="text-sm font-black text-sky-300 uppercase">Căn Chỉnh Ảnh Vuông (1:1)</h3>
-        <button id="btnCancelCrop" type="button" class="text-xs font-bold text-rose-300 hover:underline">Hủy</button>
-      </div>
-      <p class="text-[11px] text-slate-300">Kéo ảnh để chọn vùng hiển thị mượt mà lên nhân vật 3D.</p>
-      <div class="relative w-56 h-56 mx-auto rounded-2xl overflow-hidden border-2 border-sky-400/70 bg-[#090d1e] cursor-move touch-none shadow-lg">
-        <canvas id="cropPreviewCanvas" width="256" height="256" class="w-full h-full block"></canvas>
-      </div>
-      <div class="flex items-center gap-2 text-xs">
-        <span class="text-slate-300 font-bold">Zoom:</span>
-        <input id="rngCropZoom" type="range" min="100" max="300" value="100" class="flex-1 accent-sky-400" />
-      </div>
-      <button id="btnConfirmCrop" type="button" class="neon-btn py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-sky-400 text-[#060813] font-black text-sm">Áp Dụng Ảnh</button>
-    </div>
-  </div>
-
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-4 flex flex-col">
 
-    <!-- ==================== VIEW 1: HOME (CHRISTMAS EDITION STUDIO) ==================== -->
-    <section id="viewHome" class="relative z-20 flex-1 flex flex-col justify-center gap-5 stage-pop py-2">
+    <!-- ==================== VIEW 1: HOME (REDESIGNED ARCADE STUDIO) ==================== -->
+    <section id="viewHome" class="flex-1 flex flex-col justify-center gap-5 stage-pop py-2">
       <!-- Hero Title Banner -->
       <div class="text-center space-y-1.5">
         <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-gradient-to-r from-rose-500/25 via-amber-400/20 to-emerald-500/25 border border-amber-300/35 text-xs font-extrabold text-amber-200 shadow-lg">
-          <span>🎅</span> MERRY CHRISTMAS • VẼ TRANH ĐOÁN CHỮ 3D <span>❄️</span>
+          <span>🎅</span> MERRY CHRISTMAS • VẼ TRANH ĐOÁN CHỮ <span>❄️</span>
         </div>
         <h2 class="text-3xl sm:text-5xl font-black tracking-tight bg-gradient-to-r from-rose-300 via-amber-200 to-emerald-300 bg-clip-text text-transparent drop-shadow">
           🎄 SKRIBBL VN! 🎁
         </h2>
         <p class="text-xs sm:text-sm text-emerald-100/80 max-w-lg mx-auto">
-          Phòng học 3D Giáng Sinh • Nét vẽ siêu mượt • Chơi cùng bạn bè &amp; Bot AI!
+          Giao diện Giáng Sinh • Nét vẽ siêu mượt không lag • Chơi cùng bạn bè &amp; Bot AI!
         </p>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch max-w-6xl w-full mx-auto">
-        <!-- Left: 3D Student & Artist Studio Card -->
-        <div class="lg:col-span-5 glass-card rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-3 border border-sky-400/20">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
+        <!-- Left: Avatar Studio Card -->
+        <div class="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4 border border-sky-400/20">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-black text-white flex items-center gap-2">
               <span class="w-7 h-7 rounded-lg bg-sky-500/20 flex items-center justify-center text-sm">✏️</span>
-              Họa Sĩ 3D Của Bạn
+              Họa Sĩ Của Bạn
             </h3>
-            <div class="flex items-center gap-1.5">
-              <button id="btnTabStyle3D" type="button" class="px-2.5 py-1 rounded-xl bg-sky-400 text-[#060813] text-[11px] font-black">Kiểu Dáng</button>
-              <button id="btnTabPaint3D" type="button" class="px-2.5 py-1 rounded-xl bg-white/10 text-slate-200 text-[11px] font-bold">Vẽ Mặt/Áo</button>
-              <button id="btnRandAv" type="button" class="px-2.5 py-1 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/30 text-[11px] font-bold text-amber-300">🎲</button>
+            <button id="btnRandAv" type="button" class="px-3 py-1.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/30 text-xs font-bold text-amber-300 transition">🎲 Ngẫu nhiên</button>
+          </div>
+
+          <div class="flex items-center gap-4 bg-gradient-to-br from-[#0d132b] to-[#171c3d] border border-white/10 rounded-2xl p-4 shadow-inner">
+            <div class="relative shrink-0">
+              <div class="absolute inset-0 rounded-2xl bg-sky-400/20 blur-md"></div>
+              <canvas id="homeAvCanvas" width="96" height="96" class="relative w-24 h-24 rounded-2xl bg-[#131936] border border-white/15"></canvas>
+            </div>
+            <div class="flex-1 min-w-0 space-y-2">
+              <label for="inputName" class="block text-[11px] font-bold uppercase tracking-wider text-sky-300">Tên hiển thị</label>
+              <input id="inputName" type="text" maxlength="16" placeholder="VD: Picasso Việt Nam"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#090d1e]/90 border border-white/15 text-sm text-white font-bold focus:outline-none focus:border-sky-400 transition" />
             </div>
           </div>
 
-          <div class="grid grid-cols-12 gap-3 items-center bg-gradient-to-br from-[#0d132b] to-[#171c3d] border border-white/10 rounded-2xl p-3">
-            <div class="col-span-5 relative h-36 rounded-xl overflow-hidden bg-[#090d1e] border border-white/10">
-              <canvas id="home3dCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing touch-none"></canvas>
-              <span class="absolute bottom-1 left-1/2 -translate-x-1/2 text-[9px] text-slate-300/80 bg-black/50 px-1.5 py-0.5 rounded-full whitespace-nowrap pointer-events-none">Kéo xoay 3D</span>
-            </div>
-            <div class="col-span-7 space-y-2 min-w-0">
-              <label for="inputName" class="block text-[10px] font-bold uppercase tracking-wider text-sky-300">Tên học sinh / họa sĩ</label>
-              <input id="inputName" type="text" maxlength="16" placeholder="VD: Picasso Lớp 10A"
-                class="w-full px-3 py-2 rounded-xl bg-[#090d1e]/90 border border-white/15 text-xs sm:text-sm text-white font-bold focus:outline-none focus:border-sky-400 transition" />
-              <div class="flex items-center justify-between gap-1.5 pt-1">
-                <span class="text-[11px] font-bold text-slate-300">Màu:</span>
-                <div id="avColorRow" class="flex gap-1 flex-wrap"></div>
-                <input id="avColorWheel" type="color" value="#38bdf8" class="w-5 h-5 shrink-0" />
+          <div class="space-y-3 text-xs">
+            <div class="flex items-center justify-between gap-2 bg-[#090d1e]/50 p-2.5 rounded-xl border border-white/5">
+              <span class="font-bold text-slate-300">Màu nhân vật:</span>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <div id="avColorRow" class="flex gap-1.5 flex-wrap"></div>
+                <input id="avColorWheel" type="color" value="#38bdf8" class="w-6 h-6" />
               </div>
             </div>
-          </div>
-
-          <!-- Style Pane -->
-          <div id="studioStylePane" class="space-y-2.5 text-xs">
             <div class="grid grid-cols-3 gap-2">
               <div>
-                <label for="selCharBody" class="block text-[10px] font-bold text-slate-400 mb-1">Dáng Người</label>
-                <select id="selCharBody" class="w-full px-2 py-1.5 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-semibold text-white">
-                  <option value="bean">Hạt Đậu</option>
-                  <option value="chubby">Mũm Mĩm</option>
-                  <option value="tall">Cao Kều</option>
-                  <option value="robot">Người Máy</option>
-                  <option value="cat">Mèo Béo</option>
+                <label for="selAvEyes" class="block text-[11px] font-bold text-slate-400 mb-1">Mắt</label>
+                <select id="selAvEyes" class="w-full px-2.5 py-2 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-semibold text-white">
+                  <option value="cute">Tròn Cute</option>
+                  <option value="cool">Kính Ngầu</option>
+                  <option value="derpy">Lác Lầy</option>
+                  <option value="wink">Nháy Mắt</option>
+                  <option value="star">Sao Lấp Lánh</option>
                 </select>
               </div>
               <div>
-                <label for="selCharHat" class="block text-[10px] font-bold text-slate-400 mb-1">Mũ / Tóc</label>
-                <select id="selCharHat" class="w-full px-2 py-1.5 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-semibold text-white">
+                <label for="selAvMouth" class="block text-[11px] font-bold text-slate-400 mb-1">Miệng</label>
+                <select id="selAvMouth" class="w-full px-2.5 py-2 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-semibold text-white">
+                  <option value="smile">Cười Tươi</option>
+                  <option value="open">Há Mồm</option>
+                  <option value="cat">Miệng Mèo :3</option>
+                  <option value="smirk">Cười Đểu</option>
+                </select>
+              </div>
+              <div>
+                <label for="selAvHat" class="block text-[11px] font-bold text-slate-400 mb-1">Mũ</label>
+                <select id="selAvHat" class="w-full px-2.5 py-2 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-semibold text-white">
                   <option value="santa" selected>🎅 Mũ Noel</option>
-                  <option value="reindeer">🦌 Sừng Tuần Lộc</option>
-                  <option value="chef">Mũ Họa Sĩ</option>
-                  <option value="crown">Vương Miện</option>
-                  <option value="cat">Tai Mèo</option>
-                  <option value="headphones">Tai Nghe</option>
-                  <option value="cap">Mũ Lưỡi Trai</option>
-                  <option value="straw">Mũ Rơm</option>
-                  <option value="halo">Thiên Thần</option>
-                  <option value="horns">Sừng Quỷ</option>
+                  <option value="reindeer">🦌 Tuần Lộc</option>
+                  <option value="beret">🎨 Mũ Họa Sĩ</option>
+                  <option value="crown">👑 Vương Miện</option>
+                  <option value="cat">🐱 Tai Mèo</option>
+                  <option value="halo">😇 Thiên Thần</option>
                   <option value="none">Không</option>
                 </select>
-              </div>
-              <div>
-                <label for="selCharAcc" class="block text-[10px] font-bold text-slate-400 mb-1">Phụ Kiện</label>
-                <select id="selCharAcc" class="w-full px-2 py-1.5 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-semibold text-white">
-                  <option value="none">Không</option>
-                  <option value="backpack">Ba Lô Đi Học</option>
-                  <option value="tie">Cà Vạt</option>
-                  <option value="glasses">Kính Ngầu</option>
-                  <option value="cape">Áo Choàng</option>
-                  <option value="apron">Tạp Dề Vẽ</option>
-                  <option value="wings">Cánh Tiên</option>
-                </select>
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-2 bg-[#090d1e]/50 p-2 rounded-xl border border-white/5">
-              <div class="flex items-center gap-2">
-                <span class="text-[10px] text-slate-400 font-bold">Cỡ Đầu:</span>
-                <input id="rngHeadScale" type="range" min="80" max="130" value="100" class="flex-1 accent-sky-400" />
-              </div>
-              <div class="flex items-center gap-2">
-                <span class="text-[10px] text-slate-400 font-bold">Cỡ Tay:</span>
-                <input id="rngHandScale" type="range" min="80" max="140" value="100" class="flex-1 accent-pink-400" />
               </div>
             </div>
           </div>
 
-          <!-- Smooth HD 512x512 Paint Face & Shirt Pane -->
-          <div id="studioPaintPane" class="hidden space-y-2 text-xs">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex gap-1">
-                <button id="tabPaintFace" type="button" class="px-2.5 py-1 rounded-lg bg-sky-400 text-[#060813] font-black">Mặt 3D</button>
-                <button id="tabPaintShirt" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 text-slate-200 font-bold">Áo Trước</button>
-              </div>
-              <label class="flex items-center gap-1 text-[11px] font-bold text-sky-300 cursor-pointer">
-                <input id="chkSymmetry" type="checkbox" checked class="accent-sky-400" />
-                Đối xứng
-              </label>
-              <label class="px-2.5 py-1 rounded-lg bg-indigo-500/25 hover:bg-indigo-500/40 border border-indigo-400/40 text-indigo-200 font-bold cursor-pointer">
-                📷 Tải Ảnh
-                <input id="inpCharImg" type="file" accept="image/*" class="hidden" />
-              </label>
-            </div>
-
-            <div class="flex items-center gap-3">
-              <canvas id="paintCanvas" width="512" height="512" class="w-32 h-32 rounded-2xl border-2 border-sky-400/50 bg-[#090d1e] cursor-crosshair touch-none shrink-0 shadow-inner"></canvas>
-              <div class="flex-1 space-y-1.5 min-w-0">
-                <div class="flex items-center gap-1 flex-wrap">
-                  <button id="pToolBrush" type="button" class="px-2 py-1 rounded-lg bg-sky-400 text-[#060813] font-black">Cọ</button>
-                  <button id="pToolEraser" type="button" class="px-2 py-1 rounded-lg bg-white/10 text-white font-bold">Tẩy</button>
-                  <button id="pToolBucket" type="button" class="px-2 py-1 rounded-lg bg-white/10 text-white font-bold">Đổ</button>
-                  <button id="btnClearCharPaint" type="button" class="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold">Reset</button>
-                </div>
-                <div class="flex items-center gap-1.5 bg-[#090d1e]/60 px-2 py-1 rounded-lg border border-white/10">
-                  <span class="text-[10px] font-bold text-slate-300 shrink-0">Cỡ cọ:</span>
-                  <input id="charBrushSize" type="range" min="3" max="48" value="14" class="flex-1 min-w-0 accent-sky-400" />
-                  <span id="charBrushSizeVal" class="text-[10px] font-black text-sky-300 w-6 text-right">14</span>
-                </div>
-                <div class="flex items-center gap-1.5 flex-wrap" id="charQuickPalette">
-                  <button data-ccol="#0f172a" type="button" class="w-4 h-4 rounded-full bg-[#0f172a] border border-white/50"></button>
-                  <button data-ccol="#ffffff" type="button" class="w-4 h-4 rounded-full bg-white border border-white/50"></button>
-                  <button data-ccol="#ef4444" type="button" class="w-4 h-4 rounded-full bg-[#ef4444] border border-white/50"></button>
-                  <button data-ccol="#f472b6" type="button" class="w-4 h-4 rounded-full bg-[#f472b6] border border-white/50"></button>
-                  <button data-ccol="#38bdf8" type="button" class="w-4 h-4 rounded-full bg-[#38bdf8] border border-white/50"></button>
-                  <button data-ccol="#facc15" type="button" class="w-4 h-4 rounded-full bg-[#facc15] border border-white/50"></button>
-                  <input id="charBrushColor" type="color" value="#0f172a" class="w-5 h-5" />
-                </div>
-                <div class="flex items-center gap-1 flex-wrap">
-                  <button data-fpreset="happy" type="button" class="cface-preset px-2 py-0.5 rounded bg-white/10 text-[10px] font-bold text-slate-200">😊 Vui</button>
-                  <button data-fpreset="cool" type="button" class="cface-preset px-2 py-0.5 rounded bg-white/10 text-[10px] font-bold text-slate-200">😎 Ngầu</button>
-                  <button data-fpreset="star" type="button" class="cface-preset px-2 py-0.5 rounded bg-white/10 text-[10px] font-bold text-slate-200">🤩 Sao</button>
-                  <button data-fpreset="cat" type="button" class="cface-preset px-2 py-0.5 rounded bg-white/10 text-[10px] font-bold text-slate-200">😺 :3</button>
-                </div>
-              </div>
-            </div>
+          <div class="rounded-2xl bg-gradient-to-r from-indigo-500/10 to-sky-500/10 border border-indigo-400/20 p-3 text-xs text-slate-300 leading-relaxed">
+            💡 <strong class="text-white">Mẹo:</strong> Gõ đáp án không cần dấu tiếng Việt cũng tính đúng, gõ gần đúng sẽ hiện gợi ý <span class="text-amber-300 font-bold">Gần đúng!</span>
           </div>
         </div>
 
@@ -363,12 +210,44 @@
               <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-bold border border-emerald-500/30">Online • Tối đa 12 người</span>
             </div>
 
-            <p class="text-xs text-emerald-100/80 leading-relaxed">
-              Tạo phòng xong bạn tùy chỉnh <strong>Số vòng, Thời gian vẽ, Bộ từ vựng, Gợi ý chữ &amp; Từ tùy chỉnh</strong> ngay trong phòng chờ!
-            </p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div>
+                <label for="selRounds" class="block text-[11px] font-bold text-slate-400 mb-1">Số Vòng</label>
+                <select id="selRounds" class="w-full px-3 py-2 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-bold text-white">
+                  <option value="2">2 Vòng</option>
+                  <option value="3" selected>3 Vòng</option>
+                  <option value="5">5 Vòng</option>
+                </select>
+              </div>
+              <div>
+                <label for="selDrawTime" class="block text-[11px] font-bold text-slate-400 mb-1">Thời Gian Vẽ</label>
+                <select id="selDrawTime" class="w-full px-3 py-2 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-bold text-white">
+                  <option value="45">45 giây</option>
+                  <option value="60" selected>60 giây</option>
+                  <option value="80">80 giây</option>
+                  <option value="100">100 giây</option>
+                </select>
+              </div>
+              <div>
+                <label for="selLang" class="block text-[11px] font-bold text-slate-400 mb-1">Bộ Từ Vựng</label>
+                <select id="selLang" class="w-full px-3 py-2 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-bold text-white">
+                  <option value="vi" selected>🇻🇳 Tiếng Việt</option>
+                  <option value="en">🇬🇧 English</option>
+                  <option value="mix">🌍 Việt + Anh</option>
+                </select>
+              </div>
+              <div>
+                <label for="selHints" class="block text-[11px] font-bold text-slate-400 mb-1">Gợi Ý Chữ</label>
+                <select id="selHints" class="w-full px-3 py-2 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-bold text-white">
+                  <option value="2" selected>Mở 2 chữ</option>
+                  <option value="3">Mở 3 chữ</option>
+                  <option value="0">Tắt gợi ý</option>
+                </select>
+              </div>
+            </div>
 
-            <button id="btnCreateRoom" type="button" class="neon-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-400 text-[#06130f] font-black text-base shadow-xl shadow-rose-500/25">
-              🎄 Tạo Phòng Noel &amp; Mở Online Ngay
+            <button id="btnCreateRoom" type="button" class="neon-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#38bdf8] via-[#818cf8] to-[#f472b6] text-[#060813] font-black text-base shadow-xl shadow-indigo-500/25">
+              🚀 Tạo Phòng & Mở Online Ngay
             </button>
           </div>
 
@@ -427,50 +306,6 @@
             <div id="lobbyPlayerGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5"></div>
           </div>
 
-          <div id="hostSettingsBox" class="hidden glass-card rounded-3xl p-5 flex flex-col gap-3 border border-sky-400/20">
-            <div class="flex items-center justify-between flex-wrap gap-2">
-              <h3 class="text-sm font-extrabold text-white">⚙️ Cài Đặt Phòng (Chỉ Chủ Phòng)</h3>
-
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-              <div>
-                <label for="selRounds" class="block text-[11px] font-bold text-slate-400 mb-1">Số Vòng</label>
-                <select id="selRounds" class="w-full px-3 py-2 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-bold text-white">
-                  <option value="2">2 Vòng</option>
-                  <option value="3" selected>3 Vòng</option>
-                  <option value="4">4 Vòng</option>
-                  <option value="5">5 Vòng</option>
-                </select>
-              </div>
-              <div>
-                <label for="selDrawTime" class="block text-[11px] font-bold text-slate-400 mb-1">Thời Gian Vẽ</label>
-                <select id="selDrawTime" class="w-full px-3 py-2 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-bold text-white">
-                  <option value="45">45 giây</option>
-                  <option value="60" selected>60 giây</option>
-                  <option value="80">80 giây</option>
-                  <option value="100">100 giây</option>
-                </select>
-              </div>
-              <div>
-                <label for="selLang" class="block text-[11px] font-bold text-slate-400 mb-1">Bộ Từ Vựng</label>
-                <select id="selLang" class="w-full px-3 py-2 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-bold text-white">
-                  <option value="vi" selected>🇻🇳 Tiếng Việt</option>
-                  <option value="en">🇬🇧 English</option>
-                  <option value="mix">🌍 Việt + Anh</option>
-                </select>
-              </div>
-              <div>
-                <label for="selHints" class="block text-[11px] font-bold text-slate-400 mb-1">Gợi Ý Chữ</label>
-                <select id="selHints" class="w-full px-3 py-2 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-bold text-white">
-                  <option value="2" selected>Mở 2 chữ</option>
-                  <option value="3">Mở 3 chữ</option>
-                  <option value="0">Tắt gợi ý</option>
-                </select>
-              </div>
-
-            </div>
-          </div>
-
           <div id="hostCustomWordsBox" class="hidden glass-card rounded-3xl p-5 flex flex-col gap-2.5">
             <div class="flex items-center justify-between">
               <h3 class="text-sm font-extrabold text-white">📝 Bộ Từ Tùy Chỉnh (Chỉ Chủ Phòng)</h3>
@@ -496,28 +331,12 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 3: 3D CLASSROOM + SKRIBBL + RECESS ==================== -->
-    <section id="viewGame" class="hidden fixed inset-0 z-30 w-screen h-[100dvh] bg-[#090d1e] overflow-hidden">
-      <!-- 3D Classroom Background -->
-      <div id="classroomBlurWrap" class="absolute inset-0 w-full h-full transition-all duration-500">
-        <canvas id="classroom3dCanvas" class="w-full h-full block"></canvas>
-      </div>
-
-      <!-- Entrance / Walkout Banner (No Recess) -->
-      <div id="recessHudLayer" class="hidden absolute inset-0 z-10 pointer-events-none">
-        <div class="absolute top-3 left-1/2 -translate-x-1/2 flex items-center gap-2 px-4 py-2 rounded-2xl bg-[#090d1e]/85 border border-sky-400/40 shadow-xl max-w-[92vw]">
-          <span id="recessPhaseBadge" class="text-xs sm:text-sm font-black text-amber-300 uppercase tracking-wide truncate">🔔 CHUÔNG REO! ĐANG VÀO LỚP...</span>
-          <span id="recessTimerPill" class="hidden"></span>
-        </div>
-      </div>
-
-      <!-- Sliding Skribbl Drawing UI -->
-      <div id="skribblUiWrap" class="skribbl-ui-slide skribbl-ui-hidden relative z-20 w-full h-full overflow-y-auto custom-scroll px-2 sm:px-4 py-2 pb-6 flex flex-col gap-2 max-w-7xl mx-auto">
-
+    <!-- ==================== VIEW 3: MAIN SKRIBBL ARENA ==================== -->
+    <section id="viewGame" class="hidden flex-1 flex flex-col gap-3 stage-pop">
       <!-- Top Status Bar with SVG Circular Timer + Glowing Word Pill -->
-      <div id="skribblTopBar" class="glass-card rounded-2xl px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div class="glass-card rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <div id="skribblTimerBox" class="relative w-11 h-11 flex items-center justify-center shrink-0">
+          <div class="relative w-12 h-12 flex items-center justify-center shrink-0">
             <svg class="w-12 h-12 -rotate-90" viewBox="0 0 44 44">
               <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="4" />
               <circle id="timerRing" cx="22" cy="22" r="18" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="0" />
@@ -542,30 +361,23 @@
       </div>
 
       <!-- 3-Column Arena -->
-      <div id="skribblArenaGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 flex-1 min-h-0">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 min-h-0">
         <!-- Left: Live Players -->
-        <div id="colPlayers" class="lg:col-span-3 glass-card rounded-2xl p-3 flex flex-col gap-2 order-2 lg:order-1">
-          <div class="flex items-center justify-between gap-1 px-1">
-            <h3 class="text-xs font-black uppercase tracking-wider text-slate-400">🏆 Bảng Điểm</h3>
-            <div id="throwPickerBar" class="flex items-center gap-1" title="Chọn đồ rồi bấm nút ném ở người chơi">
-              <button data-throw="tomato" type="button" title="Ném Cà Chua" class="throw-pick-btn px-2 py-1 rounded-lg text-xs font-bold bg-rose-500/25 border border-rose-400/70 text-white transition">🍅</button>
-              <button data-throw="poop" type="button" title="Ném Phân" class="throw-pick-btn px-2 py-1 rounded-lg text-xs font-bold bg-white/5 border border-white/10 text-slate-300 transition">💩</button>
-              <button data-throw="bomb" type="button" title="Ném Bom" class="throw-pick-btn px-2 py-1 rounded-lg text-xs font-bold bg-white/5 border border-white/10 text-slate-300 transition">💣</button>
-            </div>
-          </div>
-          <div id="gamePlayerList" class="space-y-1.5 max-h-[260px] lg:max-h-[430px] overflow-y-auto custom-scroll"></div>
+        <div class="lg:col-span-3 glass-card rounded-2xl p-3 flex flex-col gap-2 order-2 lg:order-1">
+          <h3 class="text-xs font-black uppercase tracking-wider text-slate-400 px-1">🏆 Bảng Điểm</h3>
+          <div id="gamePlayerList" class="space-y-1.5 max-h-[450px] overflow-y-auto custom-scroll"></div>
         </div>
 
         <!-- Center: Canvas & Studio Toolbar -->
-        <div id="colCanvas" class="lg:col-span-6 flex flex-col gap-2 order-1 lg:order-2">
-          <div id="drawCanvasCard" class="glass-card rounded-2xl p-2 relative overflow-hidden">
+        <div class="lg:col-span-6 flex flex-col gap-2.5 order-1 lg:order-2">
+          <div class="glass-card rounded-2xl p-2.5 relative overflow-hidden">
             <div class="canvas-wrap rounded-xl overflow-hidden bg-white relative">
-              <canvas id="drawCanvas" width="800" height="540" class="w-full aspect-[800/540] bg-white block touch-pan-y cursor-crosshair"></canvas>
+              <canvas id="drawCanvas" width="800" height="540" class="w-full aspect-[800/540] bg-white block touch-none cursor-crosshair"></canvas>
               <div id="canvasReactLayer" class="inset-0 absolute pointer-events-none overflow-hidden"></div>
             </div>
 
             <!-- Word Choice Overlay -->
-            <div id="wordPickOverlay" class="hidden absolute inset-0 bg-[#090d1e]/95 flex flex-col items-center justify-center p-5 text-center gap-4 z-20">
+            <div id="wordPickOverlay" class="hidden absolute inset-0 bg-[#090d1e]/92 backdrop-blur-md flex flex-col items-center justify-center p-5 text-center gap-4 z-20">
               <span class="px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 text-xs font-black">🎨 ĐẾN LƯỢT BẠN VẼ!</span>
               <h3 class="text-xl sm:text-2xl font-black text-white">Chọn 1 từ khóa để vẽ:</h3>
               <div id="wordChoicesRow" class="flex flex-wrap items-center justify-center gap-3"></div>
@@ -573,13 +385,13 @@
             </div>
 
             <!-- Waiting Overlay -->
-            <div id="waitingPickOverlay" class="hidden absolute inset-0 bg-[#090d1e]/94 flex flex-col items-center justify-center p-5 text-center gap-2 z-20">
+            <div id="waitingPickOverlay" class="hidden absolute inset-0 bg-[#090d1e]/88 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center gap-2 z-20">
               <div class="text-4xl animate-bounce">✏️</div>
               <h3 id="waitingPickText" class="text-lg font-black text-white">Đang chọn từ khóa...</h3>
             </div>
 
             <!-- Turn End Overlay -->
-            <div id="turnEndOverlay" class="hidden absolute inset-0 bg-[#090d1e]/95 flex flex-col items-center justify-center p-5 text-center gap-3 z-20">
+            <div id="turnEndOverlay" class="hidden absolute inset-0 bg-[#090d1e]/92 backdrop-blur-md flex flex-col items-center justify-center p-5 text-center gap-3 z-20">
               <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Hết lượt!</span>
               <div class="text-sm text-slate-300">Từ khóa bí mật là:</div>
               <div id="turnEndWord" class="text-2xl sm:text-3xl font-black text-emerald-400 tracking-wide">---</div>
@@ -588,8 +400,8 @@
 
           <!-- Pro Drawing Toolbar -->
           <div id="drawerToolbar" class="hidden glass-card rounded-2xl p-3 flex flex-col gap-2.5">
-            <div class="flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar">
-              <div class="flex items-center gap-1 shrink-0">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1 flex-wrap">
                 <button data-tool="brush" type="button" title="Cọ mượt (B)" class="tool-btn px-2.5 py-1.5 rounded-xl bg-sky-400 text-[#060813] text-xs font-black">🖌️</button>
                 <button data-tool="eraser" type="button" title="Tẩy (E)" class="tool-btn px-2.5 py-1.5 rounded-xl bg-white/10 text-white text-xs font-bold">🧽</button>
                 <button data-tool="fill" type="button" title="Đổ màu (G)" class="tool-btn px-2.5 py-1.5 rounded-xl bg-white/10 text-white text-xs font-bold">🪣</button>
@@ -600,7 +412,7 @@
                 <button data-tool="eyedrop" type="button" title="Hút màu" class="tool-btn px-2.5 py-1.5 rounded-xl bg-white/10 text-white text-xs font-bold">💉</button>
               </div>
 
-              <div class="flex items-center gap-1 shrink-0">
+              <div class="flex items-center gap-1.5">
                 <!-- Quick Size Dots -->
                 <button data-size="4" type="button" class="size-dot w-6 h-6 rounded-lg bg-white/10 flex items-center justify-center"><span class="w-1.5 h-1.5 rounded-full bg-white"></span></button>
                 <button data-size="9" type="button" class="size-dot w-6 h-6 rounded-lg bg-sky-400/30 border border-sky-400 flex items-center justify-center"><span class="w-2.5 h-2.5 rounded-full bg-white"></span></button>
@@ -611,10 +423,9 @@
               </div>
             </div>
 
-            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1.5 border-t border-white/10">
-              
+            <div class="flex items-center gap-1.5 flex-wrap pt-1.5 border-t border-white/10">
               <input id="drawColorWheel" type="color" value="#0f172a" title="Vòng tròn màu" class="w-6 h-6 shrink-0 mr-1" />
-              <div id="drawPalette" class="flex items-center gap-1.5 shrink-0"></div>
+              <div id="drawPalette" class="flex items-center gap-1.5 flex-wrap"></div>
             </div>
           </div>
 
@@ -629,25 +440,15 @@
         </div>
 
         <!-- Right: Guess & Chat Box -->
-        <div id="colChat" class="lg:col-span-3 glass-card rounded-2xl p-3 flex flex-col gap-2 order-3">
+        <div class="lg:col-span-3 glass-card rounded-2xl p-3 flex flex-col gap-2 order-3">
           <h3 class="text-xs font-black uppercase tracking-wider text-slate-400 px-1">💬 Đoán Từ & Chat</h3>
-          <div id="gameChatLog" class="flex-1 min-h-[120px] max-h-[240px] lg:max-h-[380px] overflow-y-auto custom-scroll space-y-1.5 pr-1 text-xs"></div>
+          <div id="gameChatLog" class="flex-1 min-h-[180px] max-h-[400px] overflow-y-auto custom-scroll space-y-1.5 pr-1 text-xs"></div>
           <form id="gameChatForm" class="flex gap-1.5">
             <input id="gameChatInput" type="text" maxlength="60" placeholder="Gõ đáp án tại đây..."
               class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs text-white font-semibold focus:outline-none focus:border-sky-400" />
             <button type="submit" class="px-3 py-2 rounded-xl bg-sky-400 text-[#060813] text-xs font-black shrink-0">Gửi</button>
           </form>
         </div>
-      </div>
-
-      </div>
-
-      <!-- Mobile Portrait Rotate Hint -->
-      <div id="rotatePhoneHint" class="hidden fixed inset-0 z-50 bg-[#090d1e]/95 flex flex-col items-center justify-center p-6 text-center gap-4">
-        <div class="text-5xl animate-bounce">📱🔄</div>
-        <h3 class="text-lg font-black text-sky-300">Xoay ngang điện thoại!</h3>
-        <p class="text-xs text-slate-300 max-w-xs">Màn hình ngang giúp bạn nhìn rõ cả bảng vẽ lẫn lớp học 3D và điều khiển giờ ra chơi mượt hơn.</p>
-        <button id="btnDismissRotate" type="button" class="px-5 py-2.5 rounded-xl bg-white/15 text-xs font-bold text-white">Vẫn chơi dọc</button>
       </div>
     </section>
 
@@ -656,13 +457,7 @@
       <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-4xl w-full mx-auto flex flex-col gap-6">
         <div class="text-center">
           <span class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs font-black">🏆 KẾT THÚC TRẬN ĐẤU</span>
-          <h2 class="text-3xl font-black text-white mt-2">Bục Vinh Quang 3D &amp; Triển Lãm Tranh!</h2>
-        </div>
-        <div class="relative w-full aspect-[16/9] max-h-[380px] rounded-2xl overflow-hidden border border-amber-400/30 bg-[#070b1a] shadow-2xl">
-          <canvas id="podium3dCanvas" class="w-full h-full block"></canvas>
-          <div class="absolute bottom-2 left-3 px-2.5 py-1 rounded-lg bg-black/55 text-[11px] font-bold text-slate-200 pointer-events-none">
-            🥇 Vàng • 🥈 Bạc • 🥉 Đồng • Cầm tác phẩm đẹp nhất!
-          </div>
+          <h2 class="text-3xl font-black text-white mt-2">Bục Vinh Quang & Triển Lãm Tranh!</h2>
         </div>
         <div id="finalPodium" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
         <div id="finalLeaderboard" class="space-y-1.5"></div>
@@ -686,6 +481,7 @@
     const WORDS_VI = ["con mèo", "con chó", "gà trống", "khủng long", "cá mập", "con vịt", "voi ma mút", "hươu cao cổ", "bạch tuộc", "chim cánh cụt", "cá voi", "cá heo", "sư tử", "con hổ", "gấu trúc", "con thỏ", "con rùa", "cá sấu", "con ong", "bươm bướm", "con nhện", "con cua", "tôm hùm", "cú mèo", "đại bàng", "con vẹt", "lạc đà", "ngựa vằn", "tê giác", "hà mã", "chuột túi", "gấu bắc cực", "chim hồng hạc", "ốc sên", "con muỗi", "con gián", "thằn lằn", "cá ngựa", "sao biển", "chó sói", "con cáo", "con gấu", "con khỉ", "tinh tinh", "đười ươi", "con lợn", "con bò", "con trâu", "con ngựa", "con cừu", "con dê", "chuột bạch", "chuột cống", "chuột hamster", "nhím gai", "con chồn", "hải cẩu", "sư tử biển", "cá đuối", "cá kiếm", "cá vàng", "cá chép", "lươn điện", "con ếch", "con cóc", "kỳ nhông", "rắn hổ mang", "trăn gấm", "chim bồ câu", "chim sẻ", "chim công", "chim đà điểu", "chim gõ kiến", "chim ưng", "dơi đêm", "chuồn chuồn", "bọ ngựa", "bọ cánh cứng", "kiến lửa", "châu chấu", "sâu bướm", "tằm tơ", "sứa biển", "trai ngọc", "hàu biển", "bọ cạp", "rết chúa", "tuần lộc", "nai sừng tấm", "báo đốm", "bánh mì", "phở bò", "trà sữa", "bún đậu", "dưa hấu", "pizza", "kem ốc quế", "trứng ốp la", "bánh chưng", "xôi xéo", "bánh xèo", "nem rán", "cơm tấm", "bún bò huế", "gà rán", "khoai tây chiên", "hamburger", "sushi", "mì tôm", "lẩu thái", "trà chanh", "cà phê sữa đá", "nước mía", "sinh tố bơ", "bánh trung thu", "bánh bao", "bánh flan", "kẹo mút", "bỏng ngô", "sầu riêng", "quả chuối", "quả táo", "quả dâu tây", "quả dứa", "quả nho", "quả cam", "quả dừa", "ớt cay", "củ cà rốt", "bắp ngô", "quả xoài", "quả bơ", "quả lê", "quả đào", "quả mận", "quả vải", "quả nhãn", "quả chôm chôm", "quả măng cụt", "quả thanh long", "quả đu đủ", "quả kiwi", "quả chanh", "cà chua", "dưa chuột", "bí đỏ", "khoai lang", "củ hành tây", "tỏi tây", "bông cải xanh", "nấm rơm", "bánh cuốn", "bánh giò", "bánh tét", "bánh bèo", "bánh bột lọc", "cháo lòng", "bún chả", "hủ tiếu", "mì quảng", "cao lầu", "gỏi cuốn", "chả giò", "cá kho tộ", "thịt kho tàu", "canh chua", "rau muống xào", "đậu phụ rán", "xúc xích", "bánh quy", "bánh bông lan", "bánh su kem", "bánh donut", "bánh sừng bò", "kẹo dẻo", "sô cô la", "nước dừa", "trà đào", "sữa chua", "bia hơi", "trứng vịt lộn", "chè khúc bạch", "chè bưởi", "tàu hũ đá", "bánh tráng trộn", "cây đàn guitar", "cái micro", "điện thoại", "máy tính", "tai nghe", "tivi", "cái kéo", "cây dù", "đồng hồ", "kính râm", "bàn phím", "chuột máy tính", "tủ lạnh", "máy giặt", "quạt máy", "điều hòa", "bóng đèn", "cây nến", "chiếc nhẫn", "vương miện", "chìa khóa", "ổ khóa", "cái búa", "cái cưa", "cây chổi", "thùng rác", "cái gối", "cái chăn", "ba lô", "vali", "máy ảnh", "kính lúp", "kính thiên văn", "la bàn", "bản đồ", "quyển sách", "cây bút chì", "cục tẩy", "cái cốc", "cái bát", "bảng đen", "phấn viết", "thước kẻ", "compa", "hộp bút", "cặp sách", "ghế gỗ", "bàn học", "bục giảng", "giẻ lau bảng", "đèn bàn", "lọ hoa", "quả địa cầu", "tờ giấy", "quyển vở", "bút mực", "bút xóa", "ghim giấy", "băng dính", "hồ dán", "cái lược", "gương soi", "bàn chải", "kem đánh răng", "khăn mặt", "xà phòng", "vòi hoa sen", "bồn tắm", "bồn cầu", "máy sấy tóc", "cái nồi", "cái chảo", "con dao", "cái thớt", "đôi đũa", "cái thìa", "cái dĩa", "ấm đun nước", "bình giữ nhiệt", "lò vi sóng", "nồi cơm điện", "máy xay sinh tố", "máy hút bụi", "bàn là", "móc áo", "tủ quần áo", "giường ngủ", "ghế sofa", "rèm cửa", "thảm chùi chân", "loa bluetooth", "tay cầm game", "máy chơi game", "USB", "sạc dự phòng", "đèn pin", "pin tiểu", "nam châm", "ống nhòm", "kính hiển vi", "người nhện", "siêu nhân", "ma cà rồng", "phù thủy", "công chúa", "cướp biển", "ninja", "phi hành gia", "bác sĩ", "cảnh sát", "lính cứu hỏa", "đầu bếp", "ca sĩ", "giáo viên", "họa sĩ", "nông dân", "người máy", "người tuyết", "ông già noel", "con ma", "người ngoài hành tinh", "nàng tiên cá", "thần đèn", "tôn ngộ không", "doraemon", "pikachu", "naruto", "batman", "iron man", "minion", "hoàng tử", "nhà vua", "nữ hoàng", "hiệp sĩ", "thám tử", "phi công", "thuyền trưởng", "nhà khoa học", "kỹ sư", "kiến trúc sư", "thợ mộc", "thợ điện", "bộ đội", "bồi bàn", "nhân viên giao hàng", "bảo vệ", "chú hề", "ảo thuật gia", "vũ công", "người mẫu", "học sinh", "sinh viên", "hiệu trưởng", "y tá", "nha sĩ", "thú y", "ác quỷ", "thiên thần", "xác ướp", "bộ xương", "áo dài", "áo phông", "áo khoác", "quần jean", "váy đầm", "đôi giày", "đôi dép", "đôi tất", "mũ bảo hiểm", "mũ lưỡi trai", "cà vạt", "thắt lưng", "găng tay", "khăn quàng cổ", "áo mưa", "kim tự tháp", "tháp eiffel", "ngôi nhà", "lâu đài", "bệnh viện", "trường học", "bãi biển", "công viên", "sân bóng đá", "hồ bơi", "mặt trời", "cầu vồng", "ngọn núi", "núi lửa", "mặt trăng", "ngôi sao", "đám mây", "tia sét", "cơn mưa", "lốc xoáy", "sa mạc", "rừng rậm", "thác nước", "hòn đảo", "hang động", "cây xương rồng", "cây dừa", "hoa hướng dương", "hoa hồng", "nấm độc", "hoa sen", "hoa đào", "hoa mai", "hoa cúc", "cây thông", "cây tre", "cây đa", "lá phong", "cỏ bốn lá", "bông tuyết", "giọt nước", "ngọn lửa", "viên kim cương", "hành tinh", "sao thổ", "dải ngân hà", "hố đen", "thiên thạch", "đại dương", "dòng sông", "cây cầu", "ngọn hải đăng", "cối xay gió", "nhà thờ", "chùa một cột", "hồ gươm", "vịnh hạ long", "nhà chọc trời", "siêu thị", "rạp chiếu phim", "sân bay", "nhà ga", "bến cảng", "nông trại", "chuồng gà", "nhà kính", "vườn thú", "rạp xiếc", "công trường", "nhà máy", "tên lửa", "máy bay", "xe đạp", "tàu hỏa", "ô tô", "thuyền buồm", "trực thăng", "xe buýt", "xe máy", "xe cứu thương", "xe cảnh sát", "tàu ngầm", "khinh khí cầu", "vệ tinh", "bóng đá", "cầu lông", "bơi lội", "nhảy dây", "trượt ván", "cắm trại", "câu cá", "ngủ gật", "khóc nhè", "cười sặc", "tập tạ", "chụp ảnh", "nấu ăn", "đánh răng", "tắm rửa", "bay lượn", "xe cứu hỏa", "xe tăng", "xe tải", "xe cần cẩu", "xe lu", "xe trượt tuyết", "ván lướt sóng", "thuyền kayak", "du thuyền", "tàu vũ trụ", "bóng rổ", "bóng chuyền", "bóng bàn", "quần vợt", "đánh gôn", "đấu kiếm", "bắn cung", "đấm bốc", "karate", "trượt băng", "leo núi", "lặn biển", "nhảy dù", "đua xe", "cờ vua", "cờ tướng", "đánh trống", "đàn piano", "đàn violin", "kèn trumpet", "sáo trúc", "cồng chiêng", "hát karaoke", "nhảy múa", "đọc sách", "viết bài", "vẽ tranh", "chơi game", "tưới cây", "quét nhà"];
 
     const WORDS_EN = ["cat", "dog", "elephant", "penguin", "shark", "octopus", "dinosaur", "butterfly", "giraffe", "unicorn", "lion", "tiger", "panda", "rabbit", "turtle", "crocodile", "bee", "spider", "crab", "lobster", "owl", "eagle", "parrot", "camel", "zebra", "rhino", "hippo", "kangaroo", "flamingo", "snail", "fox", "bear", "monkey", "gorilla", "pig", "cow", "horse", "sheep", "goat", "wolf", "deer", "reindeer", "hedgehog", "squirrel", "mouse", "bat", "frog", "snake", "cobra", "chameleon", "whale", "dolphin", "seal", "walrus", "stingray", "swordfish", "goldfish", "seahorse", "starfish", "jellyfish", "peacock", "ostrich", "swan", "duck", "chicken", "rooster", "turkey", "pigeon", "woodpecker", "pelican", "scorpion", "ant", "mosquito", "ladybug", "dragonfly", "caterpillar", "beetle", "grasshopper", "worm", "clam", "koala", "sloth", "cheetah", "leopard", "raccoon", "otter", "platypus", "alpaca", "llama", "mammoth", "pizza", "burger", "ice cream", "banana", "watermelon", "sushi", "coffee", "cake", "donut", "popcorn", "fries", "hotdog", "taco", "pancake", "cookie", "chocolate", "strawberry", "pineapple", "avocado", "carrot", "apple", "orange", "lemon", "grape", "cherry", "peach", "pear", "mango", "coconut", "kiwi", "tomato", "cucumber", "broccoli", "mushroom", "corn", "potato", "onion", "garlic", "pumpkin", "chili pepper", "bread", "croissant", "baguette", "sandwich", "toast", "cheese", "butter", "egg", "bacon", "steak", "chicken wing", "spaghetti", "noodles", "ramen", "soup", "salad", "burrito", "dumpling", "rice bowl", "waffle", "cupcake", "muffin", "pie", "lollipop", "candy", "marshmallow", "milkshake", "smoothie", "lemonade", "tea", "bubble tea", "soda", "juice", "milk", "honey", "jam", "peanut", "pretzel", "nachos", "kebab", "oatmeal", "pudding", "brownie", "macaron", "cheesecake", "sausage", "lobster roll", "fish and chips", "curry", "omelette", "guitar", "microphone", "headphones", "camera", "laptop", "umbrella", "glasses", "crown", "sword", "key", "hammer", "scissors", "candle", "clock", "compass", "telescope", "backpack", "balloon", "trophy", "diamond", "smartphone", "tablet", "keyboard", "monitor", "television", "speaker", "printer", "router", "battery", "flashlight", "lightbulb", "magnet", "microscope", "binoculars", "hourglass", "calendar", "envelope", "stamp", "newspaper", "book", "notebook", "pencil", "pen", "eraser", "ruler", "blackboard", "chalk", "desk", "chair", "globe", "map", "paintbrush", "palette", "easel", "glue", "tape", "stapler", "paperclip", "calculator", "mirror", "comb", "toothbrush", "soap", "towel", "bathtub", "shower", "toilet", "toilet paper", "broom", "mop", "bucket", "trash can", "vacuum", "iron", "washing machine", "refrigerator", "microwave", "toaster", "blender", "frying pan", "pot", "knife", "fork", "spoon", "chopsticks", "plate", "cup", "mug", "teapot", "pillow", "blanket", "bed", "sofa", "lamp", "curtain", "carpet", "door", "window", "ladder", "lock", "chain", "rope", "wheel", "gear", "wrench", "screwdriver", "saw", "axe", "shovel", "ghost", "wizard", "pirate", "ninja", "astronaut", "robot", "vampire", "mermaid", "superhero", "snowman", "alien", "dragon", "angel", "devil", "zombie", "mummy", "skeleton", "witch", "fairy", "genie", "king", "queen", "prince", "princess", "knight", "clown", "magician", "detective", "doctor", "nurse", "dentist", "police", "firefighter", "chef", "teacher", "artist", "farmer", "pilot", "captain", "scientist", "engineer", "carpenter", "soldier", "waiter", "singer", "dancer", "student", "cowboy", "viking", "samurai", "shirt", "t-shirt", "jacket", "coat", "sweater", "jeans", "dress", "skirt", "shoes", "boots", "sneakers", "socks", "hat", "cap", "helmet", "scarf", "gloves", "belt", "tie", "sunglasses", "rainbow", "volcano", "island", "cactus", "sunflower", "tornado", "lightning", "snowflake", "waterfall", "castle", "pyramid", "lighthouse", "sun", "moon", "star", "cloud", "rain", "thunder", "comet", "planet", "saturn", "galaxy", "black hole", "meteor", "mountain", "hill", "valley", "canyon", "cave", "desert", "forest", "jungle", "river", "lake", "ocean", "wave", "beach", "cliff", "glacier", "iceberg", "tree", "palm tree", "pine tree", "bamboo", "rose", "tulip", "daisy", "lotus", "clover", "leaf", "house", "igloo", "tent", "cabin", "barn", "windmill", "bridge", "tower", "skyscraper", "church", "school", "hospital", "airport", "train station", "stadium", "cinema", "museum", "park", "farm", "zoo", "rocket", "airplane", "bicycle", "car", "sailboat", "train", "helicopter", "submarine", "ambulance", "bus", "motorcycle", "scooter", "skateboard", "truck", "firetruck", "police car", "taxi", "tractor", "bulldozer", "crane", "tank", "spaceship", "hot air balloon", "kayak", "yacht", "ferry", "cable car", "sled", "surfboard", "parachute", "basketball", "soccer", "swimming", "fishing", "camping", "tennis", "badminton", "volleyball", "baseball", "golf", "bowling", "boxing", "karate", "archery", "fencing", "skiing", "ice skating", "surfing", "diving", "rock climbing", "piano", "violin", "drum", "trumpet", "saxophone", "flute", "accordion", "harp", "banjo", "xylophone", "sleeping", "crying", "laughing", "running", "jumping", "dancing", "singing", "cooking", "reading", "painting", "origami"];
+
 
     const BOT_ART = {
       'con mèo': [
@@ -740,7 +536,7 @@
     const AV_COLORS = ['#38bdf8', '#f472b6', '#a78bfa', '#34d399', '#fbbf24', '#fb7185', '#60a5fa', '#f97316', '#2dd4bf', '#e879f9', '#facc15', '#4ade80'];
     const BOT_NAMES = ['Bot Picasso', 'Bot Mèo Nguệch', 'Bot Nét Mượt', 'Bot Tay Run', 'Bot Thần Bút', 'Bot Bút Chì', 'Bot Tẩy Trắng', 'Bot Cọ Lông', 'Bot Vẽ Bậy', 'Bot Họa Sĩ', 'Bot Sơn Dầu'];
     const MQTT_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
-    const TOPIC_PREFIX = 'skribbl_vn_v1671';
+    const TOPIC_PREFIX = 'skribbl_vn_v17';
     const DIR_TOPIC = `${TOPIC_PREFIX}/lobby_directory`;
 
     function getPersistentId() {
@@ -754,7 +550,7 @@
     const state = {
       myId: getPersistentId(),
       myName: '',
-      myAv: { color: '#38bdf8', eyes: 'cute', mouth: 'smile', hat: 'santa', body: 'bean', acc: 'backpack', paintData: '', shirtData: '', headScale: 1, handScale: 1 },
+      myAv: { color: '#38bdf8', eyes: 'cute', mouth: 'smile', hat: 'santa' },
       roomCode: '',
       isHost: false,
       hostId: '',
@@ -768,7 +564,7 @@
       mqttConnected: false,
       sfxMuted: false,
 
-      settings: { rounds: 3, drawTime: 60, lang: 'vi', hints: 2, recessTime: 35, recessEnabled: true, onlyCustomWords: false, customWords: [] },
+      settings: { rounds: 3, drawTime: 60, lang: 'vi', hints: 2, onlyCustomWords: false, customWords: [] },
       players: {},
       phase: 'home',
       turnOrder: [],
@@ -776,19 +572,6 @@
       currentRound: 1,
       currentDrawerId: '',
       currentWord: '',
-      turnRevealed: false,
-      classroomMode: 'idle',
-      recessTimeLeft: 35,
-      recessTimerInterval: null,
-      recessItems: [],
-      bananaPeels: [],
-      recessFloatingTexts: [],
-      classroom3d: null,
-      preview3d: null,
-      keys: {},
-      isTouchDevice: ('ontouchstart' in window) || (navigator.maxTouchPoints > 0),
-      joyMove: { active: false, touchId: null, baseX: 80, baseY: 0, curX: 80, curY: 0, dx: 0, dy: 0 },
-      joyBtns: { act: { x: 0, y: 0, r: 22, label: 'DÙNG', color: '#10b981', pressed: false }, thr: { x: 0, y: 0, r: 18, label: 'NÉM', color: '#f43f5e', pressed: false }, jump: { x: 0, y: 0, r: 19, label: 'NHẢY', color: '#f59e0b', pressed: false } },
       revealedIndices: [],
       guessedMap: {},
       turnStartTime: 0,
@@ -806,13 +589,13 @@
       netBatchPts: [],
       netFlushTimer: null,
       activeStrokeId: 0,
-      remoteStrokeLastPt: {}, remoteStrokePrevMid: {}, remoteStrokeSeq: {}, netBatchSeq: 0, selectedThrow: 'tomato', lastThrowAt: 0, turnThrowCount: 0, lastReactAt: 0, turnReactCount: 0, remoteInteractGuard: {}, playerSplats: {}, thrownProps: [], bananaProjectiles: [], balloonProjectiles: [], recessCount: 0, usedMinigames: [], mg: null, podium3d: null, currentTurnReactions: 0, mg3dGroup: null,
+      remoteStrokeLastPt: {}, remoteStrokePrevMid: {}, remoteStrokeSeq: {}, netBatchSeq: 0, turnEnded: false, avatarCache: {}, lastReactAt: 0, turnReactCount: 0, remoteInteractGuard: {},
       startX: 0, startY: 0, lastX: 0, lastY: 0,
       snapshotBeforeShape: null,
       undoStack: [],
       remoteUndoStack: [],
 
-      audioCtx: null
+      silentMode: true
     };
 
     const $ = (id) => document.getElementById(id);
@@ -820,18 +603,11 @@
 
     function showView(vId) {
       views.forEach(v => $(v).classList.toggle('hidden', v !== vId));
-      const inGame = vId === 'viewGame';
-      const hdr = document.querySelector('header');
-      if (hdr) hdr.classList.toggle('hidden', inGame);
       $('btnLeaveRoom').classList.toggle('hidden', vId === 'viewHome');
-      if (state.preview3d) {
-        if (vId === 'viewHome' && state.preview3d.startLoop) state.preview3d.startLoop();
-        else if (vId !== 'viewHome' && state.preview3d.stopLoop) state.preview3d.stopLoop();
-      }
-      checkRotateHint();
       if (vId === 'viewHome') state.phase = 'home';
-      if (vId === 'viewLobby') state.phase = 'lobby';
-      if (typeof syncBgmState === 'function') syncBgmState();
+      else if (vId === 'viewLobby') state.phase = 'lobby';
+      else if (vId === 'viewGame') state.phase = 'game';
+      else if (vId === 'viewFinal') state.phase = 'final';
     }
 
     function showToast(msg, type = 'info') {
@@ -849,152 +625,19 @@
 
     document.addEventListener('click', (e) => { if (e.target && e.target.closest('button')) e.target.closest('button').blur(); });
 
-    // ==================== AUDIO SFX ====================
-    function getAudioCtx() {
-      if (!state.audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) state.audioCtx = new AC(); }
-      if (state.audioCtx && state.audioCtx.state === 'suspended') state.audioCtx.resume().catch(() => {});
-      return state.audioCtx;
-    }
-
-    function playSfx(type) {
-      if (state.sfxMuted) return;
-      if (type === 'bell') { playTrack('chuong_reo'); return; }
-      const ctx = getAudioCtx(); if (!ctx) return;
-      const now = ctx.currentTime; const o = ctx.createOscillator(); const g = ctx.createGain();
-      o.connect(g); g.connect(ctx.destination);
-      if (type === 'click') {
-        o.type = 'sine'; o.frequency.setValueAtTime(620, now); o.frequency.exponentialRampToValueAtTime(880, now + 0.05);
-        g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.06); o.start(now); o.stop(now + 0.07);
-      } else if (type === 'correct') {
-        o.type = 'triangle'; o.frequency.setValueAtTime(587, now); o.frequency.setValueAtTime(880, now + 0.08);
-        g.gain.setValueAtTime(0.16, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.25); o.start(now); o.stop(now + 0.26);
-      } else if (type === 'close') {
-        o.type = 'sine'; o.frequency.setValueAtTime(440, now); o.frequency.setValueAtTime(520, now + 0.06);
-        g.gain.setValueAtTime(0.1, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.14); o.start(now); o.stop(now + 0.15);
-      } else if (type === 'tick') {
-        o.type = 'sine'; o.frequency.setValueAtTime(900, now);
-        g.gain.setValueAtTime(0.06, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.04); o.start(now); o.stop(now + 0.05);
-      } else if (type === 'whoosh') {
-        o.type = 'sine'; o.frequency.setValueAtTime(340, now); o.frequency.exponentialRampToValueAtTime(760, now + 0.14);
-        g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.16); o.start(now); o.stop(now + 0.17);
-      }
-    }
-
-    // ==================== MP3 SOUNDTRACKS (0ms BUFFER CACHE) & RANDOM BGM ====================
-    const BGM_PLAYLIST = ['fallrain', 'jafbgm', 'stvbgm', 'nop', 'mrcm'];
-    const SFX_TRACK_NAMES = ['chuong_reo', 'squish_tomato', 'boom', 'susboom', 'ayooogima', 'shit', 'yeee'];
-    const TRACK_VOLUMES = {
-      chuong_reo: 0.40,
-      squish_tomato: 0.48,
-      boom: 0.38,
-      susboom: 0.38,
-      ayooogima: 0.36,
-      shit: 0.42,
-      yeee: 0.45
-    };
-    const sfxBufferCache = {};
-    const sfxHtmlAudioPool = {};
-    let sfxPreloadStarted = false;
-
-    state.bgmMuted = false;
-    state.bgmIdx = Math.floor(Math.random() * BGM_PLAYLIST.length);
-    let bgmAudio = null;
-
-    function preloadSoundtracks() {
-      if (sfxPreloadStarted) return;
-      sfxPreloadStarted = true;
-      const ctx = getAudioCtx();
-      SFX_TRACK_NAMES.forEach((name) => {
-        try {
-          const a = new Audio(`./soundtracks/${name}.mp3`);
-          a.preload = 'auto';
-          sfxHtmlAudioPool[name] = a;
-        } catch (_) {}
-        if (ctx && typeof fetch === 'function') {
-          fetch(`./soundtracks/${name}.mp3`)
-            .then((res) => (res.ok ? res.arrayBuffer() : null))
-            .then((arr) => (arr ? ctx.decodeAudioData(arr) : null))
-            .then((decoded) => { if (decoded) sfxBufferCache[name] = decoded; })
-            .catch(() => {});
-        }
-      });
-    }
-
-    function playTrack(name, opts = {}) {
-      if (state.sfxMuted && !opts.isBgm) return null;
-      const vol = opts.volume !== undefined ? opts.volume : (TRACK_VOLUMES[name] !== undefined ? TRACK_VOLUMES[name] : 0.45);
-      const ctx = getAudioCtx();
-      if (ctx && sfxBufferCache[name]) {
-        try {
-          const src = ctx.createBufferSource();
-          const gain = ctx.createGain();
-          src.buffer = sfxBufferCache[name];
-          gain.gain.setValueAtTime(vol, ctx.currentTime);
-          src.connect(gain);
-          gain.connect(ctx.destination);
-          src.loop = Boolean(opts.loop);
-          src.start(0);
-          if (opts.maxDurationMs) {
-            setTimeout(() => { try { src.stop(); } catch (_) {} }, opts.maxDurationMs);
-          }
-          return src;
-        } catch (_) {}
-      }
-      try {
-        const base = sfxHtmlAudioPool[name];
-        const audio = base ? base.cloneNode() : new Audio(`./soundtracks/${name}.mp3`);
-        audio.volume = vol;
-        audio.loop = Boolean(opts.loop);
-        audio.currentTime = 0;
-        audio.play().catch(() => {});
-        if (opts.maxDurationMs) {
-          setTimeout(() => { try { audio.pause(); audio.currentTime = 0; } catch (_) {} }, opts.maxDurationMs);
-        }
-        return audio;
-      } catch (_) { return null; }
-    }
-
-    function playNextRandomBgm() {
-      if (BGM_PLAYLIST.length > 1) {
-        let next = state.bgmIdx;
-        while (next === state.bgmIdx) next = Math.floor(Math.random() * BGM_PLAYLIST.length);
-        state.bgmIdx = next;
-      }
-      if (bgmAudio) { try { bgmAudio.pause(); bgmAudio.src = ''; } catch (_) {} bgmAudio = null; }
-      syncBgmState();
-    }
-
-    function syncBgmState() {
-      const btn = $('btnMuteBgm');
-      const trackName = BGM_PLAYLIST[state.bgmIdx] || 'fallrain';
-      if (btn) btn.textContent = state.bgmMuted ? '🔇 Tắt Nhạc' : `🎵 ${trackName}`;
-      const allowBgm = (state.phase === 'home' || state.phase === 'lobby');
-      if (state.bgmMuted || !allowBgm) {
-        if (bgmAudio && !bgmAudio.paused) bgmAudio.pause();
-        return;
-      }
-      if (!bgmAudio) {
-        try {
-          bgmAudio = new Audio(`./soundtracks/${trackName}.mp3`);
-          bgmAudio.addEventListener('ended', playNextRandomBgm);
-        } catch (_) { return; }
-      }
-      bgmAudio.volume = 0.26;
-      if (bgmAudio.paused) bgmAudio.play().catch(() => {});
-    }
-
-    const unlockBgmOnce = () => { preloadSoundtracks(); syncBgmState(); };
-    window.addEventListener('pointerdown', unlockBgmOnce, { passive: true });
-    window.addEventListener('keydown', unlockBgmOnce, { passive: true });
-
-    $('btnMuteBgm').addEventListener('click', () => {
-      state.bgmMuted = !state.bgmMuted;
-      $('btnMuteBgm').textContent = state.bgmMuted ? '🔇 Tắt Nhạc' : '🎵 Nhạc';
-      syncBgmState();
-    });
-    $('btnMuteSfx').addEventListener('click', () => { state.sfxMuted = !state.sfxMuted; $('btnMuteSfx').textContent = state.sfxMuted ? '🔇 Tắt SFX' : '🔊 SFX'; });
+    // Zero audio mode (silent)
 
     // ==================== AVATAR RENDERER & HOME STUDIO ====================
+    function getAvatarDataUrl(av) {
+      const key = `${av.color}|${av.eyes}|${av.mouth}|${av.hat}`;
+      if (state.avatarCache[key]) return state.avatarCache[key];
+      const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+      drawAvatar(c, av);
+      const url = c.toDataURL();
+      state.avatarCache[key] = url;
+      return url;
+    }
+
     function drawAvatar(canvas, av) {
       if (!canvas) return;
       const ctx = canvas.getContext('2d'); const w = canvas.width, h = canvas.height;
@@ -1037,18 +680,7 @@
         ctx.beginPath(); ctx.moveTo(cx - r * 0.2, cy + r * 0.32); ctx.quadraticCurveTo(cx + r * 0.1, cy + r * 0.35, cx + r * 0.28, cy + r * 0.18); ctx.stroke();
       } else { ctx.beginPath(); ctx.arc(cx, cy + r * 0.2, r * 0.22, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke(); }
 
-      if (av?.hat === 'santa') {
-        ctx.fillStyle = '#ef4444';
-        ctx.beginPath(); ctx.moveTo(cx - r * 0.72, cy - r * 0.78); ctx.lineTo(cx + r * 0.1, cy - r * 1.55); ctx.lineTo(cx + r * 0.72, cy - r * 0.78); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.roundRect(cx - r * 0.78, cy - r * 0.92, r * 1.56, r * 0.24, 6); ctx.fill();
-        ctx.beginPath(); ctx.arc(cx + r * 0.14, cy - r * 1.56, r * 0.16, 0, Math.PI * 2); ctx.fill();
-      } else if (av?.hat === 'reindeer') {
-        ctx.strokeStyle = '#78350f'; ctx.lineWidth = Math.max(2.5, w * 0.04);
-        ctx.beginPath(); ctx.moveTo(cx - r * 0.35, cy - r * 0.85); ctx.lineTo(cx - r * 0.65, cy - r * 1.45);
-        ctx.moveTo(cx + r * 0.35, cy - r * 0.85); ctx.lineTo(cx + r * 0.65, cy - r * 1.45); ctx.stroke();
-        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(cx, cy + r * 0.04, r * 0.14, 0, Math.PI * 2); ctx.fill();
-      } else if (av?.hat === 'crown') {
+      if (av?.hat === 'crown') {
         ctx.fillStyle = '#fbbf24';
         ctx.beginPath(); ctx.moveTo(cx - r * 0.55, cy - r * 0.85); ctx.lineTo(cx - r * 0.65, cy - r * 1.35);
         ctx.lineTo(cx - r * 0.2, cy - r * 1.02); ctx.lineTo(cx, cy - r * 1.45);
@@ -1064,508 +696,53 @@
       } else if (av?.hat === 'halo') {
         ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.ellipse(cx, cy - r * 1.18, r * 0.55, r * 0.16, 0, 0, Math.PI * 2); ctx.stroke();
+      } else if (av?.hat === 'santa') {
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath(); ctx.moveTo(cx - r * 0.72, cy - r * 0.78); ctx.lineTo(cx, cy - r * 1.55); ctx.lineTo(cx + r * 0.72, cy - r * 0.78); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.roundRect ? ctx.roundRect(cx - r * 0.78, cy - r * 0.9, r * 1.56, r * 0.24, r * 0.12) : ctx.fillRect(cx - r * 0.78, cy - r * 0.9, r * 1.56, r * 0.24); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx, cy - r * 1.55, r * 0.18, 0, Math.PI * 2); ctx.fill();
+      } else if (av?.hat === 'reindeer') {
+        ctx.strokeStyle = '#92400e'; ctx.lineWidth = Math.max(2, w * 0.045); ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(cx - r * 0.45, cy - r * 0.75); ctx.lineTo(cx - r * 0.75, cy - r * 1.42);
+        ctx.moveTo(cx - r * 0.6, cy - r * 1.12); ctx.lineTo(cx - r * 0.35, cy - r * 1.32);
+        ctx.moveTo(cx + r * 0.45, cy - r * 0.75); ctx.lineTo(cx + r * 0.75, cy - r * 1.42);
+        ctx.moveTo(cx + r * 0.6, cy - r * 1.12); ctx.lineTo(cx + r * 0.35, cy - r * 1.32);
+        ctx.stroke();
       }
-    }
-
-    // ==================== 3D ASSET MANAGER & STUDENT MODEL (NO EYEBROWS) ====================
-    const AssetManager = {
-      toonGrad: null, outlineMat: null, matCache: new Map(),
-      getToonGrad() {
-        if (this.toonGrad || typeof THREE === 'undefined') return this.toonGrad;
-        const d = new Uint8Array([75, 75, 75, 255, 170, 170, 170, 255, 255, 255, 255, 255]);
-        this.toonGrad = new THREE.DataTexture(d, 3, 1, THREE.RGBAFormat);
-        this.toonGrad.minFilter = THREE.NearestFilter; this.toonGrad.magFilter = THREE.NearestFilter; this.toonGrad.needsUpdate = true;
-        return this.toonGrad;
-      },
-      toonMat(color, tex = null, extra = {}) {
-        if (!tex && Object.keys(extra).length === 0) {
-          const k = String(color);
-          if (this.matCache.has(k)) return this.matCache.get(k);
-          const m = new THREE.MeshToonMaterial({ color, gradientMap: this.getToonGrad() });
-          m._isCached = true; this.matCache.set(k, m); return m;
-        }
-        return new THREE.MeshToonMaterial({ color: tex ? 0xffffff : color, map: tex || null, gradientMap: this.getToonGrad(), ...extra });
-      },
-      addOutline(mesh, s = 1.06) {
-        if (!this.outlineMat) this.outlineMat = new THREE.MeshBasicMaterial({ color: 0x090d1e, side: THREE.BackSide });
-        const o = new THREE.Mesh(mesh.geometry, this.outlineMat);
-        o.scale.setScalar(s); mesh.add(o);
-      },
-      disposeObject(obj) {
-        if (!obj) return;
-        obj.traverse((c) => {
-          if (c.geometry) c.geometry.dispose();
-          if (c.material) {
-            const mats = Array.isArray(c.material) ? c.material : [c.material];
-            mats.forEach(m => { if (m === this.outlineMat || m._isCached) return; if (m.map) m.map.dispose(); m.dispose(); });
-          }
-        });
-      }
-    };
-
-    function makeSmoothTex(liveCanvas, dataUrl) {
-      if (liveCanvas) {
-        const t = new THREE.CanvasTexture(liveCanvas);
-        t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true;
-        return t;
-      }
-      if (dataUrl) {
-        const img = new Image(), tex = new THREE.Texture(img);
-        tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.generateMipmaps = true;
-        img.onload = () => { tex.needsUpdate = true; }; img.src = dataUrl;
-        return tex;
-      }
-      return null;
-    }
-
-    function buildStudent3D(charCfg, liveFace = null, liveShirt = null) {
-      const cfg = charCfg || state.myAv;
-      const root = new THREE.Group();
-      const torsoPivot = new THREE.Group();
-      root.add(torsoPivot);
-
-      const faceTex = makeSmoothTex(liveFace, cfg.paintData);
-      const shirtTex = makeSmoothTex(liveShirt, cfg.shirtData);
-      const mainCol = new THREE.Color(cfg.color || '#38bdf8');
-      const bType = cfg.body || 'bean';
-
-      const solidBody = AssetManager.toonMat(mainCol);
-      const frontShirt = shirtTex ? AssetManager.toonMat(0xffffff, shirtTex) : solidBody;
-      let bGeo, bMat = solidBody, bodyY = 0.72, headY = 1.48;
-      if (bType === 'chubby') { bGeo = new THREE.SphereGeometry(0.64, 18, 14); bMat = frontShirt; }
-      else if (bType === 'tall') { bGeo = new THREE.CylinderGeometry(0.36, 0.42, 1.15, 16); bodyY = 0.85; headY = 1.72; bMat = [solidBody, solidBody, frontShirt]; }
-      else if (bType === 'robot') { bGeo = new THREE.BoxGeometry(0.86, 0.9, 0.64); bMat = [solidBody, solidBody, solidBody, solidBody, frontShirt, solidBody]; }
-      else if (bType === 'cat') { bGeo = new THREE.SphereGeometry(0.56, 18, 14); bMat = frontShirt; }
-      else { bGeo = new THREE.CylinderGeometry(0.46, 0.54, 0.86, 18); bMat = [solidBody, solidBody, frontShirt]; }
-
-      const bodyMesh = new THREE.Mesh(bGeo, bMat);
-      bodyMesh.position.y = bodyY; bodyMesh.castShadow = true;
-      if (bType === 'bean' || bType === 'tall') bodyMesh.rotation.y = -Math.PI / 2;
-      if (bType === 'chubby' || bType === 'cat') bodyMesh.rotation.y = -Math.PI / 2;
-      AssetManager.addOutline(bodyMesh, 1.06);
-      torsoPivot.add(bodyMesh);
-
-      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.21, 0.16, 10), AssetManager.toonMat(0xfde68a));
-      neck.position.y = headY - 0.36; torsoPivot.add(neck);
-
-      // Head Pivot (supports Air Hammer head inflation!)
-      const headPivot = new THREE.Group();
-      headPivot.position.set(0, headY, 0);
-      const headScale = Number(cfg.headScale || 1);
-      headPivot.scale.setScalar(headScale);
-      torsoPivot.add(headPivot);
-
-      const solidHead = AssetManager.toonMat(bType === 'robot' ? 0x94a3b8 : mainCol);
-      const frontFace = faceTex ? AssetManager.toonMat(0xffffff, faceTex) : solidHead;
-      let hGeo, hMat = frontFace;
-      if (bType === 'robot') {
-        hGeo = new THREE.BoxGeometry(0.92, 0.86, 0.86);
-        hMat = [solidHead, solidHead, solidHead, solidHead, frontFace, solidHead];
-      } else {
-        hGeo = new THREE.SphereGeometry(0.54, 22, 16);
-      }
-      const headMesh = new THREE.Mesh(hGeo, hMat);
-      headMesh.castShadow = true;
-      if (bType !== 'robot') headMesh.rotation.y = -Math.PI / 2;
-      AssetManager.addOutline(headMesh, 1.06);
-      headPivot.add(headMesh);
-      // Note: NO EYEBROWS as requested!
-
-      // Articulated Arms
-      const haSc = Number(cfg.handScale || 1);
-      const makeArm = (side) => {
-        const shoulder = new THREE.Group(); shoulder.position.set(side * 0.56, bodyY + 0.28, 0);
-        const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.09, 0.3, 10), AssetManager.toonMat(mainCol));
-        upper.position.y = -0.14; AssetManager.addOutline(upper, 1.1);
-        const elbow = new THREE.Group(); elbow.position.y = -0.28;
-        const fore = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.26, 10), AssetManager.toonMat(mainCol));
-        fore.position.y = -0.12; AssetManager.addOutline(fore, 1.1);
-        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.11 * haSc, 8, 8), AssetManager.toonMat(0xffffff));
-        hand.position.y = -0.26; AssetManager.addOutline(hand, 1.1);
-        elbow.add(fore, hand); shoulder.add(upper, elbow); torsoPivot.add(shoulder);
-        return { shoulder, elbow, hand };
-      };
-      const leftArm = makeArm(-1), rightArm = makeArm(1);
-
-      const makeLeg = (side) => {
-        const hip = new THREE.Group(); hip.position.set(side * 0.22, 0.36, 0);
-        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.1, 0.32, 10), AssetManager.toonMat(0xe2e8f0));
-        leg.position.y = -0.14; AssetManager.addOutline(leg, 1.1);
-        const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.11, 0.32), AssetManager.toonMat(0x1e293b));
-        shoe.position.set(0, -0.3, 0.04); AssetManager.addOutline(shoe, 1.08);
-        hip.add(leg, shoe); root.add(hip);
-        return hip;
-      };
-      const leftLeg = makeLeg(-1), rightLeg = makeLeg(1);
-
-      // Hats (attached to headPivot so they scale with head!)
-      const hatTop = 0.52;
-      const hat = cfg.hat || 'chef';
-      if (hat === 'santa') {
-        const brim = new THREE.Mesh(new THREE.TorusGeometry(0.50, 0.11, 8, 20), AssetManager.toonMat(0xffffff));
-        brim.rotation.x = Math.PI / 2; brim.position.y = hatTop - 0.02;
-        const cone = new THREE.Mesh(new THREE.ConeGeometry(0.48, 0.75, 14), AssetManager.toonMat(0xef4444));
-        cone.position.set(0, hatTop + 0.32, -0.05); cone.rotation.x = -0.18; AssetManager.addOutline(cone, 1.05);
-        const pom = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 10), AssetManager.toonMat(0xffffff));
-        pom.position.set(0, hatTop + 0.68, -0.18);
-        headPivot.add(brim, cone, pom);
-      } else if (hat === 'reindeer') {
-        const a1 = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.48, 8), AssetManager.toonMat(0x78350f));
-        a1.position.set(-0.28, hatTop + 0.22, 0); a1.rotation.z = 0.32;
-        const a2 = a1.clone(); a2.position.x = 0.28; a2.rotation.z = -0.32;
-        const rNose = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), AssetManager.toonMat(0xef4444));
-        rNose.position.set(0, 0.02, 0.56);
-        headPivot.add(a1, a2, rNose);
-      } else if (hat === 'chef') {
-        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.34, 0.22, 16), AssetManager.toonMat(0xffffff)); band.position.y = hatTop + 0.08;
-        const puff = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 12), AssetManager.toonMat(0xffffff)); puff.position.y = hatTop + 0.36; AssetManager.addOutline(puff, 1.06);
-        headPivot.add(band, puff);
-      } else if (hat === 'crown') {
-        const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.26, 0.26, 6), AssetManager.toonMat(0xfacc15)); crown.position.y = hatTop + 0.14; AssetManager.addOutline(crown, 1.08);
-        headPivot.add(crown);
-      } else if (hat === 'cat') {
-        const eGeo = new THREE.ConeGeometry(0.17, 0.36, 4);
-        const e1 = new THREE.Mesh(eGeo, AssetManager.toonMat(mainCol)); e1.position.set(-0.32, hatTop + 0.04, 0); e1.rotation.z = 0.35; AssetManager.addOutline(e1, 1.08);
-        const e2 = new THREE.Mesh(eGeo, AssetManager.toonMat(mainCol)); e2.position.set(0.32, hatTop + 0.04, 0); e2.rotation.z = -0.35; AssetManager.addOutline(e2, 1.08);
-        headPivot.add(e1, e2);
-      } else if (hat === 'headphones') {
-        const band = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.06, 8, 22, Math.PI), AssetManager.toonMat(0x38bdf8)); band.position.y = 0.08;
-        const c1 = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.12, 14), AssetManager.toonMat(0x0f172a)); c1.rotation.z = Math.PI / 2; c1.position.set(-0.54, 0, 0);
-        const c2 = c1.clone(); c2.position.x = 0.54;
-        headPivot.add(band, c1, c2);
-      } else if (hat === 'cap') {
-        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), AssetManager.toonMat(0xef4444));
-        const brim = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.06, 0.42), AssetManager.toonMat(0xef4444)); brim.position.set(0, 0.12, 0.52);
-        headPivot.add(cap, brim);
-      } else if (hat === 'straw') {
-        const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.86, 0.06, 20), AssetManager.toonMat(0xfde047)); brim.position.y = hatTop - 0.06; AssetManager.addOutline(brim, 1.05);
-        const dome = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.46, 0.28, 18), AssetManager.toonMat(0xfde047)); dome.position.y = hatTop + 0.1;
-        const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.47, 0.07, 18), AssetManager.toonMat(0xef4444)); rib.position.y = hatTop + 0.02;
-        headPivot.add(brim, dome, rib);
-      } else if (hat === 'halo') {
-        const halo = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.05, 10, 22), AssetManager.toonMat(0xfef08a)); halo.rotation.x = Math.PI / 2; halo.position.y = hatTop + 0.22;
-        headPivot.add(halo);
-      } else if (hat === 'horns') {
-        const h1 = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.36, 8), AssetManager.toonMat(0xdc2626)); h1.position.set(-0.28, hatTop + 0.12, 0.06); h1.rotation.z = 0.3;
-        const h2 = h1.clone(); h2.position.x = 0.28; h2.rotation.z = -0.3;
-        headPivot.add(h1, h2);
-      }
-
-      // Accessories
-      const acc = cfg.acc || 'none';
-      if (acc === 'backpack') {
-        const pack = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.6, 0.38), AssetManager.toonMat(0x6366f1)); pack.position.set(0, bodyY + 0.02, -0.5); AssetManager.addOutline(pack, 1.06); torsoPivot.add(pack);
-      } else if (acc === 'tie') {
-        const tie = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.34, 4), AssetManager.toonMat(0xef4444)); tie.position.set(0, bodyY + 0.14, 0.48); tie.rotation.x = Math.PI; torsoPivot.add(tie);
-      } else if (acc === 'glasses') {
-        const gl = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.16, 0.1), AssetManager.toonMat(0x020617)); gl.position.set(0, 0.06, 0.52); headPivot.add(gl);
-      } else if (acc === 'cape') {
-        const cape = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.78, 0.07), AssetManager.toonMat(0xe11d48)); cape.position.set(0, bodyY - 0.04, -0.44); cape.rotation.x = 0.18; torsoPivot.add(cape);
-      } else if (acc === 'apron') {
-        const apron = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.58, 0.07), AssetManager.toonMat(0xffffff)); apron.position.set(0, bodyY - 0.04, 0.45); torsoPivot.add(apron);
-      } else if (acc === 'wings') {
-        const w1 = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.34, 0.06), AssetManager.toonMat(0xf8fafc)); w1.position.set(-0.42, bodyY + 0.12, -0.44); w1.rotation.y = 0.4;
-        const w2 = w1.clone(); w2.position.x = 0.42; w2.rotation.y = -0.4; torsoPivot.add(w1, w2);
-      }
-
-      const holdAnchor = new THREE.Group();
-      holdAnchor.position.set(0, bodyY + 0.1, 0.75);
-      torsoPivot.add(holdAnchor);
-
-      root.userData = { torsoPivot, headPivot, leftArm, rightArm, leftLeg, rightLeg, holdAnchor };
-      return root;
     }
 
     function initHomeStudio() {
       const row = $('avColorRow'); row.innerHTML = '';
       AV_COLORS.forEach(c => {
-        const b = document.createElement('button'); b.type = 'button';
-        b.className = 'w-5 h-5 rounded-full border-2 border-white/40 transition transform hover:scale-110';
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `w-5 h-5 rounded-full border-2 ${state.myAv.color === c ? 'border-white scale-115' : 'border-transparent opacity-80'}`;
         b.style.backgroundColor = c;
-        b.addEventListener('click', () => {
-          state.myAv.color = c; $('avColorWheel').value = c;
-          drawDefFace(faceCanvasOff.getContext('2d')); saveCharData();
-          if (state.preview3d) state.preview3d.rebuild();
-        });
+        b.addEventListener('click', () => { state.myAv.color = c; $('avColorWheel').value = c; initHomeStudio(); });
         row.appendChild(b);
       });
-
-      const PAINT_RES = 512;
-      const faceCanvasOff = document.createElement('canvas'); faceCanvasOff.width = PAINT_RES; faceCanvasOff.height = PAINT_RES;
-      const shirtCanvasOff = document.createElement('canvas'); shirtCanvasOff.width = PAINT_RES; shirtCanvasOff.height = PAINT_RES;
-      [faceCanvasOff, shirtCanvasOff].forEach((cv) => {
-        const c = cv.getContext('2d'); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
-      });
-
-      const drawDefFace = (ctx) => {
-        ctx.save(); ctx.scale(2, 2);
-        ctx.fillStyle = state.myAv.color || '#38bdf8'; ctx.fillRect(0, 0, 256, 256);
-        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 8; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.arc(92, 108, 13, 0, Math.PI * 2); ctx.arc(164, 108, 13, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(88, 103, 4, 0, Math.PI * 2); ctx.arc(160, 103, 4, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(128, 136, 32, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
-        ctx.restore();
-      };
-      const drawDefShirt = (ctx) => {
-        ctx.save(); ctx.scale(2, 2);
-        ctx.fillStyle = state.myAv.color || '#38bdf8'; ctx.fillRect(0, 0, 256, 256);
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(92, 72, 72, 112);
-        ctx.fillStyle = '#38bdf8'; ctx.font = '900 42px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('A+', 128, 142);
-        ctx.restore();
-      };
-
-      const savedName = (() => { try { return localStorage.getItem('skribbl_vn_name'); } catch (_) { return ''; } })();
-      const savedAv = (() => { try { return JSON.parse(localStorage.getItem('skribbl_vn_av') || 'null'); } catch (_) { return null; } })();
-      if (savedName) $('inputName').value = savedName;
-      if (savedAv) state.myAv = { ...state.myAv, ...savedAv };
-
-      const loadImgToCanvas = (dataUrl, canvas, fallbackFn) => {
-        const ctx = canvas.getContext('2d');
-        if (dataUrl) { const im = new Image(); im.onload = () => { ctx.drawImage(im, 0, 0, PAINT_RES, PAINT_RES); if (activeTab === 'face' && canvas === faceCanvasOff) syncPaintPreview(); if (state.preview3d) state.preview3d.rebuild(); }; im.src = dataUrl; }
-        else fallbackFn(ctx);
-      };
-
-      let activeTab = 'face', pTool = 'brush', brushCol = '#0f172a', brushSize = 14, painting = false, lp = null, pMid = null;
-      const paintC = $('paintCanvas'), pctx = paintC.getContext('2d');
-      pctx.imageSmoothingEnabled = true; pctx.imageSmoothingQuality = 'high';
-      const syncPaintPreview = () => {
-        pctx.clearRect(0, 0, PAINT_RES, PAINT_RES);
-        pctx.drawImage(activeTab === 'face' ? faceCanvasOff : shirtCanvasOff, 0, 0);
-      };
-      const compressForNet = (srcCanvas) => {
-        try {
-          const tmp = document.createElement('canvas');
-          tmp.width = 160; tmp.height = 160;
-          const tctx = tmp.getContext('2d');
-          tctx.imageSmoothingEnabled = true; tctx.imageSmoothingQuality = 'high';
-          tctx.drawImage(srcCanvas, 0, 0, 160, 160);
-          const webp = tmp.toDataURL('image/webp', 0.72);
-          return webp.startsWith('data:image/webp') ? webp : tmp.toDataURL('image/jpeg', 0.75);
-        } catch (_) { return srcCanvas.toDataURL('image/png'); }
-      };
-      const saveCharData = () => {
-        state.myAv.paintData = compressForNet(faceCanvasOff);
-        state.myAv.shirtData = compressForNet(shirtCanvasOff);
-        try { localStorage.setItem('skribbl_vn_av', JSON.stringify(state.myAv)); } catch (_) {}
-      };
-
-      loadImgToCanvas(state.myAv.paintData, faceCanvasOff, drawDefFace);
-      loadImgToCanvas(state.myAv.shirtData, shirtCanvasOff, drawDefShirt);
-      syncPaintPreview();
-
-      $('avColorWheel').value = state.myAv.color || '#38bdf8';
-      $('selCharBody').value = state.myAv.body || 'bean';
-      $('selCharHat').value = state.myAv.hat || 'chef';
-      $('selCharAcc').value = state.myAv.acc || 'backpack';
-      $('rngHeadScale').value = String(Math.round((state.myAv.headScale || 1) * 100));
-      $('rngHandScale').value = String(Math.round((state.myAv.handScale || 1) * 100));
-
-      $('avColorWheel').addEventListener('input', (e) => { state.myAv.color = e.target.value; drawDefFace(faceCanvasOff.getContext('2d')); saveCharData(); if (state.preview3d) state.preview3d.rebuild(); });
-      ['selCharBody', 'selCharHat', 'selCharAcc'].forEach(id => $(id).addEventListener('change', () => {
-        state.myAv.body = $('selCharBody').value; state.myAv.hat = $('selCharHat').value; state.myAv.acc = $('selCharAcc').value;
-        saveCharData(); if (state.preview3d) state.preview3d.rebuild();
-      }));
-      $('rngHeadScale').addEventListener('input', (e) => { state.myAv.headScale = (parseInt(e.target.value, 10) || 100) / 100; saveCharData(); if (state.preview3d) state.preview3d.rebuild(); });
-      $('rngHandScale').addEventListener('input', (e) => { state.myAv.handScale = (parseInt(e.target.value, 10) || 100) / 100; saveCharData(); if (state.preview3d) state.preview3d.rebuild(); });
-
-      $('btnTabStyle3D').addEventListener('click', () => {
-        $('studioStylePane').classList.remove('hidden'); $('studioPaintPane').classList.add('hidden');
-        $('btnTabStyle3D').className = 'px-2.5 py-1 rounded-xl bg-sky-400 text-[#060813] text-[11px] font-black';
-        $('btnTabPaint3D').className = 'px-2.5 py-1 rounded-xl bg-white/10 text-slate-200 text-[11px] font-bold';
-      });
-      $('btnTabPaint3D').addEventListener('click', () => {
-        $('studioPaintPane').classList.remove('hidden'); $('studioStylePane').classList.add('hidden');
-        $('btnTabPaint3D').className = 'px-2.5 py-1 rounded-xl bg-sky-400 text-[#060813] text-[11px] font-black';
-        $('btnTabStyle3D').className = 'px-2.5 py-1 rounded-xl bg-white/10 text-slate-200 text-[11px] font-bold';
-        syncPaintPreview();
-      });
-
-      $('tabPaintFace').addEventListener('click', () => { activeTab = 'face'; $('tabPaintFace').className = 'px-2.5 py-1 rounded-lg bg-sky-400 text-[#060813] font-black'; $('tabPaintShirt').className = 'px-2.5 py-1 rounded-lg bg-white/10 text-slate-200 font-bold'; syncPaintPreview(); });
-      $('tabPaintShirt').addEventListener('click', () => { activeTab = 'shirt'; $('tabPaintShirt').className = 'px-2.5 py-1 rounded-lg bg-sky-400 text-[#060813] font-black'; $('tabPaintFace').className = 'px-2.5 py-1 rounded-lg bg-white/10 text-slate-200 font-bold'; syncPaintPreview(); });
-
-      const setPT = (t) => { pTool = t; ['pToolBrush', 'pToolEraser', 'pToolBucket'].forEach(id => { const a = (id === 'pToolBrush' && t === 'brush') || (id === 'pToolEraser' && t === 'eraser') || (id === 'pToolBucket' && t === 'bucket'); $(id).className = a ? 'px-2 py-1 rounded-lg bg-sky-400 text-[#060813] font-black' : 'px-2 py-1 rounded-lg bg-white/10 text-white font-bold'; }); };
-      $('pToolBrush').addEventListener('click', () => setPT('brush')); $('pToolEraser').addEventListener('click', () => setPT('eraser')); $('pToolBucket').addEventListener('click', () => setPT('bucket'));
-      $('charBrushColor').addEventListener('input', (e) => { brushCol = e.target.value; setPT('brush'); });
-      document.querySelectorAll('#charQuickPalette [data-ccol]').forEach(b => b.addEventListener('click', () => { brushCol = b.getAttribute('data-ccol'); $('charBrushColor').value = brushCol; setPT('brush'); }));
-      $('btnClearCharPaint').addEventListener('click', () => { if (activeTab === 'face') drawDefFace(faceCanvasOff.getContext('2d')); else drawDefShirt(shirtCanvasOff.getContext('2d')); syncPaintPreview(); saveCharData(); if (state.preview3d) state.preview3d.rebuild(); });
-
-      $('charBrushSize').addEventListener('input', (e) => {
-        brushSize = parseInt(e.target.value, 10) || 14;
-        $('charBrushSizeVal').textContent = String(brushSize);
-      });
-
-      document.querySelectorAll('.cface-preset').forEach(btn => btn.addEventListener('click', () => {
-        const type = btn.getAttribute('data-fpreset'), ctx = faceCanvasOff.getContext('2d');
-        ctx.save(); ctx.scale(2, 2);
-        ctx.fillStyle = state.myAv.color || '#38bdf8'; ctx.fillRect(0, 0, 256, 256);
-        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 8; ctx.lineCap = 'round';
-        if (type === 'happy') {
-          ctx.beginPath(); ctx.arc(92, 106, 13, 0, Math.PI * 2); ctx.arc(164, 106, 13, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.arc(64, 132, 12, 0, Math.PI * 2); ctx.arc(192, 132, 12, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(128, 136, 32, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
-        } else if (type === 'cool') {
-          ctx.fillRect(52, 84, 64, 32); ctx.fillRect(140, 84, 64, 32); ctx.fillRect(112, 92, 32, 10);
-          ctx.beginPath(); ctx.moveTo(100, 156); ctx.quadraticCurveTo(132, 172, 160, 148); ctx.stroke();
-        } else if (type === 'star') {
-          ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(90, 104, 18, 0, Math.PI * 2); ctx.arc(166, 104, 18, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(128, 154, 24, 0, Math.PI); ctx.fill();
-        } else if (type === 'cat') {
-          ctx.beginPath(); ctx.arc(90, 108, 12, 0, Math.PI * 2); ctx.arc(166, 108, 12, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(114, 144, 14, 0, Math.PI); ctx.arc(142, 144, 14, 0, Math.PI); ctx.stroke();
-        }
-        ctx.restore();
-        activeTab = 'face'; syncPaintPreview(); saveCharData(); if (state.preview3d) state.preview3d.rebuild();
-      }));
-
-      const getPPos = (e) => {
-        const r = paintC.getBoundingClientRect();
-        const cx = e.touches ? e.touches[0].clientX : e.clientX, cy = e.touches ? e.touches[0].clientY : e.clientY;
-        return { x: ((cx - r.left) / r.width) * PAINT_RES, y: ((cy - r.top) / r.height) * PAINT_RES };
-      };
-      const doPaintSmooth = (np) => {
-        const off = activeTab === 'face' ? faceCanvasOff : shirtCanvasOff;
-        const ctx = off.getContext('2d');
-        if (pTool === 'bucket') { ctx.fillStyle = brushCol; ctx.fillRect(0, 0, PAINT_RES, PAINT_RES); syncPaintPreview(); return; }
-        ctx.strokeStyle = pTool === 'eraser' ? (state.myAv.color || '#38bdf8') : brushCol;
-        ctx.fillStyle = ctx.strokeStyle;
-        ctx.lineWidth = pTool === 'eraser' ? Math.max(brushSize * 1.4, 16) : brushSize;
-        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-        const sym = activeTab === 'face' && $('chkSymmetry').checked;
-        if (!lp || !pMid) {
-          ctx.beginPath(); ctx.arc(np.x, np.y, ctx.lineWidth * 0.5, 0, Math.PI * 2); ctx.fill();
-          if (sym) { ctx.beginPath(); ctx.arc(PAINT_RES - np.x, np.y, ctx.lineWidth * 0.5, 0, Math.PI * 2); ctx.fill(); }
-          lp = np; pMid = np;
-        } else {
-          const mid = { x: (lp.x + np.x) * 0.5, y: (lp.y + np.y) * 0.5 };
-          ctx.beginPath(); ctx.moveTo(pMid.x, pMid.y); ctx.quadraticCurveTo(lp.x, lp.y, mid.x, mid.y); ctx.stroke();
-          if (sym) {
-            ctx.beginPath(); ctx.moveTo(PAINT_RES - pMid.x, pMid.y); ctx.quadraticCurveTo(PAINT_RES - lp.x, lp.y, PAINT_RES - mid.x, mid.y); ctx.stroke();
-          }
-          lp = np; pMid = mid;
-        }
-        syncPaintPreview();
-      };
-      paintC.addEventListener('mousedown', (e) => { painting = true; lp = null; pMid = null; doPaintSmooth(getPPos(e)); });
-      window.addEventListener('mousemove', (e) => { if (!painting) return; doPaintSmooth(getPPos(e)); });
-      window.addEventListener('mouseup', () => { if (painting) { painting = false; lp = null; pMid = null; saveCharData(); if (state.preview3d) state.preview3d.rebuild(); } });
-      paintC.addEventListener('touchstart', (e) => { e.preventDefault(); painting = true; lp = null; pMid = null; doPaintSmooth(getPPos(e)); }, { passive: false });
-      paintC.addEventListener('touchmove', (e) => { e.preventDefault(); if (!painting) return; doPaintSmooth(getPPos(e)); }, { passive: false });
-      paintC.addEventListener('touchend', () => { if (painting) { painting = false; lp = null; pMid = null; saveCharData(); if (state.preview3d) state.preview3d.rebuild(); } });
-
-      // Clean Square Image Upload (no yellow grid!)
-      let cropImg = null, cropX = 0, cropY = 0, cropDrag = false, cropLx = 0, cropLy = 0, cropZoom = 1;
-      const cropC = $('cropPreviewCanvas'), cctx = cropC.getContext('2d');
-      const drawCropPreview = () => {
-        if (!cropImg) return;
-        cctx.fillStyle = '#090d1e'; cctx.fillRect(0, 0, 256, 256);
-        const minSide = Math.min(cropImg.width, cropImg.height);
-        const scale = (256 / minSide) * cropZoom;
-        const dw = cropImg.width * scale, dh = cropImg.height * scale;
-        cctx.drawImage(cropImg, 128 - dw / 2 + cropX, 128 - dh / 2 + cropY, dw, dh);
-      };
-      $('inpCharImg').addEventListener('change', (e) => {
-        const f = e.target.files && e.target.files[0]; if (!f) return;
-        const r = new FileReader();
-        r.onload = (ev) => {
-          const im = new Image();
-          im.onload = () => { cropImg = im; cropX = 0; cropY = 0; cropZoom = 1; $('rngCropZoom').value = '100'; drawCropPreview(); $('cropModal').classList.remove('hidden'); };
-          im.src = ev.target.result;
-        };
-        r.readAsDataURL(f); e.target.value = '';
-      });
-      $('rngCropZoom').addEventListener('input', (e) => { cropZoom = (parseInt(e.target.value, 10) || 100) / 100; drawCropPreview(); });
-      cropC.addEventListener('mousedown', (e) => { cropDrag = true; cropLx = e.clientX; cropLy = e.clientY; });
-      window.addEventListener('mousemove', (e) => { if (!cropDrag) return; cropX += e.clientX - cropLx; cropY += e.clientY - cropLy; cropLx = e.clientX; cropLy = e.clientY; drawCropPreview(); });
-      window.addEventListener('mouseup', () => { cropDrag = false; });
-      cropC.addEventListener('touchstart', (e) => { if (e.touches.length) { cropDrag = true; cropLx = e.touches[0].clientX; cropLy = e.touches[0].clientY; } }, { passive: true });
-      cropC.addEventListener('touchmove', (e) => { if (cropDrag && e.touches.length) { cropX += e.touches[0].clientX - cropLx; cropY += e.touches[0].clientY - cropLy; cropLx = e.touches[0].clientX; cropLy = e.touches[0].clientY; drawCropPreview(); } }, { passive: true });
-      cropC.addEventListener('touchend', () => { cropDrag = false; });
-      $('btnCancelCrop').addEventListener('click', () => { $('cropModal').classList.add('hidden'); cropImg = null; });
-      $('btnConfirmCrop').addEventListener('click', () => {
-        const off = activeTab === 'face' ? faceCanvasOff : shirtCanvasOff;
-        off.getContext('2d').drawImage(cropC, 0, 0, PAINT_RES, PAINT_RES);
-        syncPaintPreview(); saveCharData(); if (state.preview3d) state.preview3d.rebuild();
-        $('cropModal').classList.add('hidden'); cropImg = null;
-      });
-
-      $('btnRandAv').addEventListener('click', () => {
-        playSfx('click');
-        const bodies = ['bean', 'chubby', 'tall', 'robot', 'cat'];
-        const hats = ['santa', 'reindeer', 'chef', 'crown', 'cat', 'headphones', 'cap', 'straw', 'halo', 'horns', 'none'];
-        const accs = ['none', 'backpack', 'tie', 'glasses', 'cape', 'apron', 'wings'];
-        state.myAv.color = AV_COLORS[Math.floor(Math.random() * AV_COLORS.length)];
-        state.myAv.body = bodies[Math.floor(Math.random() * bodies.length)];
-        state.myAv.hat = hats[Math.floor(Math.random() * hats.length)];
-        state.myAv.acc = accs[Math.floor(Math.random() * accs.length)];
-        $('avColorWheel').value = state.myAv.color; $('selCharBody').value = state.myAv.body; $('selCharHat').value = state.myAv.hat; $('selCharAcc').value = state.myAv.acc;
-        drawDefFace(faceCanvasOff.getContext('2d')); drawDefShirt(shirtCanvasOff.getContext('2d'));
-        syncPaintPreview(); saveCharData(); if (state.preview3d) state.preview3d.rebuild();
-      });
-
-      // 3D Preview Stage on Home
-      const c3d = $('home3dCanvas');
-      if (c3d && typeof THREE !== 'undefined') {
-        let ren = null;
-        try { ren = new THREE.WebGLRenderer({ canvas: c3d, antialias: true }); } catch (_) {}
-        if (ren) {
-          ren.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-          const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0d132b);
-          const cam = new THREE.PerspectiveCamera(40, 1, 0.1, 30); cam.position.set(0, 1.45, 3.8); cam.lookAt(0, 1.0, 0);
-          scene.add(new THREE.HemisphereLight(0xbae6fd, 0x1e293b, 0.8), new THREE.DirectionalLight(0xffffff, 0.95));
-          const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.25, 0.22, 20), AssetManager.toonMat(0x38bdf8)); ped.position.y = -0.11; scene.add(ped);
-          let cg = buildStudent3D(state.myAv, faceCanvasOff, shirtCanvasOff); scene.add(cg);
-          let rotY = 0, drag = false, lx = 0, lw = 0, lh = 0, raf = 0;
-          c3d.addEventListener('mousedown', (e) => { drag = true; lx = e.clientX; });
-          window.addEventListener('mousemove', (e) => { if (drag) { rotY += (e.clientX - lx) * 0.02; lx = e.clientX; } });
-          window.addEventListener('mouseup', () => { drag = false; });
-          c3d.addEventListener('touchstart', (e) => { if (e.touches.length) { drag = true; lx = e.touches[0].clientX; } }, { passive: true });
-          c3d.addEventListener('touchmove', (e) => { if (drag && e.touches.length) { rotY += (e.touches[0].clientX - lx) * 0.02; lx = e.touches[0].clientX; } }, { passive: true });
-          c3d.addEventListener('touchend', () => { drag = false; });
-          const anim = (now) => {
-            raf = requestAnimationFrame(anim);
-            if (document.hidden || $('viewHome').classList.contains('hidden')) return;
-            const r = c3d.getBoundingClientRect();
-            if (r.width > 0 && r.height > 0) {
-              const rw = Math.round(r.width), rh = Math.round(r.height);
-              if (rw !== lw || rh !== lh) { lw = rw; lh = rh; ren.setSize(rw, rh, false); cam.aspect = rw / rh; cam.updateProjectionMatrix(); }
-            }
-            // Auto-rotation disabled so character stays steady while painting/editing
-            cg.rotation.y = rotY;
-            if (cg.userData.torsoPivot) cg.userData.torsoPivot.position.y = Math.sin(now * 0.004) * 0.025;
-            ren.render(scene, cam);
-          };
-          const startLoop = () => { if (!raf) raf = requestAnimationFrame(anim); };
-          const stopLoop = () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } };
-          state.preview3d = {
-            rebuild: () => { scene.remove(cg); AssetManager.disposeObject(cg); cg = buildStudent3D(state.myAv, faceCanvasOff, shirtCanvasOff); scene.add(cg); },
-            startLoop, stopLoop
-          };
-          startLoop();
-        }
-      }
+      $('avColorWheel').value = state.myAv.color; $('selAvEyes').value = state.myAv.eyes;
+      $('selAvMouth').value = state.myAv.mouth; $('selAvHat').value = state.myAv.hat;
+      drawAvatar($('homeAvCanvas'), state.myAv);
     }
 
-    const avatarImgCache = {};
-    function drawAvatar(canvas, av) {
-      if (!canvas || !av) return;
-      const ctx = canvas.getContext('2d'); const w = canvas.width, h = canvas.height;
-      ctx.clearRect(0, 0, w, h);
-      if (av.paintData) {
-        let im = avatarImgCache[av.paintData];
-        if (im && im.complete) { ctx.drawImage(im, 0, 0, w, h); return; }
-        if (!im) {
-          im = new Image();
-          avatarImgCache[av.paintData] = im;
-          im.src = av.paintData;
-        }
-        im.addEventListener('load', () => { try { ctx.drawImage(im, 0, 0, w, h); } catch (_) {} }, { once: true });
-        return;
-      }
-      ctx.fillStyle = av.color || '#38bdf8';
-      ctx.beginPath(); ctx.arc(w / 2, h / 2, w * 0.4, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#0f172a';
-      ctx.beginPath(); ctx.arc(w * 0.38, h * 0.44, w * 0.07, 0, Math.PI * 2); ctx.arc(w * 0.62, h * 0.44, w * 0.07, 0, Math.PI * 2); ctx.fill();
-    }
+    $('avColorWheel').addEventListener('input', (e) => { state.myAv.color = e.target.value; drawAvatar($('homeAvCanvas'), state.myAv); });
+    $('selAvEyes').addEventListener('change', (e) => { state.myAv.eyes = e.target.value; drawAvatar($('homeAvCanvas'), state.myAv); });
+    $('selAvMouth').addEventListener('change', (e) => { state.myAv.mouth = e.target.value; drawAvatar($('homeAvCanvas'), state.myAv); });
+    $('selAvHat').addEventListener('change', (e) => { state.myAv.hat = e.target.value; drawAvatar($('homeAvCanvas'), state.myAv); });
+    $('btnRandAv').addEventListener('click', () => { const eyes = ['cute', 'cool', 'derpy', 'wink', 'star']; const mouths = ['smile', 'open', 'cat', 'smirk']; const hats = ['santa', 'reindeer', 'beret', 'crown', 'cat', 'halo', 'none'];
+      state.myAv = {
+        color: AV_COLORS[Math.floor(Math.random() * AV_COLORS.length)],
+        eyes: eyes[Math.floor(Math.random() * eyes.length)], mouth: mouths[Math.floor(Math.random() * mouths.length)], hat: hats[Math.floor(Math.random() * hats.length)]
+      };
+      initHomeStudio();
+    });
+
+    try {
+      const sn = localStorage.getItem('skribbl_vn_name'); const sa = localStorage.getItem('skribbl_vn_av');
+      if (sn) $('inputName').value = sn; if (sa) state.myAv = { ...state.myAv, ...JSON.parse(sa) };
+    } catch (_) {}
     initHomeStudio();
 
     function stripAccents(str) {
@@ -1599,7 +776,7 @@
           const msg = JSON.parse(payload.toString());
           if (msg.action === 'disband' && msg.roomCode) delete state.publicRooms[msg.roomCode];
           else if (msg.roomCode) state.publicRooms[msg.roomCode] = { ...msg, ts: Date.now() };
-          if (state.phase === 'home') renderPublicRooms();
+          renderPublicRooms();
         } catch (_) {}
       });
       setInterval(() => {
@@ -1633,7 +810,7 @@
       });
       box.querySelectorAll('[data-qjoin]').forEach(btn => btn.addEventListener('click', () => { $('inputRoomCode').value = btn.getAttribute('data-qjoin'); $('btnJoinRoom').click(); }));
     }
-    $('btnRefreshRooms').addEventListener('click', () => { playSfx('click'); renderPublicRooms(); });
+    $('btnRefreshRooms').addEventListener('click', () => { renderPublicRooms(); });
     initDirectoryMqtt();
 
     function connectMqtt(roomCode, onReady) {
@@ -1642,7 +819,7 @@
       let idx = 0, resolved = false;
       const tryConn = () => {
         if (typeof mqtt === 'undefined') { setConnBadge('err', 'Offline (Bot)'); state.mqttConnected = false; if (!resolved) { resolved = true; onReady(false); } return; }
-        const client = mqtt.connect(MQTT_BROKERS[idx], { clientId: 'sk_' + state.myId + '_' + Math.random().toString(36).slice(2, 5), clean: true, keepalive: 20, connectTimeout: 3500, reconnectPeriod: 1500 });
+        const client = mqtt.connect(MQTT_BROKERS[idx], { clientId: 'sk_' + state.myId + '_' + Math.random().toString(36).slice(2, 5), clean: true, connectTimeout: 5500, reconnectPeriod: 4000 });
         state.mqttClient = client;
         const t = setTimeout(() => {
           if (!resolved && !client.connected) {
@@ -1653,7 +830,7 @@
         }, 6000);
         client.on('connect', () => {
           clearTimeout(t); state.mqttConnected = true; setConnBadge('ok', `Online • ${roomCode}`);
-          client.subscribe(`${TOPIC_PREFIX}/${roomCode}/#`, { qos: 0 }, (err) => { if (!resolved) { resolved = true; onReady(!err); } });
+          client.subscribe(`${TOPIC_PREFIX}/${roomCode}/#`, (err) => { if (!resolved) { resolved = true; onReady(!err); } });
         });
         client.on('message', (topic, payload) => {
           try { const msg = JSON.parse(payload.toString()); if (msg && msg.senderId !== state.myId) handleNet(msg); } catch (_) {}
@@ -1729,18 +906,8 @@
           break;
         }
         case 'lobby_chat': appendLobbyChat(msg.name, msg.text, false); break;
-        case 'start_countdown': {
-          if (!state.isHost) {
-            state.turnOrder = msg.turnOrder; state.settings = msg.settings || state.settings;
-            runClassCountdown(msg.turnOrder);
-          }
-          break;
-        }
         case 'start_game': {
-          if (!state.isHost) {
-            state.turnOrder = msg.turnOrder; state.currentRound = 1; state.turnIdx = 0; state.gallery = []; $('gameChatLog').innerHTML = '';
-            enterClassroomAndAnimate(msg.turnOrder);
-          }
+          if (!state.isHost) { state.turnOrder = msg.turnOrder; state.currentRound = 1; state.turnIdx = 0; state.gallery = []; $('gameChatLog').innerHTML = ''; showView('viewGame'); }
           break;
         }
         case 'turn_pick': {
@@ -1785,49 +952,35 @@
         }
         case 'guess_chat_broadcast': {
           appendGameChat(msg.name, msg.text, msg.kind || 'normal');
-          if (msg.kind === 'close') playSfx('close');
-          break;
+          if (msg.kind === 'close') break;
         }
         case 'close_guess_private': {
           if (msg.targetId === state.myId) {
-            appendGameChat('🔥', `"${msg.text}" gần đúng rồi!`, 'close');
-            playSfx('close');
-          }
+            appendGameChat('🔥', `"${msg.text}" gần đúng rồi!`, 'close'); }
           break;
         }
         case 'player_guessed': {
           state.guessedMap[msg.playerId] = true;
           if (state.players[msg.playerId]) state.players[msg.playerId].score = msg.newScore;
           if (state.players[state.currentDrawerId]) state.players[state.currentDrawerId].score = msg.drawerScore;
-          appendGameChat('🎉', `${state.players[msg.playerId]?.name || 'Ai đó'} đã đoán đúng!`, 'correct');
-          playSfx('correct'); renderGamePlayers();
+          appendGameChat('🎉', `${state.players[msg.playerId]?.name || 'Ai đó'} đã đoán đúng!`, 'correct'); renderGamePlayers();
           break;
         }
         case 'turn_end': {
-          if (!state.isHost) { state.players = msg.players; showTurnEndOverlay(msg.word); }
+          if (!state.isHost) { state.turnEnded = true; state.currentWord = ''; state.players = msg.players; showTurnEndOverlay(msg.word); }
           break;
         }
         case 'game_over': {
-          if (!state.isHost) { state.players = msg.players; triggerEndGameWalkout(msg.players); }
+          if (!state.isHost) { state.players = msg.players; enterFinalView(); }
           break;
         }
         case 'react': {
           const sid = msg.senderId || 'anon';
-          const g = state.remoteInteractGuard[sid] || { lastReact: 0, reacts: 0, lastThrow: 0, throws: 0 };
+          const g = state.remoteInteractGuard[sid] || { lastReact: 0, reacts: 0 };
           const nowTs = Date.now();
           if (nowTs - g.lastReact >= 2500 && g.reacts < 5) {
             g.lastReact = nowTs; g.reacts++; state.remoteInteractGuard[sid] = g;
             spawnCanvasReact(msg.emoji);
-          }
-          break;
-        }
-        case 'throw_item': {
-          const sid = msg.senderId || msg.fromId || 'anon';
-          const g = state.remoteInteractGuard[sid] || { lastReact: 0, reacts: 0, lastThrow: 0, throws: 0 };
-          const nowTs = Date.now();
-          if (nowTs - g.lastThrow >= 2500 && g.throws < 5) {
-            g.lastThrow = nowTs; g.throws++; state.remoteInteractGuard[sid] = g;
-            launchThrowAnim(msg.fromId, msg.toId, msg.kind);
           }
           break;
         }
@@ -1847,8 +1000,7 @@
       return { id: state.myId, name: state.myName, av: { ...state.myAv }, isBot: false, isHost: state.isHost, score: 0 };
     }
 
-    $('btnCreateRoom').addEventListener('click', () => {
-      playSfx('click'); validateProfile();
+    $('btnCreateRoom').addEventListener('click', () => { validateProfile();
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let code = ''; for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
       state.roomCode = code; state.isHost = true; state.hostId = state.myId;
@@ -1875,8 +1027,7 @@
       });
     });
 
-    $('btnJoinRoom').addEventListener('click', () => {
-      playSfx('click'); validateProfile();
+    $('btnJoinRoom').addEventListener('click', () => { validateProfile();
       const code = $('inputRoomCode').value.trim().toUpperCase();
       if (code.length < 3) { showToast('Nhập mã phòng hợp lệ!', 'warn'); return; }
       state.roomCode = code;
@@ -1904,13 +1055,11 @@
       }
       const c = state.mqttClient; state.mqttClient = null; state.mqttConnected = false;
       if (c) setTimeout(() => { try { c.end(true); } catch (_) {} }, 150);
-      disposeClassroom3D();
-      if (typeof disposePodium3D === 'function') disposePodium3D();
       state.phase = 'home'; state.roomCode = ''; state.isHost = false;
       setConnBadge('err', 'Chưa vào phòng'); showView('viewHome');
     }
 
-    $('btnLeaveRoom').addEventListener('click', () => { playSfx('click'); leaveRoom(true); });
+    $('btnLeaveRoom').addEventListener('click', () => { leaveRoom(true); });
     window.addEventListener('beforeunload', () => {
       if (state.roomCode) {
         if (state.isHost) { sendNet('room_disband', { hostId: state.myId }); advertiseRoom(true); }
@@ -1922,7 +1071,7 @@
     function renderLobby() {
       $('lobbyRoomCode').textContent = state.roomCode;
       const langMap = { vi: 'Tiếng Việt', en: 'English', mix: 'Việt + Anh' };
-      $('lobbySettingsText').textContent = `${state.settings.rounds} Vòng • ${state.settings.drawTime}s/lượt • ${langMap[state.settings.lang] || 'Việt'} • ${state.settings.recessEnabled !== false ? `🔔 Ra chơi ${state.settings.recessTime || 35}s` : '⚡ Không ra chơi'}`;
+      $('lobbySettingsText').textContent = `${state.settings.rounds} Vòng • ${state.settings.drawTime}s/lượt • ${langMap[state.settings.lang] || 'Việt'}`;
       const list = Object.values(state.players);
       $('lobbyPlayerCount').textContent = list.length;
 
@@ -1930,10 +1079,10 @@
       list.forEach(p => {
         const card = document.createElement('div');
         card.className = 'flex items-center justify-between gap-2 p-3 rounded-2xl bg-[#090d1e]/75 border border-white/10';
-        const avId = 'lav_' + p.id;
+        const avSrc = getAvatarDataUrl(p.av || { color: '#38bdf8', eyes: 'cute', mouth: 'smile', hat: 'none' });
         card.innerHTML = `
           <div class="flex items-center gap-2.5 min-w-0">
-            <canvas id="${avId}" width="44" height="44" class="w-11 h-11 rounded-xl bg-[#161c38] shrink-0"></canvas>
+            <img src="${avSrc}" alt="" class="w-11 h-11 rounded-xl bg-[#161c38] shrink-0" />
             <div class="min-w-0">
               <div class="text-sm font-extrabold text-white truncate">${escapeHtml(p.name)} ${p.id === state.myId ? '<span class="text-[10px] text-sky-400">(Bạn)</span>' : ''}</div>
               <div class="text-[11px] text-slate-400">${p.isHost ? '👑 Chủ phòng' : (p.isBot ? '🤖 AI Bot' : '🎨 Người chơi')}</div>
@@ -1942,7 +1091,6 @@
           ${state.isHost && p.id !== state.myId ? `<button data-kick="${p.id}" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 hover:bg-rose-500/30 font-bold">Kick</button>` : ''}
         `;
         grid.appendChild(card);
-        drawAvatar(document.getElementById(avId), p.av);
       });
 
       grid.querySelectorAll('[data-kick]').forEach(btn => btn.addEventListener('click', () => {
@@ -1956,42 +1104,16 @@
       $('btnAddBot').classList.toggle('hidden', !state.isHost);
       $('btnStartGame').classList.toggle('hidden', !state.isHost);
       $('hostCustomWordsBox').classList.toggle('hidden', !state.isHost);
-      if ($('hostSettingsBox')) {
-        $('hostSettingsBox').classList.toggle('hidden', !state.isHost);
-        if (state.isHost) {
-          $('selRounds').value = String(state.settings.rounds);
-          $('selDrawTime').value = String(state.settings.drawTime);
-          $('selLang').value = state.settings.lang;
-          $('selHints').value = String(state.settings.hints);
-        }
-      }
       $('btnStartGame').disabled = list.length < 2;
     }
 
-    function syncLobbySettingsFromHost() {
-      if (!state.isHost) return;
-      state.settings.rounds = parseInt($('selRounds').value, 10) || 3;
-      state.settings.drawTime = parseInt($('selDrawTime').value, 10) || 60;
-      state.settings.lang = $('selLang').value || 'vi';
-      state.settings.hints = parseInt($('selHints').value, 10) || 0;
-      renderLobby();
-      sendNet('room_sync', { hostId: state.hostId, settings: state.settings, players: state.players, phase: state.phase });
-    }
-    ['selRounds', 'selDrawTime', 'selLang', 'selHints'].forEach(id => {
-      if ($(id)) $(id).addEventListener('change', syncLobbySettingsFromHost);
-    });
-
-    $('btnCopyCode').addEventListener('click', () => {
-      playSfx('click');
-      if (navigator.clipboard && navigator.clipboard.writeText) {
+    $('btnCopyCode').addEventListener('click', () => { if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(state.roomCode).then(() => showToast(`Đã copy mã ${state.roomCode}!`, 'success')).catch(() => {});
       }
     });
 
     $('btnAddBot').addEventListener('click', () => {
-      if (!state.isHost) return;
-      playSfx('click');
-      const count = Object.keys(state.players).length;
+      if (!state.isHost) return; const count = Object.keys(state.players).length;
       if (count >= 12) { showToast('Phòng tối đa 12 người!', 'warn'); return; }
       const existing = new Set(Object.values(state.players).map(p => p.name));
       const bName = BOT_NAMES.find(n => !existing.has(n)) || `Bot #${count + 1}`;
@@ -2023,35 +1145,17 @@
     });
 
     // ==================== GAME FLOW (FIXED ROUND 2+ WORD PICK & TIMERS) ====================
-    function runClassCountdown(turnOrder) {
-      const ov = $('countdownOverlay'), num = $('countdownNum');
-      ov.classList.remove('hidden');
-      let c = 3; num.textContent = '3'; playSfx('click');
-      const iv = setInterval(() => {
-        c--;
-        if (c > 0) { num.textContent = String(c); playSfx('click'); }
-        else if (c === 0) { num.textContent = 'VÀO LỚP!'; playSfx('bell'); }
-        else {
-          clearInterval(iv); ov.classList.add('hidden');
-          if (state.isHost) sendNet('start_game', { turnOrder });
-          enterClassroomAndAnimate(turnOrder);
-        }
-      }, 750);
-    }
-
     $('btnStartGame').addEventListener('click', () => {
-      if (!state.isHost) return;
-      playSfx('correct');
-      const rawCustom = $('inputCustomWords').value.split(',').map(w => w.trim().toLowerCase()).filter(Boolean);
+      if (!state.isHost) return; const rawCustom = $('inputCustomWords').value.split(',').map(w => w.trim().toLowerCase()).filter(Boolean);
       state.settings.customWords = rawCustom;
       state.settings.onlyCustomWords = $('chkOnlyCustomWords').checked;
 
       Object.values(state.players).forEach(p => { p.score = 0; });
       state.turnOrder = Object.keys(state.players);
-      state.currentRound = 1; state.turnIdx = 0; state.recessCount = 0; state.gallery = [];
-      tryRequestLandscapeFullscreen(); $('gameChatLog').innerHTML = '';
-      sendNet('start_countdown', { turnOrder: state.turnOrder, settings: state.settings });
-      runClassCountdown(state.turnOrder);
+      state.currentRound = 1; state.turnIdx = 0; state.gallery = []; $('gameChatLog').innerHTML = '';
+      sendNet('start_game', { turnOrder: state.turnOrder });
+      showView('viewGame');
+      hostStartTurn();
     });
 
     function getWordPool() {
@@ -2084,7 +1188,7 @@
       }
       if (state.currentRound > state.settings.rounds) {
         sendNet('game_over', { players: state.players });
-        triggerEndGameWalkout(state.players);
+        enterFinalView();
         return;
       }
       const drawerId = state.turnOrder[state.turnIdx];
@@ -2096,7 +1200,7 @@
       clearAllTimers();
       state.phase = 'game'; state.currentRound = round; state.turnIdx = tIdx;
       state.currentDrawerId = drawerId; state.guessedMap = {}; state.revealedIndices = [];
-      state.currentWord = ''; state.turnRevealed = false; state.currentTurnReactions = 0; state.turnThrowCount = 0; state.turnReactCount = 0; state.lastThrowAt = 0; state.lastReactAt = 0; state.remoteInteractGuard = {}; state.undoStack = []; state.remoteUndoStack = []; state.remoteStrokeLastPt = {}; if (typeof updateInteractUi === 'function') updateInteractUi();
+      state.turnEnded = false; state.currentWord = ''; state.turnReactCount = 0; state.lastReactAt = 0; state.remoteInteractGuard = {}; state.undoStack = []; state.remoteUndoStack = []; state.remoteStrokeLastPt = {}; if (typeof updateReactUi === 'function') updateReactUi(); state.remoteStrokePrevMid = {}; state.remoteStrokeSeq = {};
       clearDrawCanvas(false);
 
       $('gameRoundText').textContent = `VÒNG ${round} / ${state.settings.rounds}`;
@@ -2110,9 +1214,6 @@
       $('turnEndOverlay').classList.add('hidden');
       const isMe = (drawerId === state.myId);
       $('drawerToolbar').classList.toggle('hidden', !isMe);
-      if ($('colCanvas')) $('colCanvas').classList.toggle('is-viewer', !isMe);
-      $('drawCanvas').classList.toggle('touch-none', isMe);
-      $('drawCanvas').classList.toggle('touch-pan-y', !isMe);
       $('viewerReactBar').classList.toggle('hidden', isMe);
 
       if (isMe) {
@@ -2125,7 +1226,7 @@
           b.type = 'button';
           b.className = 'neon-btn px-5 py-3 rounded-2xl bg-gradient-to-r from-sky-400 to-indigo-400 text-[#060813] font-black text-base shadow-lg';
           b.textContent = w.toUpperCase();
-          b.addEventListener('click', () => { playSfx('click'); selectWordAndDraw(w); });
+          b.addEventListener('click', () => { selectWordAndDraw(w); });
           row.appendChild(b);
         });
         let pSec = 12;
@@ -2147,7 +1248,7 @@
             sendNet('turn_draw', { drawerId, word: w, wordLen: w.length, wordMask: mask });
             enterTurnDraw(drawerId, w.length, mask);
             runBotDrawing(w);
-          }, 1300);
+          }, 1200);
           state.botActionTimers.push(t);
         }
       }
@@ -2164,6 +1265,7 @@
     function enterTurnDraw(drawerId, wordLen, wordMask) {
       $('wordPickOverlay').classList.add('hidden');
       $('waitingPickOverlay').classList.add('hidden');
+      state.turnEnded = false;
       state.turnStartTime = Date.now();
       const isMe = (drawerId === state.myId);
       $('wordHintLabel').textContent = isMe ? 'TỪ KHÓA CỦA BẠN' : 'ĐOÁN TỪ KHÓA';
@@ -2172,7 +1274,6 @@
       if (state.isHost) {
         const bots = Object.values(state.players).filter(p => p.isBot && p.id !== drawerId);
         bots.forEach((bot, idx) => {
-          // Smart AI observation chat while watching the canvas
           const obsDelay = (6 + idx * 5 + Math.random() * 5) * 1000;
           const tObs = setTimeout(() => {
             if (state.phase !== 'game' || !state.currentWord || state.guessedMap[bot.id]) return;
@@ -2181,7 +1282,6 @@
           }, obsDelay);
           state.botActionTimers.push(tObs);
 
-          // Final solve (bots also react faster once the canvas has rich detail)
           const guessDelay = (14 + idx * 9 + Math.random() * 9) * 1000;
           const t = setTimeout(() => {
             if (state.phase !== 'game' || !state.currentWord || state.guessedMap[bot.id]) return;
@@ -2205,9 +1305,7 @@
         secs--;
         $('gameTimer').textContent = Math.max(0, secs);
         ring.style.strokeDashoffset = String(CIRC * (1 - Math.max(0, secs) / totalSecs));
-        if (secs <= 5 && secs > 0) playSfx('tick');
-
-        if (state.isHost && state.currentWord && hintTimes.includes(secs)) {
+        if (secs <= 5 && secs > 0) if (state.isHost && state.currentWord && hintTimes.includes(secs)) {
           const avail = state.currentWord.split('').map((c, i) => (c !== ' ' && !state.revealedIndices.includes(i)) ? i : -1).filter(i => i >= 0);
           if (avail.length > 1) {
             state.revealedIndices.push(avail[Math.floor(Math.random() * avail.length)]);
@@ -2262,7 +1360,7 @@
     function generateBotCanvasComment(word) {
       const info = analyzeDrawCanvas();
       if (info.inkRatio < 0.008) {
-        const emptyMsgs = ['Chưa thấy nét nào luôn á 👀', 'Khoan, đang suy nghĩ bố cục hả bạn?', 'Vẽ lẹ tay nào họa sĩ ơi!'];
+        const emptyMsgs = ['Chưa thấy nét nào luôn á 👀', 'Đang suy nghĩ bố cục hả bạn?', 'Vẽ lẹ tay nào họa sĩ ơi!'];
         return emptyMsgs[Math.floor(Math.random() * emptyMsgs.length)];
       }
       const wNorm = stripAccents(word || '');
@@ -2345,13 +1443,13 @@
 
       if (kind === 'feline' || kind === 'canine' || kind === 'mammal') {
         const bodyC = kind === 'feline' ? pick(['#f97316', '#64748b', '#eab308', '#0f172a']) : pick(['#b45309', '#78350f', '#64748b', '#f59e0b']);
-        add(bodyC, 8, circ(0.5, 0.54, 0.16, 0.16)); // head
-        add(bodyC, 7, kind === 'canine' ? [0.36,0.44, 0.30,0.62, 0.38,0.56] : [0.37,0.44, 0.38,0.26, 0.46,0.39]); // ear L
-        add(bodyC, 7, kind === 'canine' ? [0.64,0.44, 0.70,0.62, 0.62,0.56] : [0.63,0.44, 0.62,0.26, 0.54,0.39]); // ear R
-        add(bodyC, 8, circ(0.5, 0.76, 0.14, 0.12)); // body
-        add(bodyC, 6, [0.63,0.78, 0.78,0.70, 0.82,0.58]); // tail
-        add('#0f172a', 9, [0.44,0.50, 0.44,0.51]); add('#0f172a', 9, [0.56,0.50, 0.56,0.51]); // eyes
-        add('#ec4899', 6, [0.48,0.58, 0.50,0.61, 0.52,0.58]); // nose/smile
+        add(bodyC, 8, circ(0.5, 0.54, 0.16, 0.16));
+        add(bodyC, 7, kind === 'canine' ? [0.36,0.44, 0.30,0.62, 0.38,0.56] : [0.37,0.44, 0.38,0.26, 0.46,0.39]);
+        add(bodyC, 7, kind === 'canine' ? [0.64,0.44, 0.70,0.62, 0.62,0.56] : [0.63,0.44, 0.62,0.26, 0.54,0.39]);
+        add(bodyC, 8, circ(0.5, 0.76, 0.14, 0.12));
+        add(bodyC, 6, [0.63,0.78, 0.78,0.70, 0.82,0.58]);
+        add('#0f172a', 9, [0.44,0.50, 0.44,0.51]); add('#0f172a', 9, [0.56,0.50, 0.56,0.51]);
+        add('#ec4899', 6, [0.48,0.58, 0.50,0.61, 0.52,0.58]);
       } else if (kind === 'fish' || kind === 'sea_critter') {
         const c1 = pick(['#38bdf8', '#f97316', '#ec4899', '#6366f1']);
         add(c1, 8, circ(0.48, 0.5, 0.22, 0.14));
@@ -2414,7 +1512,6 @@
         add(pal[0], 7, [0.5,0.72, 0.40,0.88]); add(pal[0], 7, [0.5,0.72, 0.60,0.88]);
         add('#0f172a', 8, [0.46,0.32, 0.46,0.33]); add('#0f172a', 8, [0.54,0.32, 0.54,0.33]);
       } else {
-        // Expressive unique sketch seeded by word + random variation
         const seed = word.split('').reduce((a, ch) => a + ch.charCodeAt(0), 0);
         const sides = 3 + (seed % 4);
         const poly = [];
@@ -2463,7 +1560,7 @@
       const p = state.players[playerId];
       if (!p) return;
 
-      if (state.turnRevealed || playerId === state.currentDrawerId || state.guessedMap[playerId] || !state.currentWord) {
+      if (state.turnEnded || playerId === state.currentDrawerId || state.guessedMap[playerId] || !state.currentWord) {
         appendGameChat(p.name, text, 'normal');
         sendNet('guess_chat_broadcast', { name: p.name, text, kind: 'normal' });
         return;
@@ -2480,8 +1577,7 @@
         p.score += pts;
         if (state.players[state.currentDrawerId]) state.players[state.currentDrawerId].score += drawerPts;
 
-        appendGameChat('🎉', `${p.name} đã đoán đúng! (+${pts}đ)`, 'correct');
-        playSfx('correct'); renderGamePlayers();
+        appendGameChat('🎉', `${p.name} đã đoán đúng! (+${pts}đ)`, 'correct'); renderGamePlayers();
         sendNet('player_guessed', { playerId, newScore: p.score, drawerScore: state.players[state.currentDrawerId]?.score || 0 });
 
         const guessers = Object.keys(state.players).filter(id => id !== state.currentDrawerId);
@@ -2494,9 +1590,7 @@
 
       if (levenshtein(guess, target) <= 2 && guess.length >= 3) {
         if (playerId === state.myId) {
-          appendGameChat('🔥', `"${text}" gần đúng rồi!`, 'close');
-          playSfx('close');
-        } else {
+          appendGameChat('🔥', `"${text}" gần đúng rồi!`, 'close'); } else {
           sendNet('close_guess_private', { targetId: playerId, text });
         }
         return;
@@ -2515,132 +1609,57 @@
       log.appendChild(r); log.scrollTop = log.scrollHeight;
     }
 
-    function buildSplatOverlayHtml(kind, opacity) {
-      if (kind === 'tomato') {
-        return `<div class="player-splat pointer-events-none absolute inset-0 rounded-xl overflow-hidden transition-opacity duration-1000" style="opacity:${opacity}">
-          <div class="absolute inset-0 bg-red-600/35"></div>
-          <svg viewBox="0 0 120 48" preserveAspectRatio="none" class="w-full h-full">
-            <path d="M22,24 C18,10 38,6 48,16 C56,8 78,10 74,24 C86,28 80,44 62,38 C52,46 30,42 26,34 C14,36 12,24 22,24 Z" fill="rgba(239,68,68,0.78)" />
-            <circle cx="94" cy="14" r="5" fill="rgba(220,38,38,0.82)" />
-            <circle cx="102" cy="32" r="3.5" fill="rgba(239,68,68,0.78)" />
-            <circle cx="14" cy="12" r="3" fill="rgba(220,38,38,0.75)" />
-          </svg>
-        </div>`;
-      }
-      if (kind === 'poop') {
-        return `<div class="player-splat pointer-events-none absolute inset-0 rounded-xl overflow-hidden transition-opacity duration-1000" style="opacity:${opacity}">
-          <div class="absolute inset-0 bg-amber-950/45"></div>
-          <svg viewBox="0 0 120 48" preserveAspectRatio="none" class="w-full h-full">
-            <path d="M24,26 C18,14 40,8 50,18 C62,8 84,12 78,26 C90,32 76,44 58,38 C46,46 28,42 24,34 C14,36 14,26 24,26 Z" fill="rgba(120,63,18,0.86)" />
-            <circle cx="92" cy="18" r="4.5" fill="rgba(101,52,14,0.85)" />
-            <circle cx="98" cy="34" r="3" fill="rgba(120,63,18,0.82)" />
-            <circle cx="14" cy="36" r="3" fill="rgba(101,52,14,0.8)" />
-          </svg>
-        </div>`;
-      }
-      return `<div class="player-splat pointer-events-none absolute inset-0 rounded-xl overflow-hidden transition-opacity duration-1000" style="opacity:${opacity}">
-        <div class="absolute inset-0 bg-orange-950/50"></div>
-        <svg viewBox="0 0 120 48" preserveAspectRatio="none" class="w-full h-full">
-          <polygon points="56,4 64,16 78,10 70,22 86,28 70,32 76,44 60,36 48,45 50,32 34,30 48,22 38,10 52,16" fill="rgba(30,27,24,0.85)" stroke="rgba(251,146,60,0.65)" stroke-width="1.5" />
-        </svg>
-      </div>`;
-    }
-
     function renderGamePlayers() {
       const list = Object.values(state.players).sort((a, b) => b.score - a.score);
       const box = $('gamePlayerList'); box.innerHTML = '';
-      const throwIcons = { tomato: '🍅', poop: '💩', bomb: '💣' };
-      const curIcon = throwIcons[state.selectedThrow] || '🍅';
-      const now = Date.now();
       list.forEach((p, idx) => {
         const isDraw = p.id === state.currentDrawerId;
         const guessed = Boolean(state.guessedMap[p.id]);
         const row = document.createElement('div');
-        row.setAttribute('data-player-row', p.id);
-        const avId = 'gav_' + p.id;
-        row.className = `relative flex items-center justify-between gap-2 p-2 rounded-xl border transition ${
+        const avSrc = getAvatarDataUrl(p.av || { color: '#38bdf8', eyes: 'cute', mouth: 'smile', hat: 'none' });
+        row.className = `flex items-center justify-between gap-2 p-2 rounded-xl border transition ${
           guessed ? 'bg-emerald-500/15 border-emerald-400/40' : isDraw ? 'bg-sky-500/15 border-sky-400/45' : 'bg-[#090d1e]/70 border-white/10'
         }`;
-        const splat = state.playerSplats[p.id];
-        let splatHtml = '';
-        if (splat && splat.expiresAt > now) {
-          const op = (splat.expiresAt - now) < 1200 ? '0' : '1';
-          splatHtml = buildSplatOverlayHtml(splat.kind, op);
-        } else if (splat) {
-          delete state.playerSplats[p.id];
-        }
         row.innerHTML = `
-          ${splatHtml}
-          <div class="relative z-10 flex items-center gap-2 min-w-0 flex-1">
+          <div class="flex items-center gap-2 min-w-0">
             <span class="text-xs font-black w-5 text-center ${idx === 0 ? 'text-amber-300' : 'text-slate-400'}">${idx === 0 ? '👑' : `#${idx + 1}`}</span>
-            <canvas id="${avId}" data-player-av="${p.id}" width="32" height="32" class="w-8 h-8 rounded-lg bg-[#161c38] shrink-0"></canvas>
-            <div class="min-w-0 flex-1">
+            <img src="${avSrc}" alt="" class="w-8 h-8 rounded-lg bg-[#161c38] shrink-0" />
+            <div class="min-w-0">
               <div class="text-xs font-bold text-white truncate">${escapeHtml(p.name)} ${isDraw ? '✏️' : guessed ? '✅' : ''}</div>
               <div class="text-[11px] font-black text-sky-300">${p.score} đ</div>
             </div>
           </div>
-          ${p.id !== state.myId ? `<button data-throw-target="${p.id}" type="button" title="Ném vào ${escapeHtml(p.name)}" class="relative z-10 shrink-0 px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 active:scale-90 text-xs transition">${curIcon}</button>` : ''}
         `;
         box.appendChild(row);
-        drawAvatar(document.getElementById(avId), p.av);
-      });
-
-      box.querySelectorAll('[data-throw-target]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const targetId = btn.getAttribute('data-throw-target');
-          const nowTs = Date.now();
-          if (state.turnThrowCount >= 5) {
-            showToast('Bạn đã dùng hết 5/5 lượt ném trong lượt vẽ này!', 'warn');
-            return;
-          }
-          const leftMs = 3000 - (nowTs - state.lastThrowAt);
-          if (leftMs > 0) {
-            showToast(`Đợi ${(leftMs / 1000).toFixed(1)}s nữa mới ném tiếp được!`, 'warn');
-            return;
-          }
-          state.lastThrowAt = nowTs;
-          state.turnThrowCount++;
-          updateInteractUi();
-          const kind = state.selectedThrow || 'tomato';
-          launchThrowAnim(state.myId, targetId, kind);
-          sendNet('throw_item', { fromId: state.myId, toId: targetId, kind });
-        });
       });
     }
 
     function hostEndTurn() {
-      if (!state.isHost) return;
+      if (!state.isHost || state.turnEnded) return;
+      state.turnEnded = true;
       clearAllTimers();
       const word = state.currentWord || '---';
-      state.turnRevealed = true;
       state.currentWord = '';
       sendNet('turn_end', { word, players: state.players });
       showTurnEndOverlay(word);
       state.nextTurnTimeout = setTimeout(() => {
         state.turnIdx++;
-        if (state.turnIdx >= state.turnOrder.length && state.currentRound < state.settings.rounds) {
-          state.turnIdx = 0; state.currentRound++;
-          hostStartTurn();
-        } else {
-          hostStartTurn();
-        }
+        hostStartTurn();
       }, 3800);
     }
 
     function showTurnEndOverlay(word) {
       clearAllTimers();
-      state.turnRevealed = true;
-      state.currentWord = '';
       try {
         const dataUrl = $('drawCanvas').toDataURL('image/png');
-        state.gallery.push({ word, drawerId: state.currentDrawerId, drawerName: state.players[state.currentDrawerId]?.name || 'Họa sĩ', dataUrl, reactions: state.currentTurnReactions || 0 });
+        state.gallery.push({ word, drawerName: state.players[state.currentDrawerId]?.name || 'Họa sĩ', dataUrl });
       } catch (_) {}
       $('turnEndWord').textContent = word.toUpperCase();
       $('turnEndOverlay').classList.remove('hidden');
       renderGamePlayers();
     }
 
-    $('btnSkipTurn').addEventListener('click', () => { if (state.isHost) { playSfx('click'); hostEndTurn(); } });
+    $('btnSkipTurn').addEventListener('click', () => { if (state.isHost) { hostEndTurn(); } });
 
     // ==================== SMOOTH BEZIER DRAWING ENGINE & SCANLINE FILL ====================
     const drawCanvas = $('drawCanvas');
@@ -2665,6 +1684,7 @@
     function restoreUndoSnapshot() { if (state.undoStack.length > 0) dctx.putImageData(state.undoStack.pop(), 0, 0); }
 
     function saveRemoteUndoSnapshot() {
+      // Defer heavy pixel copy to rAF so incoming strokes never stall the main thread
       requestAnimationFrame(() => {
         try {
           state.remoteUndoStack.push(dctx.getImageData(0, 0, drawCanvas.width, drawCanvas.height));
@@ -2755,6 +1775,7 @@
       }
     }
 
+    // Fast Scanline Flood Fill
     function floodFillCanvas(startX, startY, fillHex, broadcast = true) {
       const w = drawCanvas.width, h = drawCanvas.height;
       const sx = Math.floor(startX), sy = Math.floor(startY);
@@ -2810,6 +1831,7 @@
         if (rawPts.length === 0) return;
         const sid = msg.sid;
         if (sid && state.remoteStrokeLastPt[sid]) {
+          // Stitch continuously from previous batch's last point & midpoint (eliminates đứt nét!)
           let p0 = state.remoteStrokePrevMid[sid] || state.remoteStrokeLastPt[sid];
           let p1 = state.remoteStrokeLastPt[sid];
           dctx.strokeStyle = msg.color; dctx.fillStyle = msg.color; dctx.lineWidth = msg.size;
@@ -2837,7 +1859,8 @@
           }
         }
       } else if (msg.tool === 'spray') {
-        drawSprayDots(dctx, unpackFlatPts(msg), msg.color, msg.size);
+        const rawPts = unpackFlatPts(msg);
+        drawSprayDots(dctx, rawPts, msg.color, msg.size);
       } else if (msg.tool === 'line') {
         drawSmoothPolyline(dctx, [{ x: msg.x1, y: msg.y1 }, { x: msg.x2, y: msg.y2 }], msg.color, msg.size);
       } else if (msg.tool === 'rect') {
@@ -2863,8 +1886,9 @@
         flat.push(Math.round(lp.x), Math.round(lp.y));
       }
       if (flat.length > 0) {
+        const kind = state.tool === 'spray' ? 'spray' : 'smooth';
         sendNet('draw_stroke', {
-          tool: state.tool === 'spray' ? 'spray' : 'smooth',
+          tool: kind,
           sid: state.activeStrokeId,
           seq: state.netBatchSeq++,
           color: col,
@@ -2881,14 +1905,14 @@
       const n = state.pts.length;
       const p0 = n >= 2 ? state.pts[n - 2] : state.pts[n - 1];
       const p1 = state.pts[n - 1];
-      if (Math.hypot(x - p1.x, y - p1.y) < 1.2) return;
+      const dist = Math.hypot(x - p1.x, y - p1.y);
+      if (dist < 1.2) return;
       const mid0x = (p0.x + p1.x) * 0.5, mid0y = (p0.y + p1.y) * 0.5;
       const mid1x = (p1.x + x) * 0.5, mid1y = (p1.y + y) * 0.5;
       dctx.strokeStyle = col; dctx.lineWidth = state.size; dctx.lineCap = 'round'; dctx.lineJoin = 'round';
       dctx.beginPath(); dctx.moveTo(mid0x, mid0y); dctx.quadraticCurveTo(p1.x, p1.y, mid1x, mid1y); dctx.stroke();
       state.pts.push({ x, y });
-      const lastNet = state.netBatchPts.length ? state.netBatchPts[state.netBatchPts.length - 1] : p1;
-      if (Math.hypot(x - lastNet.x, y - lastNet.y) >= 3.5) state.netBatchPts.push({ x, y });
+      state.netBatchPts.push({ x, y });
       state.lastX = x; state.lastY = y;
     }
 
@@ -2922,13 +1946,13 @@
         drawSprayDots(dctx, [{ x, y }], state.color, state.size);
         state.netBatchPts.push({ x, y });
         if (state.netFlushTimer) clearInterval(state.netFlushTimer);
-        state.netFlushTimer = setInterval(() => flushNetStrokeBatch(false), 75);
+        state.netFlushTimer = setInterval(() => flushNetStrokeBatch(false), 55);
       } else {
         const col = state.tool === 'eraser' ? '#ffffff' : state.color;
         drawSmoothPolyline(dctx, state.pts, col, state.size);
         sendNet('draw_stroke', { tool: 'smooth', sid: state.activeStrokeId, seq: state.netBatchSeq++, color: col, size: state.size, p: [Math.round(x), Math.round(y)], end: 0 });
         if (state.netFlushTimer) clearInterval(state.netFlushTimer);
-        state.netFlushTimer = setInterval(() => flushNetStrokeBatch(false), 75);
+        state.netFlushTimer = setInterval(() => flushNetStrokeBatch(false), 55);
       }
     }
 
@@ -2969,6 +1993,7 @@
       }
       if (state.netFlushTimer) { clearInterval(state.netFlushTimer); state.netFlushTimer = null; }
       if (state.tool === 'brush' || state.tool === 'eraser') {
+        // Draw final tip segment so fast strokes never cut off short!
         if (state.pts.length >= 2) {
           const n = state.pts.length;
           const p0 = state.pts[n - 2], p1 = state.pts[n - 1];
@@ -2982,9 +2007,13 @@
         flushNetStrokeBatch(true);
       } else if (['line', 'rect', 'circle'].includes(state.tool)) {
         sendNet('draw_stroke', {
-          tool: state.tool, color: state.color, size: state.size,
-          x1: Math.round(state.startX), y1: Math.round(state.startY),
-          x2: Math.round(state.lastX), y2: Math.round(state.lastY)
+          tool: state.tool,
+          color: state.color,
+          size: state.size,
+          x1: Math.round(state.startX),
+          y1: Math.round(state.startY),
+          x2: Math.round(state.lastX),
+          y2: Math.round(state.lastY)
         });
       }
       state.snapshotBeforeShape = null;
@@ -3007,41 +2036,29 @@
       else if (e.key.toLowerCase() === 'g') setTool('fill');
     });
 
-    let interactUiTimer = null;
-    function updateInteractUi() {
-      const reactLeft = Math.max(0, 5 - (state.turnReactCount || 0));
-      const throwLeft = Math.max(0, 5 - (state.turnThrowCount || 0));
+    let reactUiTimer = null;
+    function updateReactUi() {
+      const left = Math.max(0, 5 - (state.turnReactCount || 0));
       const nowTs = Date.now();
-      const reactCd = Math.max(0, Math.ceil((3000 - (nowTs - (state.lastReactAt || 0))) / 1000));
-      const throwCd = Math.max(0, Math.ceil((3000 - (nowTs - (state.lastThrowAt || 0))) / 1000));
-
+      const cd = Math.max(0, Math.ceil((3000 - (nowTs - (state.lastReactAt || 0))) / 1000));
       const badge = $('reactQuotaBadge');
       if (badge) {
-        badge.textContent = reactLeft <= 0 ? 'Hết lượt (0/5)' : (reactCd > 0 ? `${reactLeft}/5 • Hồi ${reactCd}s` : `${reactLeft}/5`);
+        badge.textContent = left <= 0 ? 'Hết lượt (0/5)' : (cd > 0 ? `${left}/5 • Hồi ${cd}s` : `${left}/5`);
       }
       document.querySelectorAll('.react-btn').forEach(b => {
-        const disabled = reactLeft <= 0 || reactCd > 0;
-        b.style.opacity = disabled ? '0.45' : '1';
+        b.style.opacity = (left <= 0 || cd > 0) ? '0.45' : '1';
       });
-      document.querySelectorAll('[data-throw-target]').forEach(b => {
-        b.style.opacity = (throwLeft <= 0 || throwCd > 0) ? '0.45' : '1';
-      });
-
-      if ((reactCd > 0 || throwCd > 0) && !interactUiTimer) {
-        interactUiTimer = setInterval(() => {
-          const n = Date.now();
-          const rc = 3000 - (n - (state.lastReactAt || 0));
-          const tc = 3000 - (n - (state.lastThrowAt || 0));
-          if (rc <= 0 && tc <= 0) { clearInterval(interactUiTimer); interactUiTimer = null; }
-          updateInteractUi();
+      if (cd > 0 && !reactUiTimer) {
+        reactUiTimer = setInterval(() => {
+          if (Date.now() - (state.lastReactAt || 0) >= 3000) {
+            clearInterval(reactUiTimer); reactUiTimer = null;
+          }
+          updateReactUi();
         }, 400);
       }
     }
 
     function spawnCanvasReact(emoji) {
-      if (emoji === '👍' || emoji === '💩' || emoji === '😂') state.currentTurnReactions = (state.currentTurnReactions || 0) + 1;
-      if (emoji === '😂') playTrack('ayooogima', { maxDurationMs: 2000 });
-      else if (emoji === '💩') playTrack('shit', {});
       const layer = $('canvasReactLayer');
       if (!layer) return;
       while (layer.childElementCount >= 6) layer.firstElementChild.remove();
@@ -3052,7 +2069,7 @@
     }
     document.querySelectorAll('.react-btn').forEach(btn => btn.addEventListener('click', () => {
       if (state.turnReactCount >= 5) {
-        showToast('Bạn đã thả tối đa 5/5 cảm xúc cho người vẽ này!', 'warn');
+        showToast('Bạn chỉ được thả tối đa 5 icon cho mỗi người vẽ!', 'warn');
         return;
       }
       const nowTs = Date.now();
@@ -3063,146 +2080,15 @@
       }
       state.lastReactAt = nowTs;
       state.turnReactCount++;
-      updateInteractUi();
+      updateReactUi();
       const em = btn.getAttribute('data-react');
       spawnCanvasReact(em);
       sendNet('react', { emoji: em });
     }));
 
-    document.querySelectorAll('.throw-pick-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        playSfx('click');
-        state.selectedThrow = btn.getAttribute('data-throw') || 'tomato';
-        document.querySelectorAll('.throw-pick-btn').forEach(b => {
-          const k = b.getAttribute('data-throw');
-          const active = k === state.selectedThrow;
-          const activeCls = k === 'tomato' ? 'bg-rose-500/25 border-rose-400/70 text-white'
-            : k === 'poop' ? 'bg-amber-700/40 border-amber-500/70 text-white'
-            : 'bg-orange-500/25 border-orange-400/70 text-white';
-          b.className = `throw-pick-btn px-2 py-1 rounded-lg text-xs font-bold border transition ${active ? activeCls : 'bg-white/5 border-white/10 text-slate-300'}`;
-        });
-        renderGamePlayers();
-      });
-    });
-
-    function spawnImpactParticles(tx, ty, kind) {
-      const layer = $('throwFxLayer');
-      if (!layer) return;
-      const colors = kind === 'tomato'
-        ? ['#ef4444', '#dc2626', '#f87171', '#b91c1c']
-        : kind === 'poop'
-          ? ['#783f12', '#92400e', '#5c2d0c', '#a16207']
-          : ['#f97316', '#facc15', '#ef4444', '#ffffff'];
-
-      if (kind === 'bomb') {
-        const ring = document.createElement('div');
-        ring.style.cssText = `position:fixed;left:${tx}px;top:${ty}px;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:9999px;border:4px solid #fb923c;background:rgba(250,204,21,0.45);transition:transform 0.42s ease-out, opacity 0.42s ease-out;`;
-        layer.appendChild(ring);
-        requestAnimationFrame(() => { ring.style.transform = 'scale(6.5)'; ring.style.opacity = '0'; });
-        setTimeout(() => ring.remove(), 450);
-
-        const boomEmoji = document.createElement('div');
-        boomEmoji.textContent = '💥';
-        boomEmoji.style.cssText = `position:fixed;left:${tx}px;top:${ty}px;font-size:38px;transform:translate(-50%,-50%) scale(0.5);transition:transform 0.35s cubic-bezier(0.2,0.9,0.3,1), opacity 0.4s ease;`;
-        layer.appendChild(boomEmoji);
-        requestAnimationFrame(() => { boomEmoji.style.transform = 'translate(-50%,-50%) scale(1.45)'; boomEmoji.style.opacity = '0'; });
-        setTimeout(() => boomEmoji.remove(), 430);
-      }
-
-      const count = kind === 'bomb' ? 14 : 10;
-      for (let i = 0; i < count; i++) {
-        const dot = document.createElement('div');
-        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
-        const dist = (kind === 'bomb' ? 42 : 28) + Math.random() * 28;
-        const sz = kind === 'bomb' ? (5 + Math.random() * 6) : (4 + Math.random() * 6);
-        const col = colors[i % colors.length];
-        dot.style.cssText = `position:fixed;left:${tx}px;top:${ty}px;width:${sz}px;height:${sz}px;margin:${-sz/2}px 0 0 ${-sz/2}px;border-radius:9999px;background:${col};transition:transform 0.48s cubic-bezier(0.16,1,0.3,1), opacity 0.48s ease-out;`;
-        layer.appendChild(dot);
-        requestAnimationFrame(() => {
-          dot.style.transform = `translate(${Math.cos(ang) * dist}px, ${Math.sin(ang) * dist + 10}px) scale(0.35)`;
-          dot.style.opacity = '0';
-        });
-        setTimeout(() => dot.remove(), 520);
-      }
-    }
-
-    function applyPlayerSplat(toId, kind) {
-      const ttl = 4200;
-      const token = Math.random();
-      state.playerSplats[toId] = { kind, expiresAt: Date.now() + ttl, token };
-      const row = document.querySelector(`[data-player-row="${toId}"]`);
-      if (row) {
-        row.querySelectorAll('.player-splat').forEach(el => el.remove());
-        row.insertAdjacentHTML('afterbegin', buildSplatOverlayHtml(kind, '1'));
-        if (kind === 'bomb') {
-          row.classList.remove('animate-card-shake');
-          requestAnimationFrame(() => row.classList.add('animate-card-shake'));
-        }
-      }
-      setTimeout(() => {
-        if (state.playerSplats[toId]?.token !== token) return;
-        const r = document.querySelector(`[data-player-row="${toId}"] .player-splat`);
-        if (r) r.style.opacity = '0';
-      }, ttl - 1300);
-      setTimeout(() => {
-        if (state.playerSplats[toId]?.token !== token) return;
-        delete state.playerSplats[toId];
-        const r = document.querySelector(`[data-player-row="${toId}"] .player-splat`);
-        if (r) r.remove();
-      }, ttl);
-    }
-
-    function launchThrowAnim(fromId, toId, kind) {
-      const layer = $('throwFxLayer');
-      if (!layer || state.phase !== 'game') return;
-      const fromEl = document.querySelector(`[data-player-av="${fromId}"]`) || document.querySelector(`[data-player-row="${fromId}"]`);
-      const toEl = document.querySelector(`[data-player-av="${toId}"]`) || document.querySelector(`[data-player-row="${toId}"]`);
-      if (!toEl) return;
-
-      const toR = toEl.getBoundingClientRect();
-      const fromR = fromEl ? fromEl.getBoundingClientRect() : { left: toR.left - 80, top: toR.top + 60, width: 32, height: 32 };
-      const sx = fromR.left + fromR.width / 2;
-      const sy = fromR.top + fromR.height / 2;
-      const tx = toR.left + toR.width / 2;
-      const ty = toR.top + toR.height / 2;
-
-      const icons = { tomato: '🍅', poop: '💩', bomb: '💣' };
-      const proj = document.createElement('div');
-      proj.textContent = icons[kind] || '🍅';
-      proj.style.cssText = `position:fixed;left:0;top:0;font-size:30px;line-height:1;will-change:transform;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.6));`;
-      layer.appendChild(proj);
-
-      playSfx('whoosh');
-      const dur = 500;
-      const arcH = Math.max(55, Math.hypot(tx - sx, ty - sy) * 0.38);
-      const t0 = performance.now();
-
-      function step(now) {
-        const p = Math.min(1, (now - t0) / dur);
-        const cx = sx + (tx - sx) * p;
-        const cy = sy + (ty - sy) * p - Math.sin(p * Math.PI) * arcH;
-        const rot = p * 720;
-        const sc = 1 + Math.sin(p * Math.PI) * 0.45;
-        proj.style.transform = `translate(${cx}px, ${cy}px) translate(-50%, -50%) rotate(${rot}deg) scale(${sc})`;
-        if (p < 1) {
-          requestAnimationFrame(step);
-        } else {
-          proj.remove();
-          if (kind === 'bomb') playTrack(Math.random() < 0.75 ? 'boom' : 'susboom', {});
-          else playTrack('squish_tomato', {});
-          const curToEl = document.querySelector(`[data-player-av="${toId}"]`) || toEl;
-          const r2 = curToEl.getBoundingClientRect();
-          spawnImpactParticles(r2.left + r2.width / 2, r2.top + r2.height / 2, kind);
-          applyPlayerSplat(toId, kind);
-        }
-      }
-      requestAnimationFrame(step);
-    }
-
     // ==================== FINAL PODIUM & GALLERY ====================
     function enterFinalView() {
-      clearAllTimers(); state.phase = 'final'; showView('viewFinal'); playSfx('correct');
-      if (typeof confetti === 'function') { try { confetti({ particleCount: 95, spread: 80, origin: { y: 0.6 } }); } catch (_) {} }
+      clearAllTimers(); state.phase = 'final'; showView('viewFinal'); if (typeof confetti === 'function') { try { confetti({ particleCount: 95, spread: 80, origin: { y: 0.6 } }); } catch (_) {} }
 
       const sorted = Object.values(state.players).sort((a, b) => b.score - a.score);
       const pod = $('finalPodium'); pod.innerHTML = '';
@@ -3237,13 +2123,11 @@
         });
       } else galWrap.classList.add('hidden');
 
-      initPodium3D(sorted);
       $('btnPlayAgain').classList.toggle('hidden', !state.isHost);
     }
 
-    $('btnPlayAgain').addEventListener('click', () => { if (state.isHost) { playSfx('click'); sendNet('play_again', {}); resetToLobby(); } });
+    $('btnPlayAgain').addEventListener('click', () => { if (state.isHost) { sendNet('play_again', {}); resetToLobby(); } });
     function resetToLobby() {
-      if (typeof disposePodium3D === 'function') disposePodium3D();
       clearAllTimers(); Object.values(state.players).forEach(p => { p.score = 0; });
       state.phase = 'lobby'; showView('viewLobby'); renderLobby();
     }
@@ -3253,7 +2137,6 @@
       if (state.turnTimerInterval) { clearInterval(state.turnTimerInterval); state.turnTimerInterval = null; }
       if (state.wordPickTimer) { clearInterval(state.wordPickTimer); state.wordPickTimer = null; }
       if (state.nextTurnTimeout) { clearTimeout(state.nextTurnTimeout); state.nextTurnTimeout = null; }
-      if (state.recessTimerInterval) { clearInterval(state.recessTimerInterval); state.recessTimerInterval = null; }
       state.botActionTimers.forEach(t => clearTimeout(t)); state.botActionTimers = [];
     }
 
@@ -3261,704 +2144,28 @@
       return String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
-
-    // ==================== 3D CLASSROOM (12 SEATS), HITBOXES & UPGRADED 35s RECESS ====================
-    const SEATS = [
-      { x: -5.4, z: -1.4 }, { x: -1.8, z: -1.4 }, { x: 1.8, z: -1.4 }, { x: 5.4, z: -1.4 },
-      { x: -5.4, z:  1.3 }, { x: -1.8, z:  1.3 }, { x: 1.8, z:  1.3 }, { x: 5.4, z:  1.3 },
-      { x: -5.4, z:  4.0 }, { x: -1.8, z:  4.0 }, { x: 1.8, z:  4.0 }, { x: 5.4, z:  4.0 }
-    ];
-    const CLASS_OBSTACLES = [
-      // 12 student desks + chair backs
-      ...SEATS.map(s => ({ x: s.x, z: s.z - 0.65, hw: 0.72, hd: 0.43 })),
-      ...SEATS.map(s => ({ x: s.x, z: s.z + 0.34, hw: 0.36, hd: 0.14 })),
-      // Podium (Bục giảng) + Teacher's desk
-      { x: 0.0, z: -5.2, hw: 5.75, hd: 1.30 },
-      { x: -4.2, z: -4.8, hw: 1.22, hd: 0.60 },
-      // Bookshelf on right wall
-      { x: 9.3, z: -2.5, hw: 0.50, hd: 1.78 },
-      // Classroom corner plant / trash bin
-      { x: 8.6, z: -5.8, hw: 0.48, hd: 0.48 }
-    ];
-
-    function tryRequestLandscapeFullscreen() {
-      if (!state.isTouchDevice && window.innerWidth > 900) return;
-      try {
-        const el = document.documentElement;
-        if (!document.fullscreenElement && el.requestFullscreen) {
-          el.requestFullscreen().catch(() => {});
-        }
-        if (screen.orientation && screen.orientation.lock) {
-          screen.orientation.lock('landscape').catch(() => {});
-        }
-      } catch (_) {}
-    }
-
-    function checkRotateHint() {
-      const hint = $('rotatePhoneHint'); if (!hint) return;
-      if (state.phase === 'game' && state.isTouchDevice && window.innerWidth < 640 && window.innerHeight > window.innerWidth && !state._dismissedRotate) {
-        hint.classList.remove('hidden');
-      } else {
-        hint.classList.add('hidden');
-      }
-    }
-    window.addEventListener('resize', checkRotateHint);
-    if ($('btnDismissRotate')) $('btnDismissRotate').addEventListener('click', () => { state._dismissedRotate = true; $('rotatePhoneHint').classList.add('hidden'); tryRequestLandscapeFullscreen(); });
-
-    function setClassroomVisualMode(mode) {
-      state.classroomMode = mode;
-      const blurWrap = $('classroomBlurWrap');
-      const uiWrap = $('skribblUiWrap');
-      const recHud = $('recessHudLayer');
-      if (mode === 'class') {
-        if (blurWrap) blurWrap.classList.add('classroom-blur');
-        if (uiWrap) uiWrap.classList.remove('skribbl-ui-hidden');
-        if (recHud) recHud.classList.add('hidden');
-      } else {
-        if (blurWrap) blurWrap.classList.remove('classroom-blur');
-        if (uiWrap) uiWrap.classList.add('skribbl-ui-hidden');
-        if (recHud) recHud.classList.remove('hidden');
-      }
-    }
-
-    function disposeClassroom3D() {
-      if (state.classroom3d) {
-        if (state.classroom3d.raf) cancelAnimationFrame(state.classroom3d.raf);
-        if (state.classroom3d.scene) AssetManager.disposeObject(state.classroom3d.scene);
-        if (state.classroom3d.renderer) state.classroom3d.renderer.dispose();
-        state.classroom3d = null;
-      }
-      state.recessItems = []; state.bananaPeels = []; state.recessFloatingTexts = [];
-      state.thrownProps = []; state.bananaProjectiles = [];
-    }
-
-    function buildChristmasTree3D(scale = 1) {
-      const g = new THREE.Group();
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 0.55, 8), AssetManager.toonMat(0x78350f));
-      trunk.position.y = 0.28; g.add(trunk);
-      [0, 1, 2].forEach(i => {
-        const cone = new THREE.Mesh(new THREE.ConeGeometry(0.95 - i * 0.22, 1.05 - i * 0.12, 10), AssetManager.toonMat(0x15803d));
-        cone.position.y = 0.9 + i * 0.62; AssetManager.addOutline(cone, 1.04); g.add(cone);
-      });
-      const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.22), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
-      star.position.y = 2.68; g.add(star);
-      const orbCols = [0xef4444, 0xfacc15, 0x38bdf8, 0xf472b6];
-      for (let k = 0; k < 8; k++) {
-        const a = (k / 8) * Math.PI * 2;
-        const r = 0.68 - (k % 3) * 0.15;
-        const orb = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 6), new THREE.MeshBasicMaterial({ color: orbCols[k % 4] }));
-        orb.position.set(Math.cos(a) * r, 0.85 + (k % 3) * 0.52, Math.sin(a) * r);
-        g.add(orb);
-      }
-      g.scale.setScalar(scale);
-      return g;
-    }
-
-    function initClassroom3D(turnOrder) {
-      disposeClassroom3D();
-      const canvas = $('classroom3dCanvas');
-      if (!canvas || typeof THREE === 'undefined') return;
-      let renderer = null;
-      try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); } catch (_) { return; }
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.15));
-      renderer.shadowMap.enabled = !state.isTouchDevice; renderer.shadowMap.type = THREE.BasicShadowMap;
-
-      const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0xbae6fd);
-      const camera = new THREE.PerspectiveCamera(45, 1.6, 0.1, 80);
-      camera.position.set(0, 8.8, 11.8); camera.lookAt(0, 1.1, -0.8);
-
-      scene.add(new THREE.HemisphereLight(0xfffbeb, 0x92400e, 0.75));
-      const sun = new THREE.DirectionalLight(0xfffbeb, 0.95);
-      sun.position.set(-10, 14, 6); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
-      sun.shadow.camera.left = -12; sun.shadow.camera.right = 12; sun.shadow.camera.top = 10; sun.shadow.camera.bottom = -10;
-      scene.add(sun);
-
-      // Floor
-      const floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 14), AssetManager.toonMat(0xd97706));
-      floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-
-      // Walls
-      const backWall = new THREE.Mesh(new THREE.BoxGeometry(20, 6.5, 0.3), AssetManager.toonMat(0xfef3c7));
-      backWall.position.set(0, 3.25, -7); scene.add(backWall);
-      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 6.5, 14), AssetManager.toonMat(0xfde68a));
-      leftWall.position.set(-10, 3.25, 0); scene.add(leftWall);
-      const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 6.5, 14), AssetManager.toonMat(0xfde68a));
-      rightWall.position.set(10, 3.25, 0); scene.add(rightWall);
-
-      // Festive Red & Gold Aisle Carpet
-      const carpet = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 10.6), AssetManager.toonMat(0x991b1b));
-      carpet.rotation.x = -Math.PI / 2; carpet.position.set(0, 0.015, 0.9); carpet.receiveShadow = true;
-      const carpetTrim = new THREE.Mesh(new THREE.PlaneGeometry(2.26, 10.75), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
-      carpetTrim.rotation.x = -Math.PI / 2; carpetTrim.position.set(0, 0.01, 0.9);
-      scene.add(carpetTrim, carpet);
-
-      // Door with Christmas Wreath & Red Bow + Snowy Winter Night Windows
-      const door = new THREE.Mesh(new THREE.BoxGeometry(0.25, 3.6, 2.0), AssetManager.toonMat(0x78350f));
-      door.position.set(-9.82, 1.8, -4.6); scene.add(door);
-      const wreath = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.09, 8, 16), AssetManager.toonMat(0x15803d));
-      wreath.rotation.y = Math.PI / 2; wreath.position.set(-9.66, 2.35, -4.6);
-      const bow = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.22, 0.28), AssetManager.toonMat(0xef4444));
-      bow.position.set(-9.62, 2.0, -4.6);
-      scene.add(wreath, bow);
-      [-1.0, 2.8].forEach(wz => {
-        const winFrame = new THREE.Mesh(new THREE.BoxGeometry(0.24, 2.36, 2.76), AssetManager.toonMat(0xffffff));
-        winFrame.position.set(-9.84, 3.4, wz);
-        const win = new THREE.Mesh(new THREE.BoxGeometry(0.26, 2.1, 2.5), new THREE.MeshBasicMaterial({ color: 0x1e3a8a }));
-        win.position.set(-9.82, 3.4, wz);
-        const sill = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.14, 2.85), AssetManager.toonMat(0xf8fafc));
-        sill.position.set(-9.76, 2.22, wz);
-        scene.add(winFrame, win, sill);
-      });
-
-      // Blackboard + Chalk Ledge + Garland & Fairy Lights + Wall Clock
-      const bbFrame = new THREE.Mesh(new THREE.BoxGeometry(7.6, 2.8, 0.16), AssetManager.toonMat(0x78350f));
-      bbFrame.position.set(0.4, 3.2, -6.78); AssetManager.addOutline(bbFrame, 1.02);
-      const bb = new THREE.Mesh(new THREE.BoxGeometry(7.2, 2.4, 0.18), AssetManager.toonMat(0x14532d));
-      bb.position.set(0.4, 3.2, -6.75);
-      const ledge = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.12, 0.32), AssetManager.toonMat(0x92400e));
-      ledge.position.set(0.4, 1.95, -6.62);
-      const garland = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 7.6, 8), AssetManager.toonMat(0x15803d));
-      garland.rotation.z = Math.PI / 2; garland.position.set(0.4, 4.62, -6.68);
-      scene.add(bbFrame, bb, ledge, garland);
-      const bulbCols = [0xef4444, 0xfacc15, 0x38bdf8, 0xf472b6, 0x4ade80];
-      for (let bi = 0; bi < 11; bi++) {
-        const bx = -3.1 + bi * 0.7;
-        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 6), new THREE.MeshBasicMaterial({ color: bulbCols[bi % bulbCols.length] }));
-        bulb.position.set(bx, 4.52 - Math.abs(Math.sin(bi * 0.8)) * 0.1, -6.6);
-        scene.add(bulb);
-      }
-      const clock = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.12, 18), AssetManager.toonMat(0xffffff));
-      clock.rotation.x = Math.PI / 2; clock.position.set(0.4, 5.25, -6.78); AssetManager.addOutline(clock, 1.06);
-      scene.add(clock);
-
-      // Podium & Teacher's Desk with Flower Pot & Globe
-      const podium = new THREE.Mesh(new THREE.BoxGeometry(11.5, 0.28, 2.6), AssetManager.toonMat(0xb45309));
-      podium.position.set(0, 0.14, -5.2); podium.receiveShadow = true; scene.add(podium);
-
-      const tDesk = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.95, 1.1), AssetManager.toonMat(0x78350f));
-      tDesk.position.set(-4.2, 0.75, -4.8); tDesk.castShadow = true; AssetManager.addOutline(tDesk, 1.03); scene.add(tDesk);
-      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.15, 0.28, 12), AssetManager.toonMat(0xea580c));
-      pot.position.set(-3.4, 1.36, -4.7); AssetManager.addOutline(pot, 1.06);
-      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.32, 6), AssetManager.toonMat(0x16a34a));
-      stem.position.set(-3.4, 1.62, -4.7);
-      const flower = new THREE.Mesh(new THREE.DodecahedronGeometry(0.18), AssetManager.toonMat(0xf472b6));
-      flower.position.set(-3.4, 1.8, -4.7); AssetManager.addOutline(flower, 1.08);
-      const books = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.24, 0.32), AssetManager.toonMat(0x3b82f6));
-      books.position.set(-4.7, 1.35, -4.8);
-      const globe = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), AssetManager.toonMat(0x38bdf8));
-      globe.position.set(-4.1, 1.5, -4.9); AssetManager.addOutline(globe, 1.06);
-      scene.add(pot, stem, flower, books, globe);
-
-      // Bookshelf on Right Wall + Corner Plant
-      const shelf = new THREE.Mesh(new THREE.BoxGeometry(0.7, 3.2, 3.4), AssetManager.toonMat(0x92400e));
-      shelf.position.set(9.4, 1.6, -2.5); AssetManager.addOutline(shelf, 1.03); scene.add(shelf);
-      const cPot = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.24, 0.55, 12), AssetManager.toonMat(0xb45309));
-      cPot.position.set(8.6, 0.28, -5.8); AssetManager.addOutline(cPot, 1.05);
-      const xmasTree = buildChristmasTree3D(1.15);
-      xmasTree.position.set(8.3, 0, -5.6);
-      const gift1 = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.42, 0.5), AssetManager.toonMat(0xef4444));
-      gift1.position.set(7.4, 0.21, -5.3); AssetManager.addOutline(gift1, 1.05);
-      const gift2 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.42), AssetManager.toonMat(0xfacc15));
-      gift2.position.set(7.9, 0.18, -4.8); AssetManager.addOutline(gift2, 1.05);
-      const smBase = new THREE.Mesh(new THREE.SphereGeometry(0.36, 12, 10), AssetManager.toonMat(0xf8fafc)); smBase.position.set(-8.2, 0.36, -5.6);
-      const smHead = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), AssetManager.toonMat(0xf8fafc)); smHead.position.set(-8.2, 0.86, -5.6);
-      const smScarf = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.09, 10), AssetManager.toonMat(0xef4444)); smScarf.position.set(-8.2, 0.68, -5.6);
-      const smNose = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.18, 6), AssetManager.toonMat(0xf97316)); smNose.rotation.x = Math.PI / 2; smNose.position.set(-8.2, 0.86, -5.36);
-      scene.add(xmasTree, gift1, gift2, smBase, smHead, smScarf, smNose);
-
-      // 12 Student Desks & Chairs
-      SEATS.forEach((s) => {
-        const deskTop = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.1, 0.82), AssetManager.toonMat(0xf59e0b));
-        deskTop.position.set(s.x, 0.84, s.z - 0.65); deskTop.castShadow = true; deskTop.receiveShadow = true; AssetManager.addOutline(deskTop, 1.03);
-        const deskBody = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.78, 0.68), AssetManager.toonMat(0x78350f));
-        deskBody.position.set(s.x, 0.4, s.z - 0.65);
-        const nb = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.04, 0.3), AssetManager.toonMat(0xffffff));
-        nb.position.set(s.x - 0.15, 0.91, s.z - 0.65);
-        const chairSeat = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.08, 0.64), AssetManager.toonMat(0xb45309));
-        chairSeat.position.set(s.x, 0.46, s.z + 0.05); AssetManager.addOutline(chairSeat, 1.04);
-        const chairBack = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.62, 0.08), AssetManager.toonMat(0x92400e));
-        chairBack.position.set(s.x, 0.78, s.z + 0.34);
-        scene.add(deskTop, deskBody, nb, chairSeat, chairBack);
-      });
-
-      const playerMeshes = {};
-      turnOrder.forEach((pid, idx) => {
-        const p = state.players[pid]; if (!p) return;
-        p.seatIdx = idx;
-        p.x = -8.6 - (idx % 2) * 0.7; p.z = -4.6 + Math.floor(idx / 2) * 0.55;
-        p.y = 0; p.vy = 0;
-        p.tx = p.x; p.tz = p.z; p.ty = 0; p.rotY = Math.PI / 2; p.tRotY = p.rotY;
-        p.isMoving = true; p.isSitting = false; p.holding = null;
-        p.headInflateTimer = 0; p.slipTimer = 0; p.swingTimer = 0; p.recoilTimer = 0;
-        p.ridingId = null; p.riderId = null;
-        const m = buildStudent3D(p.av); m.position.set(p.x, 0, p.z); scene.add(m);
-        playerMeshes[pid] = { mesh: m, lastHold: '' };
-      });
-
-      state.classroom3d = { renderer, scene, camera, playerMeshes, lastW: 0, lastH: 0, raf: 0, lastFrame: performance.now(), lastBlurRender: 0 };
-      state.classroom3d.raf = requestAnimationFrame(loopClassroom3D);
-    }
-
-    function enterClassroomAndAnimate(turnOrder) {
-      state.phase = 'game';
-      if (typeof syncBgmState === 'function') syncBgmState();
-      showView('viewGame');
-      setClassroomVisualMode('entrance');
-      $('recessPhaseBadge').textContent = '🔔 CHUÔNG REO! ĐANG VÀO LỚP...';
-      $('recessTimerPill').textContent = '---';
-      playSfx('bell');
-      initClassroom3D(turnOrder);
-
-      state.entranceStart = performance.now();
-      setTimeout(() => {
-        if (state.phase !== 'game') return;
-        Object.values(state.players).forEach((p) => {
-          const seat = SEATS[p.seatIdx] || { x: -4 + (p.seatIdx || 0) * 1.6, z: 5.2 };
-          p.x = seat.x; p.z = seat.z; p.y = 0; p.vy = 0;
-          p.tx = seat.x; p.tz = seat.z; p.ty = 0; p.rotY = Math.PI; p.tRotY = Math.PI;
-          p.isMoving = false; p.isSitting = p.seatIdx < 12;
-        });
-        setClassroomVisualMode('class');
-        if (state.isHost) hostStartTurn();
-      }, 2800);
-    }
-
-    function loopClassroom3D(now) {
-      if (state.phase !== 'game' || !state.classroom3d) return;
-      const c3 = state.classroom3d;
-      // Throttle blurred background rendering during drawing so 2D canvas stays 100% lag-free!
-      if (state.classroomMode === 'class' && now - c3.lastBlurRender < 260) {
-        c3.lastFrame = now;
-        c3.raf = requestAnimationFrame(loopClassroom3D);
-        return;
-      }
-      if (state.classroomMode === 'class') c3.lastBlurRender = now;
-
-      const dt = Math.min(0.05, (now - c3.lastFrame) / 1000);
-      c3.lastFrame = now;
-
-      const me = state.players[state.myId];
-      if (state.classroomMode === 'entrance' || state.classroomMode === 'recess_return') {
-        const elapsed = state.classroomMode === 'entrance' ? (now - (state.entranceStart || now)) / 1000 : 10;
-        Object.values(state.players).forEach((p) => {
-          const seat = SEATS[p.seatIdx] || { x: -4 + (p.seatIdx || 0) * 1.6, z: 5.2 };
-          if (state.classroomMode === 'entrance' && elapsed < (p.seatIdx || 0) * 0.16) return;
-          const dx = seat.x - p.x, dz = seat.z - p.z, d = Math.hypot(dx, dz);
-          if (d > 0.14) {
-            p.x += (dx / d) * 5.6 * dt; p.z += (dz / d) * 5.6 * dt;
-            p.rotY = Math.atan2(dx, dz); p.isMoving = true; p.isSitting = false;
-          } else {
-            p.x = seat.x; p.z = seat.z; p.rotY = Math.PI; p.isMoving = false; p.isSitting = p.seatIdx < 12;
-          }
-        });
-      }
-
-      // Animate all 3D student meshes (including hammer smash & gun recoil!)
-      Object.values(state.players).forEach(p => {
-        const pm = c3.playerMeshes[p.id]; if (!pm) return;
-        const m = pm.mesh, ud = m.userData;
-        if (p.swingTimer > 0) p.swingTimer = Math.max(0, p.swingTimer - dt);
-        if (p.recoilTimer > 0) p.recoilTimer = Math.max(0, p.recoilTimer - dt);
-
-        const carrier = p.ridingId ? state.players[p.ridingId] : null;
-        const baseY = carrier ? ((carrier.headInflateTimer > 0) ? 2.55 : 1.75) + (carrier.y || 0) : (p.y || 0);
-        if (p.slipTimer > 0) {
-          p.slipRollAngle = (p.slipRollAngle || 0) + 10 * dt;
-          m.rotation.order = 'YXZ';
-          m.position.set(p.x, 0.34, p.z);
-          m.rotation.set(Math.PI / 2, p.slipRollDir || p.rotY || 0, p.slipRollAngle);
-          ud.leftArm.shoulder.rotation.x = -1.6; ud.rightArm.shoulder.rotation.x = -1.6;
-          ud.leftLeg.rotation.x = 0.4; ud.rightLeg.rotation.x = -0.4;
-        } else {
-          m.rotation.order = 'XYZ';
-          m.position.set(p.x, baseY, p.z);
-          m.rotation.set(0, p.rotY || 0, 0);
-        }
-
-        const hKey = p.holding || '';
-        if (hKey !== pm.lastHold) {
-          pm.lastHold = hKey;
-          while (ud.holdAnchor.children.length > 0) { const o = ud.holdAnchor.children[0]; ud.holdAnchor.remove(o); AssetManager.disposeObject(o); }
-          if (hKey) ud.holdAnchor.add(createRecessToolMesh(hKey));
-        }
-
-        const targetHeadSc = Number(p.av?.headScale || 1) * (1 + (p.headInflateBoost || 0));
-        const curSc = ud.headPivot.scale.x;
-        ud.headPivot.scale.setScalar(curSc + (targetHeadSc - curSc) * Math.min(1, dt * 10));
-
-        if (p.isSitting) {
-          ud.torsoPivot.position.y = -0.22;
-          ud.leftLeg.rotation.x = -1.35; ud.rightLeg.rotation.x = -1.35;
-          ud.leftArm.shoulder.rotation.x = -0.5; ud.rightArm.shoulder.rotation.x = -0.5;
-        } else if (p.isMoving) {
-          const sw = Math.sin(now * 0.014) * 0.65;
-          ud.torsoPivot.position.y = Math.abs(Math.sin(now * 0.014)) * 0.05;
-          ud.leftLeg.rotation.x = sw; ud.rightLeg.rotation.x = -sw;
-          ud.leftArm.shoulder.rotation.x = p.holding ? -1.0 : -sw;
-          ud.rightArm.shoulder.rotation.x = p.holding ? -1.0 : sw;
-        } else {
-          ud.torsoPivot.position.y = Math.sin(now * 0.003) * 0.02;
-          ud.leftLeg.rotation.x = 0; ud.rightLeg.rotation.x = 0;
-          ud.leftArm.shoulder.rotation.x = p.holding ? -1.0 : 0;
-          ud.rightArm.shoulder.rotation.x = p.holding ? -1.0 : 0;
-        }
-
-        // Hammer Swing & Banana Gun Recoil Animations!
-        if (p.swingTimer > 0) {
-          const prog = 1 - (p.swingTimer / 0.36);
-          ud.rightArm.shoulder.rotation.x = prog < 0.4 ? (-1.0 - prog * 3.5) : (-2.4 + (prog - 0.4) * 4.5);
-        } else if (p.recoilTimer > 0) {
-          ud.rightArm.shoulder.rotation.x = -1.35 - Math.sin((p.recoilTimer / 0.22) * Math.PI) * 0.35;
-        }
-      });
-
-      state.recessItems.forEach(it => { it.mesh.rotation.y += dt * 1.8; });
-
-      // Update Recess HUD & Overlay Canvas
-      if (state.classroomMode === 'recess' && me) {
-        const hp = $('recessHoldPill'), pp = $('recessPromptPill');
-        if (me.holding) {
-          hp.classList.remove('hidden');
-          const lblMap = {
-            banana_gun: (me.bananaCd || 0) > 0 ? `🍌 Nạp đạn (${me.bananaCd.toFixed(1)}s)` : '🍌 Súng Chuối (Sẵn sàng)',
-            air_hammer: '🔨 Búa Hơi (+5% Đầu)',
-            water_balloon: '🎈 Bóng Nước',
-            spring_glove: (me.gloveCd || 0) > 0 ? `🥊 Hồi chiêu (${me.gloveCd.toFixed(1)}s)` : '🥊 Găng Lò Xo (Sẵn sàng)'
-          };
-          hp.textContent = (lblMap[me.holding] || me.holding) + ' [Q ném]';
-        } else hp.classList.add('hidden');
-        let prompt = '';
-        if (me.ridingId) prompt = '[Space] Leo xuống';
-        else if (me.holding === 'banana_gun') prompt = '[E] Bắn vỏ chuối • [Q] Ném súng';
-        else if (me.holding === 'air_hammer') prompt = '[E] Đập đầu bạn • [Q] Ném búa';
-        else if (me.holding === 'water_balloon') prompt = '[E] Ném bóng nước';
-        else if (me.holding === 'spring_glove') prompt = '[E] Đấm bay bạn • [Q] Ném găng';
-        else {
-          const ni = state.recessItems.find(it => Math.hypot(it.x - me.x, it.z - me.z) < 1.55);
-          const np = !me.riderId && Object.values(state.players).find(o => o.id !== me.id && !o.riderId && !o.ridingId && Math.hypot(o.x - me.x, o.z - me.z) < 1.65);
-          const nMap = { banana_gun: 'Súng Chuối', air_hammer: 'Búa Hơi', water_balloon: 'Bóng Nước', spring_glove: 'Găng Lò Xo' };
-          if (ni) prompt = `[E] Nhặt ${nMap[ni.type] || ni.type}`;
-          else if (np) prompt = `[E] Leo lên đầu ${np.name}`;
-        }
-        if (prompt) { pp.classList.remove('hidden'); pp.textContent = prompt; } else pp.classList.add('hidden');
-
-        const oc = $('recessOverlayCanvas');
-        if (oc) {
-          const r = oc.getBoundingClientRect();
-          if (r.width > 0 && (oc.width !== Math.round(r.width) || oc.height !== Math.round(r.height))) { oc.width = Math.round(r.width); oc.height = Math.round(r.height); }
-          const octx = oc.getContext('2d'); octx.clearRect(0, 0, oc.width, oc.height);
-          for (let i = state.recessFloatingTexts.length - 1; i >= 0; i--) {
-            const ft = state.recessFloatingTexts[i]; ft.life -= dt;
-            if (ft.life <= 0) { state.recessFloatingTexts.splice(i, 1); continue; }
-            octx.save(); octx.globalAlpha = Math.min(1, ft.life);
-            octx.font = '900 18px Inter, sans-serif'; octx.textAlign = 'center';
-            octx.strokeStyle = '#000'; octx.lineWidth = 4; octx.strokeText(ft.text, oc.width / 2, oc.height * 0.25 - (1 - ft.life) * 35);
-            octx.fillStyle = ft.color || '#facc15'; octx.fillText(ft.text, oc.width / 2, oc.height * 0.25 - (1 - ft.life) * 35);
-            octx.restore();
-          }
-          if (state.isTouchDevice || oc.width < 820) {
-            const jm = state.joyMove; jm.baseX = 56; jm.baseY = oc.height - 52;
-            if (!jm.active) { jm.curX = jm.baseX; jm.curY = jm.baseY; }
-            const baseGrad = octx.createRadialGradient(jm.baseX, jm.baseY, 6, jm.baseX, jm.baseY, 36);
-            baseGrad.addColorStop(0, 'rgba(56, 189, 248, 0.22)');
-            baseGrad.addColorStop(1, 'rgba(15, 23, 42, 0.65)');
-            octx.fillStyle = baseGrad; octx.strokeStyle = '#38bdf8'; octx.lineWidth = 2.5;
-            octx.beginPath(); octx.arc(jm.baseX, jm.baseY, 36, 0, Math.PI * 2); octx.fill(); octx.stroke();
-            const knobGrad = octx.createLinearGradient(jm.curX - 15, jm.curY - 15, jm.curX + 15, jm.curY + 15);
-            knobGrad.addColorStop(0, '#38bdf8'); knobGrad.addColorStop(1, '#a855f7');
-            octx.fillStyle = knobGrad; octx.strokeStyle = '#ffffff'; octx.lineWidth = 2;
-            octx.beginPath(); octx.arc(jm.curX, jm.curY, 15, 0, Math.PI * 2); octx.fill(); octx.stroke();
-
-            const ba = state.joyBtns.act; ba.x = oc.width - 42; ba.y = oc.height - 50;
-            const bj = state.joyBtns.jump; bj.x = oc.width - 92; bj.y = oc.height - 38;
-            const bt = state.joyBtns.thr; bt.x = oc.width - 88; bt.y = oc.height - 84;
-            const btnsToDraw = me.holding ? [ba, bj, bt] : [ba, bj];
-            btnsToDraw.forEach(b => {
-              octx.fillStyle = b.pressed ? b.color : 'rgba(15, 23, 42, 0.72)';
-              octx.strokeStyle = b.color; octx.lineWidth = 2.5;
-              octx.beginPath(); octx.arc(b.x, b.y, b.r, 0, Math.PI * 2); octx.fill(); octx.stroke();
-              octx.fillStyle = '#ffffff'; octx.font = '900 9px Inter, sans-serif';
-              octx.textAlign = 'center'; octx.textBaseline = 'middle'; octx.fillText(b.label, b.x, b.y);
-            });
-          }
-        }
-      }
-
-      const rect = c3.renderer.domElement.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        const rw = Math.round(rect.width), rh = Math.round(rect.height);
-        if (rw !== c3.lastW || rh !== c3.lastH) { c3.lastW = rw; c3.lastH = rh; c3.renderer.setSize(rw, rh, false); c3.camera.aspect = rw / rh; c3.camera.updateProjectionMatrix(); }
-        c3.renderer.render(c3.scene, c3.camera);
-      }
-      c3.raf = requestAnimationFrame(loopClassroom3D);
-    }
-
-    // ==================== 3D END-GAME WALKOUT, BLACK FLASH & 3D PODIUM ====================
-    function triggerEndGameWalkout(playersSnap) {
-      if (playersSnap) state.players = playersSnap;
-      clearAllTimers();
-      if (!state.classroom3d) { enterFinalView(); return; }
-      setClassroomVisualMode('recess_return');
-      $('recessPhaseBadge').textContent = '🔔 HẾT GIỜ HỌC! ĐANG RA VỀ...';
-      $('recessTimerPill').textContent = '👋';
-      playSfx('bell');
-
-      // Walk everyone out the door (-9.5, -4.6)
-      state.classroomMode = 'walkout';
-      const walkTimer = setInterval(() => {
-        if (state.classroomMode !== 'walkout') { clearInterval(walkTimer); return; }
-        Object.values(state.players).forEach((p, i) => {
-          const tx = -9.6, tz = -4.6;
-          const dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz);
-          if (d > 0.2) {
-            p.x += (dx / d) * 0.26; p.z += (dz / d) * 0.26;
-            p.rotY = Math.atan2(dx, dz); p.isMoving = true; p.isSitting = false;
-          }
-        });
-      }, 40);
-
-      setTimeout(() => {
-        clearInterval(walkTimer);
-        const flash = $('blackTransitionOverlay');
-        if (flash) flash.style.opacity = '1';
-        setTimeout(() => {
-          disposeClassroom3D();
-          enterFinalView();
-          playTrack('yeee', {});
-          if (typeof confetti === 'function') {
-            confetti({ particleCount: 95, spread: 85, origin: { y: 0.65 } });
-            setTimeout(() => confetti({ particleCount: 70, angle: 60, spread: 70, origin: { x: 0.1, y: 0.7 } }), 280);
-            setTimeout(() => confetti({ particleCount: 70, angle: 120, spread: 70, origin: { x: 0.9, y: 0.7 } }), 520);
-          }
-          setTimeout(() => { if (flash) flash.style.opacity = '0'; }, 120);
-        }, 380);
-      }, 1750);
-    }
-
-    function disposePodium3D() {
-      if (state.podium3d) {
-        if (state.podium3d.raf) cancelAnimationFrame(state.podium3d.raf);
-        if (state.podium3d.scene) AssetManager.disposeObject(state.podium3d.scene);
-        if (state.podium3d.renderer) state.podium3d.renderer.dispose();
-        state.podium3d = null;
-      }
-    }
-
-    function makePedestalLabelTex(name, rankText, bgHex) {
-      const c = document.createElement('canvas'); c.width = 256; c.height = 128;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = bgHex; ctx.fillRect(0, 0, 256, 128);
-      ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 8; ctx.strokeRect(4, 4, 248, 120);
-      ctx.fillStyle = '#090d1e'; ctx.font = '900 30px Inter, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(rankText, 128, 46);
-      ctx.font = '800 24px Inter, sans-serif';
-      ctx.fillText((name || 'Player').slice(0, 14), 128, 90);
-      const tex = new THREE.CanvasTexture(c);
-      tex.minFilter = THREE.LinearFilter; tex.magFilter = THREE.LinearFilter;
-      return tex;
-    }
-
-    function createFramedPaintingMesh(dataUrl) {
-      const g = new THREE.Group();
-      const frame = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.72, 0.06), AssetManager.toonMat(0xd97706));
-      AssetManager.addOutline(frame, 1.05);
-      const artMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-      if (dataUrl) {
-        const img = new Image();
-        img.onload = () => {
-          const tex = new THREE.Texture(img);
-          tex.needsUpdate = true; tex.minFilter = THREE.LinearFilter;
-          artMat.map = tex; artMat.needsUpdate = true;
-        };
-        img.src = dataUrl;
-      }
-      const canvasPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.58), artMat);
-      canvasPlane.position.z = 0.036;
-      g.add(frame, canvasPlane);
-      return g;
-    }
-
-    function initPodium3D(sorted) {
-      disposePodium3D();
-      const canvas = $('podium3dCanvas');
-      if (!canvas || typeof THREE === 'undefined') return;
-      let renderer = null;
-      try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); } catch (_) { return; }
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.4));
-      renderer.shadowMap.enabled = true;
-
-      const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x0b1026);
-      const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 60);
-      camera.position.set(0, 3.3, 8.8); camera.lookAt(0, 1.4, 0);
-
-      scene.add(new THREE.HemisphereLight(0xfef9c3, 0x1e1b4b, 0.85));
-      const spot = new THREE.DirectionalLight(0xffffff, 1.0);
-      spot.position.set(2, 8, 6); spot.castShadow = true; scene.add(spot);
-
-      const xTreeL = buildChristmasTree3D(0.95); xTreeL.position.set(-4.1, 0, -1.5); scene.add(xTreeL);
-      const xTreeR = buildChristmasTree3D(0.95); xTreeR.position.set(4.1, 0, -1.5); scene.add(xTreeR);
-      const stageFloor = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 7.5, 0.25, 32), AssetManager.toonMat(0x1e293b));
-      stageFloor.position.y = -0.12; stageFloor.receiveShadow = true; scene.add(stageFloor);
-
-      const slots = [
-        { idx: 0, x: 0.0, h: 1.55, col: 0xfacc15, hex: '#facc15', rank: '🥇 TOP 1' },
-        { idx: 1, x: -2.15, h: 1.05, col: 0xcbd5e1, hex: '#cbd5e1', rank: '🥈 TOP 2' },
-        { idx: 2, x: 2.15, h: 0.72, col: 0xd97706, hex: '#d97706', rank: '🥉 TOP 3' }
-      ];
-
-      const animWinners = [];
-      slots.forEach(sl => {
-        const p = sorted[sl.idx];
-        if (!p) return;
-        const box = new THREE.Mesh(new THREE.BoxGeometry(1.65, sl.h, 1.45), AssetManager.toonMat(sl.col));
-        box.position.set(sl.x, sl.h / 2, 0); AssetManager.addOutline(box, 1.03);
-        const labelPlane = new THREE.Mesh(
-          new THREE.PlaneGeometry(1.45, 0.7),
-          new THREE.MeshBasicMaterial({ map: makePedestalLabelTex(p.name, sl.rank, sl.hex) })
-        );
-        labelPlane.position.set(sl.x, Math.min(sl.h / 2, 0.45), 0.74);
-        scene.add(box, labelPlane);
-
-        const m = buildStudent3D(p.av);
-        m.position.set(sl.x, sl.h, 0);
-        scene.add(m);
-
-        // Best framed painting of this player
-        const playerArts = state.gallery.filter(g => g.drawerId === p.id || g.drawerName === p.name);
-        playerArts.sort((a, b) => (b.reactions || 0) - (a.reactions || 0));
-        const bestUrl = playerArts[0]?.dataUrl || state.gallery[0]?.dataUrl || '';
-        const frameMesh = createFramedPaintingMesh(bestUrl);
-        frameMesh.position.set(0, 0.35, 0.35);
-        frameMesh.rotation.y = -0.15;
-        m.userData.holdAnchor.add(frameMesh);
-        m.userData.rightArm.shoulder.rotation.x = -0.95;
-        animWinners.push({ m, baseY: sl.h, idx: sl.idx });
-      });
-
-      // Crybaby Loser (> 3 players) + 3D Tomatoes hitting them!
-      let loserMesh = null;
-      const tears = [], tomatoes = [], splats = [];
-      if (sorted.length > 3) {
-        const loser = sorted[sorted.length - 1];
-        loserMesh = buildStudent3D(loser.av);
-        loserMesh.position.set(4.15, 0, 0.65);
-        loserMesh.rotation.y = -0.45;
-        loserMesh.userData.headPivot.rotation.x = 0.55; // Head bowed down crying
-        loserMesh.userData.leftArm.shoulder.rotation.x = -1.2;
-        loserMesh.userData.rightArm.shoulder.rotation.x = -1.2;
-        scene.add(loserMesh);
-      }
-
-      const pd = { renderer, scene, camera, animWinners, loserMesh, tears, tomatoes, splats, lastTomato: 0, lastTear: 0, raf: 0, lastW: 0, lastH: 0 };
-      state.podium3d = pd;
-
-      function loopPodium(now) {
-        if (state.phase !== 'final' || !state.podium3d) return;
-        animWinners.forEach(w => {
-          w.m.position.y = w.baseY + Math.abs(Math.sin(now * 0.004 + w.idx)) * 0.1;
-        });
-
-        if (loserMesh) {
-          loserMesh.position.x = 4.15 + Math.sin(now * 0.03) * 0.025;
-          // Tear particles
-          if (now - pd.lastTear > 160) {
-            pd.lastTear = now;
-            [-0.12, 0.12].forEach(ox => {
-              const t = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 6), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-              t.position.set(4.15 + ox, 1.32, 0.92);
-              scene.add(t);
-              tears.push({ mesh: t, vx: ox * 1.4, vy: 0.4, vz: 0.8, life: 0.9 });
-            });
-          }
-          // 3D Tomato thrown at crybaby every 1.4s
-          if (now - pd.lastTomato > 1400) {
-            pd.lastTomato = now;
-            const tg = new THREE.Group();
-            const body = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), AssetManager.toonMat(0xef4444));
-            const stem = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.08, 5), AssetManager.toonMat(0x22c55e));
-            stem.position.y = 0.18;
-            tg.add(body, stem);
-            tg.position.set(-1.5, 2.2, 4.5);
-            scene.add(tg);
-            tomatoes.push({ mesh: tg, t: 0, dur: 0.55 });
-          }
-        }
-
-        for (let i = tears.length - 1; i >= 0; i--) {
-          const tr = tears[i]; tr.life -= 0.016;
-          tr.vy -= 0.04; tr.mesh.position.x += tr.vx * 0.016; tr.mesh.position.y += tr.vy * 0.016; tr.mesh.position.z += tr.vz * 0.016;
-          if (tr.life <= 0) { scene.remove(tr.mesh); AssetManager.disposeObject(tr.mesh); tears.splice(i, 1); }
-        }
-        for (let i = tomatoes.length - 1; i >= 0; i--) {
-          const tm = tomatoes[i]; tm.t += 0.016;
-          const p = Math.min(1, tm.t / tm.dur);
-          tm.mesh.position.set(-1.5 + (4.15 - (-1.5)) * p, 2.2 * (1 - p) + 1.25 * p + Math.sin(p * Math.PI) * 1.1, 4.5 + (0.75 - 4.5) * p);
-          tm.mesh.rotation.x += 0.25; tm.mesh.rotation.y += 0.2;
-          if (p >= 1) {
-            scene.remove(tm.mesh); AssetManager.disposeObject(tm.mesh); tomatoes.splice(i, 1);
-            playTrack('squish_tomato', {});
-            for (let k = 0; k < 10; k++) {
-              const sp = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 6), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
-              sp.position.set(4.15, 1.25, 0.75);
-              scene.add(sp);
-              const ang = (Math.PI * 2 * k) / 10;
-              splats.push({ mesh: sp, vx: Math.cos(ang) * 2.2, vy: 1.5 + Math.random(), vz: Math.sin(ang) * 2.2, life: 0.7 });
-            }
-          }
-        }
-        for (let i = splats.length - 1; i >= 0; i--) {
-          const sp = splats[i]; sp.life -= 0.016;
-          sp.vy -= 0.14; sp.mesh.position.x += sp.vx * 0.016; sp.mesh.position.y += sp.vy * 0.016; sp.mesh.position.z += sp.vz * 0.016;
-          if (sp.life <= 0) { scene.remove(sp.mesh); AssetManager.disposeObject(sp.mesh); splats.splice(i, 1); }
-        }
-
-        const r = canvas.getBoundingClientRect();
-        if (r.width > 0 && r.height > 0) {
-          const rw = Math.round(r.width), rh = Math.round(r.height);
-          if (rw !== pd.lastW || rh !== pd.lastH) { pd.lastW = rw; pd.lastH = rh; renderer.setSize(rw, rh, false); camera.aspect = rw / rh; camera.updateProjectionMatrix(); }
-          renderer.render(scene, camera);
-        }
-        pd.raf = requestAnimationFrame(loopPodium);
-      }
-      pd.raf = requestAnimationFrame(loopPodium);
-    }
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').then((reg) => {
-          reg.addEventListener('updatefound', () => {
-            const nw = reg.installing;
-            if (nw) nw.addEventListener('statechange', () => {
-              if (nw.state === 'activated' && navigator.serviceWorker.controller) {
-                console.log('App updated from GitHub!');
-              }
-            });
-          });
-        }).catch(() => {});
-      });
-    }
-    // ==================== LIGHTWEIGHT CHRISTMAS SNOWFALL ====================
     (function initSnow() {
       const sc = $('snowCanvas'); if (!sc) return;
       const sctx = sc.getContext('2d');
-      const count = state.isTouchDevice ? 24 : 42;
+      const count = 28;
       let w = 0, h = 0;
       const flakes = Array.from({ length: count }, () => ({
-        x: Math.random(), y: Math.random(), r: 1.4 + Math.random() * 2.4,
-        sp: 0.04 + Math.random() * 0.06, dr: (Math.random() - 0.5) * 0.02
+        x: Math.random(), y: Math.random(), r: 1.4 + Math.random() * 2.2,
+        sp: 0.04 + Math.random() * 0.05, dr: (Math.random() - 0.5) * 0.02
       }));
       let last = 0;
       function tick(now) {
         requestAnimationFrame(tick);
-        if (now - last < 40 || state.isDrawing || (state.phase === 'game' && state.classroomMode === 'class')) return;
+        if (now - last < 40 || state.phase === 'game' || state.isDrawing) {
+          if (state.phase === 'game' && w > 0) { sctx.clearRect(0, 0, w, h); }
+          return;
+        }
         last = now;
         if (sc.width !== window.innerWidth || sc.height !== window.innerHeight) {
           w = sc.width = window.innerWidth; h = sc.height = window.innerHeight;
         }
         sctx.clearRect(0, 0, w, h);
-        sctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+        sctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
         sctx.beginPath();
         for (let i = 0; i < flakes.length; i++) {
           const f = flakes[i];
