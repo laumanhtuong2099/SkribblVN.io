@@ -7,9 +7,9 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#090d1e" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" href="./icon.png" />
-  <link rel="apple-touch-icon" href="./icon.png" />
-  <title>SKRIBBL VN! v1.6.4 &amp; Mobile App</title>
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>SKRIBBL VN! v1.6.5 — Lớp Học 3D, Ra Chơi Đồ Chơi &amp; Mobile App</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -125,9 +125,9 @@
         </div>
         <div class="truncate">
           <h1 class="text-base sm:text-lg font-black tracking-tight bg-gradient-to-r from-[#38bdf8] via-[#a78bfa] to-[#f472b6] bg-clip-text text-transparent leading-tight">
-            SKRIBBL VN! <span class="text-[10px] font-black text-[#060813] bg-gradient-to-r from-amber-300 via-rose-300 to-cyan-300 px-2 py-0.5 rounded-md shadow">v1.6.4</span>
+            SKRIBBL VN! <span class="text-[10px] font-black text-[#060813] bg-gradient-to-r from-amber-300 via-rose-300 to-cyan-300 px-2 py-0.5 rounded-md shadow">v1.6.5</span>
           </h1>
-          <p class="text-[11px] text-slate-300 truncate">Lớp Học 3D • Ra Chơi Đồ Chơi • Súng Chuối Ragdoll • Bục Vinh Quang 3D</p>
+          <p class="text-[11px] text-slate-300 truncate">Lớp Học 3D • Soundtrack MP3 • Hoạt Ảnh Ra Vào Lớp • Bục Vinh Quang 3D</p>
         </div>
       </div>
 
@@ -136,6 +136,9 @@
           <span id="connDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
           <span id="connText">Chưa vào phòng</span>
         </span>
+        <button id="btnMuteBgm" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-semibold text-slate-200 transition">
+          🎵 Nhạc
+        </button>
         <button id="btnMuteSfx" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-semibold text-slate-200 transition">
           🔊 SFX
         </button>
@@ -405,10 +408,7 @@
           <div id="hostSettingsBox" class="hidden glass-card rounded-3xl p-5 flex flex-col gap-3 border border-sky-400/20">
             <div class="flex items-center justify-between flex-wrap gap-2">
               <h3 class="text-sm font-extrabold text-white">⚙️ Cài Đặt Phòng (Chỉ Chủ Phòng)</h3>
-              <label class="flex items-center gap-2 text-xs font-bold text-emerald-300 cursor-pointer bg-emerald-500/10 px-3 py-1.5 rounded-xl border border-emerald-400/30">
-                <input id="chkRecessEnabled" type="checkbox" checked class="w-4 h-4 accent-emerald-400" />
-                🔔 Bật Giờ Ra Chơi 3D (Đồ Chơi Vui)
-              </label>
+
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
               <div>
@@ -445,14 +445,7 @@
                   <option value="0">Tắt gợi ý</option>
                 </select>
               </div>
-              <div>
-                <label for="selRecessTime" class="block text-[11px] font-bold text-slate-400 mb-1">Giờ Ra Chơi</label>
-                <select id="selRecessTime" class="w-full px-3 py-2 rounded-xl bg-[#090d1e]/85 border border-white/15 text-xs font-bold text-white">
-                  <option value="15">15 giây</option>
-                  <option value="25">25 giây</option>
-                  <option value="35" selected>35 giây</option>
-                </select>
-              </div>
+
             </div>
           </div>
 
@@ -488,19 +481,11 @@
         <canvas id="classroom3dCanvas" class="w-full h-full block"></canvas>
       </div>
 
-      <!-- Recess & Entrance Overlay (Controls, Joystick, Timer) -->
+      <!-- Entrance / Walkout Banner (No Recess) -->
       <div id="recessHudLayer" class="hidden absolute inset-0 z-10 pointer-events-none">
-        <canvas id="recessOverlayCanvas" class="absolute inset-0 w-full h-full pointer-events-auto touch-none"></canvas>
-        <div class="absolute top-1.5 sm:top-3 left-1/2 -translate-x-1/2 flex items-center gap-2 px-3 py-1 sm:px-4 sm:py-2 rounded-2xl bg-[#090d1e]/85 border border-sky-400/40 shadow-xl max-w-[92vw]">
-          <span id="recessPhaseBadge" class="text-[10px] sm:text-sm font-black text-amber-300 uppercase tracking-wide truncate">🔔 GIỜ RA CHƠI!</span>
-          <span id="recessTimerPill" class="px-2 py-0.5 rounded-xl bg-sky-500/25 text-sky-200 text-[10px] sm:text-sm font-black tabular-nums shrink-0">35s</span>
-        </div>
-        <div class="absolute top-9 sm:top-14 left-1/2 -translate-x-1/2 flex flex-wrap justify-center gap-1">
-          <div id="recessHoldPill" class="hidden px-2.5 py-0.5 rounded-full bg-[#090d1e]/85 border border-amber-400/50 text-[10px] sm:text-[11px] font-black text-amber-200"></div>
-          <div id="recessPromptPill" class="hidden px-2.5 py-0.5 rounded-full bg-[#090d1e]/85 border border-emerald-400/60 text-[10px] sm:text-[11px] font-black text-emerald-200"></div>
-        </div>
-        <div class="hidden sm:block absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-xl bg-[#090d1e]/80 border border-white/10 text-[11px] text-slate-300">
-          WASD: Đi • [Shift]: Chạy nhanh • [E]: Nhặt/Dùng/Leo lên đầu • [Q]: Ném • [Space]: Nhảy / Xuống
+        <div class="absolute top-3 left-1/2 -translate-x-1/2 flex items-center gap-2 px-4 py-2 rounded-2xl bg-[#090d1e]/85 border border-sky-400/40 shadow-xl max-w-[92vw]">
+          <span id="recessPhaseBadge" class="text-xs sm:text-sm font-black text-amber-300 uppercase tracking-wide truncate">🔔 CHUÔNG REO! ĐANG VÀO LỚP...</span>
+          <span id="recessTimerPill" class="hidden"></span>
         </div>
       </div>
 
@@ -615,7 +600,7 @@
             <span class="text-xs font-bold text-slate-400">Thả cảm xúc:</span>
             <button data-react="👍" type="button" class="react-btn px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/30 text-sm font-bold text-emerald-200 transition">👍 Đẹp</button>
             <button data-react="😂" type="button" class="react-btn px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/30 text-sm font-bold text-amber-200 transition">😂 Lầy</button>
-            <button data-react="🔥" type="button" class="react-btn px-3 py-1.5 rounded-xl bg-orange-500/15 hover:bg-orange-500/30 text-sm font-bold text-orange-200 transition">🔥 Đỉnh</button>
+            <button data-react="💩" type="button" title="Cục cức" class="react-btn px-3.5 py-1.5 rounded-xl bg-amber-800/35 hover:bg-amber-700/55 border border-amber-500/30 text-base font-bold transition">💩</button>
             <button data-react="👎" type="button" class="react-btn px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-sm font-bold text-rose-200 transition">👎 Hơi ố</button>
           </div>
         </div>
@@ -732,7 +717,7 @@
     const AV_COLORS = ['#38bdf8', '#f472b6', '#a78bfa', '#34d399', '#fbbf24', '#fb7185', '#60a5fa', '#f97316', '#2dd4bf', '#e879f9', '#facc15', '#4ade80'];
     const BOT_NAMES = ['Bot Picasso', 'Bot Mèo Nguệch', 'Bot Nét Mượt', 'Bot Tay Run', 'Bot Thần Bút', 'Bot Bút Chì', 'Bot Tẩy Trắng', 'Bot Cọ Lông', 'Bot Vẽ Bậy', 'Bot Họa Sĩ', 'Bot Sơn Dầu'];
     const MQTT_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
-    const TOPIC_PREFIX = 'skribbl_vn_v164';
+    const TOPIC_PREFIX = 'skribbl_vn_v165';
     const DIR_TOPIC = `${TOPIC_PREFIX}/lobby_directory`;
 
     function getPersistentId() {
@@ -821,6 +806,9 @@
         else if (vId !== 'viewHome' && state.preview3d.stopLoop) state.preview3d.stopLoop();
       }
       checkRotateHint();
+      if (vId === 'viewHome') state.phase = 'home';
+      if (vId === 'viewLobby') state.phase = 'lobby';
+      if (typeof syncBgmState === 'function') syncBgmState();
     }
 
     function showToast(msg, type = 'info') {
@@ -870,6 +858,7 @@
           osc.connect(gn); gn.connect(ctx.destination); osc.start(now + i * 0.09); osc.stop(now + i * 0.09 + 0.26);
         });
       } else if (type === 'bell') {
+        try { const a = new Audio('./soundtracks/chuong_reo.mp3'); a.volume = 0.85; a.play().catch(() => {}); } catch (_) {}
         // School bell "chuong_reo" metallic ring-ring-ring!
         for (let hit = 0; hit < 14; hit++) {
           const t0 = now + hit * 0.085;
@@ -900,13 +889,61 @@
       } else if (type === 'boom') {
         o.type = 'sawtooth'; o.frequency.setValueAtTime(135, now); o.frequency.exponentialRampToValueAtTime(28, now + 0.42);
         g.gain.setValueAtTime(0.24, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.45); o.start(now); o.stop(now + 0.46);
-      } else if (type === 'pickup') {
-        o.type = 'sine'; o.frequency.setValueAtTime(480, now); o.frequency.exponentialRampToValueAtTime(880, now + 0.1);
-        g.gain.setValueAtTime(0.1, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-        o.start(now); o.stop(now + 0.13);
+      } else if (type === 'ping') {
+        o.type = 'sine'; o.frequency.setValueAtTime(1180, now); o.frequency.exponentialRampToValueAtTime(1560, now + 0.09);
+        g.gain.setValueAtTime(0.12, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        o.start(now); o.stop(now + 0.12);
       }
     }
 
+    // ==================== MP3 SOUNDTRACKS (./soundtracks/*.mp3) ====================
+    state.bgmMuted = false;
+    let bgmAudio = null;
+    function playTrack(name, opts = {}) {
+      if (state.sfxMuted && !opts.isBgm) return null;
+      try {
+        const audio = new Audio(`./soundtracks/${name}.mp3`);
+        audio.volume = opts.volume !== undefined ? opts.volume : 0.85;
+        audio.loop = Boolean(opts.loop);
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => { if (opts.fallback) playSfx(opts.fallback); });
+        }
+        if (opts.maxDurationMs) {
+          setTimeout(() => { try { audio.pause(); audio.currentTime = 0; } catch (_) {} }, opts.maxDurationMs);
+        }
+        return audio;
+      } catch (_) {
+        if (opts.fallback) playSfx(opts.fallback);
+        return null;
+      }
+    }
+
+    function syncBgmState() {
+      const shouldPlay = (state.phase === 'home' || state.phase === 'lobby') && !state.bgmMuted;
+      if (!bgmAudio) {
+        try {
+          bgmAudio = new Audio('./soundtracks/jazzbgm.mp3');
+          bgmAudio.loop = true;
+          bgmAudio.volume = 0.34;
+        } catch (_) { return; }
+      }
+      if (shouldPlay) {
+        if (bgmAudio.paused) bgmAudio.play().catch(() => {});
+      } else {
+        if (!bgmAudio.paused) bgmAudio.pause();
+      }
+    }
+
+    const unlockBgmOnce = () => { syncBgmState(); };
+    window.addEventListener('pointerdown', unlockBgmOnce, { passive: true });
+    window.addEventListener('keydown', unlockBgmOnce, { passive: true });
+
+    $('btnMuteBgm').addEventListener('click', () => {
+      state.bgmMuted = !state.bgmMuted;
+      $('btnMuteBgm').textContent = state.bgmMuted ? '🔇 Tắt Nhạc' : '🎵 Nhạc';
+      syncBgmState();
+    });
     $('btnMuteSfx').addEventListener('click', () => { state.sfxMuted = !state.sfxMuted; $('btnMuteSfx').textContent = state.sfxMuted ? '🔇 Tắt SFX' : '🔊 SFX'; });
 
     // ==================== AVATAR RENDERER & HOME STUDIO ====================
@@ -1585,18 +1622,6 @@
           }
           break;
         }
-        case 'start_recess': { if (!state.isHost) enterRecessPhase(msg.items || [], msg.recessCount || 1); break; }
-        case 'recess_end_bell': { if (!state.isHost) triggerRecessReturn(); break; }
-        case 'recess_move': {
-          const p = state.players[msg.pid];
-          if (p && msg.pid !== state.myId) { p.tx = msg.x; p.ty = msg.y || 0; p.tz = msg.z; p.tRotY = msg.rotY; p.isMoving = Boolean(msg.mv); }
-          break;
-        }
-        case 'recess_act': { if (state.isHost && state.players[msg.pid]) handleRecessAction(state.players[msg.pid], msg.kind); break; }
-        case 'recess_sync': {
-          if (!state.isHost && state.classroomMode !== 'class') applyRecessSync(msg);
-          break;
-        }
         case 'turn_pick': {
           if (!state.isHost) enterTurnPick(msg.drawerId, msg.round, msg.turnIdx);
           break;
@@ -1693,8 +1718,6 @@
         drawTime: parseInt($('selDrawTime').value, 10) || 60,
         lang: $('selLang').value || 'vi',
         hints: parseInt($('selHints').value, 10) || 2,
-        recessTime: parseInt($('selRecessTime')?.value, 10) || 35,
-        recessEnabled: $('chkRecessEnabled') ? $('chkRecessEnabled').checked : true,
         onlyCustomWords: false, customWords: []
       };
       state.players = { [state.myId]: makePlayerObj() };
@@ -1801,8 +1824,6 @@
           $('selDrawTime').value = String(state.settings.drawTime);
           $('selLang').value = state.settings.lang;
           $('selHints').value = String(state.settings.hints);
-          if ($('selRecessTime')) $('selRecessTime').value = String(state.settings.recessTime || 35);
-          if ($('chkRecessEnabled')) $('chkRecessEnabled').checked = (state.settings.recessEnabled !== false);
         }
       }
       $('btnStartGame').disabled = list.length < 2;
@@ -1814,12 +1835,10 @@
       state.settings.drawTime = parseInt($('selDrawTime').value, 10) || 60;
       state.settings.lang = $('selLang').value || 'vi';
       state.settings.hints = parseInt($('selHints').value, 10) || 0;
-      if ($('selRecessTime')) state.settings.recessTime = parseInt($('selRecessTime').value, 10) || 35;
-      if ($('chkRecessEnabled')) state.settings.recessEnabled = $('chkRecessEnabled').checked;
       renderLobby();
       sendNet('room_sync', { hostId: state.hostId, settings: state.settings, players: state.players, phase: state.phase });
     }
-    ['selRounds', 'selDrawTime', 'selLang', 'selHints', 'selRecessTime', 'chkRecessEnabled'].forEach(id => {
+    ['selRounds', 'selDrawTime', 'selLang', 'selHints'].forEach(id => {
       if ($(id)) $(id).addEventListener('change', syncLobbySettingsFromHost);
     });
 
@@ -2236,12 +2255,8 @@
       state.nextTurnTimeout = setTimeout(() => {
         state.turnIdx++;
         if (state.turnIdx >= state.turnOrder.length && state.currentRound < state.settings.rounds) {
-          if (state.settings.recessEnabled !== false) {
-            hostStartRecess();
-          } else {
-            state.turnIdx = 0; state.currentRound++;
-            hostStartTurn();
-          }
+          state.turnIdx = 0; state.currentRound++;
+          hostStartTurn();
         } else {
           hostStartTurn();
         }
@@ -2629,7 +2644,9 @@
     });
 
     function spawnCanvasReact(emoji) {
-      if (emoji === '👍' || emoji === '🔥' || emoji === '😂') state.currentTurnReactions = (state.currentTurnReactions || 0) + 1;
+      if (emoji === '👍' || emoji === '💩' || emoji === '😂') state.currentTurnReactions = (state.currentTurnReactions || 0) + 1;
+      if (emoji === '😂') playTrack('ayooogima', { maxDurationMs: 2000, fallback: 'boing' });
+      else if (emoji === '💩') playTrack('shit', { fallback: 'splat' });
       const layer = $('canvasReactLayer'); const el = document.createElement('div');
       el.className = 'float-react'; el.textContent = emoji;
       el.style.left = (20 + Math.random() * 60) + '%'; el.style.bottom = '14px';
@@ -2759,7 +2776,8 @@
           requestAnimationFrame(step);
         } else {
           proj.remove();
-          playSfx(kind === 'bomb' ? 'boom' : 'splat');
+          if (kind === 'bomb') playTrack(Math.random() < 0.75 ? 'boom' : 'susboom', { fallback: 'boom' });
+          else playTrack('squish_tomato', { fallback: 'splat' });
           const curToEl = document.querySelector(`[data-player-av="${toId}"]`) || toEl;
           const r2 = curToEl.getBoundingClientRect();
           spawnImpactParticles(r2.left + r2.width / 2, r2.top + r2.height / 2, kind);
@@ -3015,6 +3033,7 @@
 
     function enterClassroomAndAnimate(turnOrder) {
       state.phase = 'game';
+      if (typeof syncBgmState === 'function') syncBgmState();
       showView('viewGame');
       setClassroomVisualMode('entrance');
       $('recessPhaseBadge').textContent = '🔔 CHUÔNG REO! ĐANG VÀO LỚP...';
@@ -3034,385 +3053,6 @@
         setClassroomVisualMode('class');
         if (state.isHost) hostStartTurn();
       }, 2800);
-    }
-
-    // ==================== DETAILED 3D BANANA GUN, BANANA PEEL & AIR HAMMER ====================
-    function createRecessToolMesh(type) {
-      const g = new THREE.Group();
-      if (type === 'banana_gun') {
-        // Sci-fi Banana Blaster
-        const receiver = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 0.52), AssetManager.toonMat(0xfacc15));
-        receiver.position.set(0, 0.22, 0.04); AssetManager.addOutline(receiver, 1.07);
-        const topRail = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.06, 0.44), AssetManager.toonMat(0x0ea5e9));
-        topRail.position.set(0, 0.33, 0.05);
-        // Curved banana magazine on top
-        const mag1 = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 0.24, 10), AssetManager.toonMat(0xfde047));
-        mag1.position.set(0, 0.41, 0.08); mag1.rotation.x = 0.55; AssetManager.addOutline(mag1, 1.07);
-        const magTip = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.1, 8), AssetManager.toonMat(0x78350f));
-        magTip.position.set(0, 0.5, 0.16); magTip.rotation.x = 0.7;
-        // Chrome barrel + muzzle ring
-        const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.22, 10), AssetManager.toonMat(0xe2e8f0));
-        barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.23, 0.36); AssetManager.addOutline(barrel, 1.07);
-        const muzzle = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.018, 6, 12), AssetManager.toonMat(0xf97316));
-        muzzle.position.set(0, 0.23, 0.46);
-        // Dark grip + trigger guard
-        const grip = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.24, 0.13), AssetManager.toonMat(0x1e293b));
-        grip.position.set(0, 0.07, -0.13); grip.rotation.x = 0.26; AssetManager.addOutline(grip, 1.07);
-        const guard = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.08, 0.12), AssetManager.toonMat(0x334155));
-        guard.position.set(0, 0.12, -0.02);
-        g.add(receiver, topRail, mag1, magTip, barrel, muzzle, grip, guard);
-      } else if (type === 'air_hammer') {
-        // Detailed Pneumatic Toy Hammer
-        const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.68, 10), AssetManager.toonMat(0x0284c7));
-        handle.position.y = 0.34; AssetManager.addOutline(handle, 1.07);
-        const gripBand = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.18, 10), AssetManager.toonMat(0xf8fafc));
-        gripBand.position.y = 0.14;
-        const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.07, 0.08, 10), AssetManager.toonMat(0x94a3b8));
-        collar.position.y = 0.64;
-        const head = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.52, 16), AssetManager.toonMat(0xef4444));
-        head.rotation.z = Math.PI / 2; head.position.y = 0.78; AssetManager.addOutline(head, 1.07);
-        const midBand = new THREE.Mesh(new THREE.CylinderGeometry(0.242, 0.242, 0.14, 16), AssetManager.toonMat(0xfacc15));
-        midBand.rotation.z = Math.PI / 2; midBand.position.y = 0.78;
-        [-0.27, 0.27].forEach(ox => {
-          const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.23, 0.06, 14), AssetManager.toonMat(0xfef08a));
-          cap.rotation.z = Math.PI / 2; cap.position.set(ox, 0.78, 0);
-          g.add(cap);
-        });
-        g.add(handle, gripBand, collar, head, midBand);
-      } else if (type === 'water_balloon') {
-        const bal = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), AssetManager.toonMat(0x38bdf8));
-        bal.scale.set(1, 1.2, 1); bal.position.y = 0.25; AssetManager.addOutline(bal, 1.07);
-        const knot = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.1, 8), AssetManager.toonMat(0x0284c7));
-        knot.position.y = 0.52;
-        g.add(bal, knot);
-      } else if (type === 'spring_glove') {
-        const spring = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.26, 8), AssetManager.toonMat(0x94a3b8));
-        spring.rotation.x = Math.PI / 2; spring.position.set(0, 0.22, 0.06);
-        const glove = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), AssetManager.toonMat(0xef4444));
-        glove.scale.set(0.95, 0.9, 1.15); glove.position.set(0, 0.22, 0.28); AssetManager.addOutline(glove, 1.07);
-        g.add(spring, glove);
-      }
-      return g;
-    }
-
-    function createDetailedBananaPeelMesh() {
-      const g = new THREE.Group();
-      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.12, 8), AssetManager.toonMat(0x78350f));
-      stem.position.y = 0.14; AssetManager.addOutline(stem, 1.08);
-      const center = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), AssetManager.toonMat(0xfacc15));
-      center.position.y = 0.09;
-      g.add(stem, center);
-      for (let i = 0; i < 4; i++) {
-        const ang = (Math.PI / 2) * i + 0.35;
-        const petalGrp = new THREE.Group();
-        petalGrp.rotation.y = ang;
-        const p1 = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.03, 0.22), AssetManager.toonMat(0xfde047));
-        p1.position.set(0, 0.05, 0.14); p1.rotation.x = 0.28; AssetManager.addOutline(p1, 1.08);
-        const p2 = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.028, 0.14), AssetManager.toonMat(0xfacc15));
-        p2.position.set(0, 0.02, 0.28); p2.rotation.x = -0.18;
-        const tip = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.026, 0.06), AssetManager.toonMat(0x78350f));
-        tip.position.set(0, 0.035, 0.36); tip.rotation.x = -0.35;
-        petalGrp.add(p1, p2, tip);
-        g.add(petalGrp);
-      }
-      return g;
-    }
-
-    function spawnRecessItem(type, x, z, forcedId = null) {
-      if (!state.classroom3d) return;
-      const id = forcedId || ('ri_' + Math.random().toString(36).slice(2, 7));
-      const mesh = createRecessToolMesh(type); mesh.position.set(x, 0.18, z);
-      state.classroom3d.scene.add(mesh);
-      state.recessItems.push({ id, type, x, z, mesh });
-    }
-
-    function spawnBananaPeel(x, z, ownerId, forcedId = null) {
-      if (!state.classroom3d) return;
-      while (state.bananaPeels.length >= 7) {
-        const oldest = state.bananaPeels.shift();
-        if (oldest && oldest.mesh) { state.classroom3d.scene.remove(oldest.mesh); AssetManager.disposeObject(oldest.mesh); }
-      }
-      const id = forcedId || ('bp_' + Math.random().toString(36).slice(2, 7));
-      const mesh = createDetailedBananaPeelMesh();
-      mesh.position.set(x, 0, z);
-      state.classroom3d.scene.add(mesh);
-      state.bananaPeels.push({ id, x, z, ownerId, mesh });
-    }
-
-    function clearRecessEntities() {
-      if (state.classroom3d) {
-        state.recessItems.forEach(it => { state.classroom3d.scene.remove(it.mesh); AssetManager.disposeObject(it.mesh); });
-        state.bananaPeels.forEach(bp => { state.classroom3d.scene.remove(bp.mesh); AssetManager.disposeObject(bp.mesh); });
-        state.thrownProps.forEach(tp => { state.classroom3d.scene.remove(tp.mesh); AssetManager.disposeObject(tp.mesh); });
-        state.bananaProjectiles.forEach(bp => { state.classroom3d.scene.remove(bp.mesh); AssetManager.disposeObject(bp.mesh); });
-      }
-      state.recessItems = []; state.bananaPeels = []; state.thrownProps = []; state.bananaProjectiles = [];
-    }
-
-    function hostStartRecess() {
-      if (!state.isHost) return;
-      state.recessCount = (state.recessCount || 0) + 1;
-      const spots = [
-        { id: 'ri_1', type: 'banana_gun', x: -3.6, z: 0.0 },
-        { id: 'ri_2', type: 'air_hammer', x: 3.6, z: 0.0 },
-        { id: 'ri_3', type: 'water_balloon', x: 0.0, z: 2.7 },
-        { id: 'ri_4', type: 'spring_glove', x: 0.0, z: -2.8 }
-      ];
-      sendNet('start_recess', { items: spots, recessCount: state.recessCount });
-      enterRecessPhase(spots, state.recessCount);
-
-    }
-
-    function enterRecessPhase(items, rCount = 1) {
-      clearAllTimers();
-      clearRecessEntities();
-      state.recessCount = rCount;
-      setClassroomVisualMode('recess');
-      playSfx('bell');
-      $('recessPhaseBadge').textContent = '🔔 GIỜ RA CHƠI! (Shift Chạy • Space Nhảy • E Dùng • Q Ném)';
-      const rDur = state.settings.recessTime || 35;
-      state.recessTimeLeft = rDur;
-      $('recessTimerPill').textContent = `${rDur}s`;
-      Object.values(state.players).forEach(p => {
-        p.isSitting = false; p.holding = null; p.ridingId = null; p.riderId = null;
-        p.slipTimer = 0; p.slipVx = 0; p.slipVz = 0; p.slipRollAngle = 0; p.slipRollDir = 0; p.headInflateTimer = 0; p.headInflateBoost = 0; p.bananaCd = 0; p.gloveCd = 0; p.swingTimer = 0; p.recoilTimer = 0; p.castTimer = 0;
-        p.y = 0; p.vy = 0;
-        const seat = SEATS[p.seatIdx];
-        if (seat) { p.x = seat.x; p.z = seat.z + 0.1; p.tx = p.x; p.tz = p.z; p.ty = 0; }
-      });
-      items.forEach(it => spawnRecessItem(it.type, it.x, it.z, it.id));
-
-      state.recessTimerInterval = setInterval(() => {
-        state.recessTimeLeft--;
-        $('recessTimerPill').textContent = `${Math.max(0, state.recessTimeLeft)}s`;
-        if (state.recessTimeLeft <= 5 && state.recessTimeLeft > 0) playSfx('tick');
-        if (state.recessTimeLeft <= 0) {
-          clearInterval(state.recessTimerInterval); state.recessTimerInterval = null;
-          if (state.isHost) { sendNet('recess_end_bell', {}); triggerRecessReturn(); }
-        }
-      }, 1000);
-    }
-
-    function triggerRecessReturn() {
-      if (state.recessTimerInterval) { clearInterval(state.recessTimerInterval); state.recessTimerInterval = null; }
-      playSfx('bell');
-      setClassroomVisualMode('recess_return');
-      $('recessPhaseBadge').textContent = '🔔 HẾT GIỜ RA CHƠI! ĐANG VỀ CHỖ...';
-      $('recessTimerPill').textContent = '0s';
-      Object.values(state.players).forEach(p => {
-        p.ridingId = null; p.riderId = null; p.slipTimer = 0; p.y = 0; p.vy = 0;
-        if (p.holding) { spawnRecessItem(p.holding, p.x, p.z); p.holding = null; }
-      });
-      setTimeout(() => {
-        if (state.phase !== 'game') return;
-        clearRecessEntities();
-        Object.values(state.players).forEach(p => {
-          const seat = SEATS[p.seatIdx] || { x: -4 + (p.seatIdx || 0) * 1.6, z: 5.2 };
-          p.x = seat.x; p.z = seat.z; p.y = 0; p.vy = 0;
-          p.tx = seat.x; p.tz = seat.z; p.ty = 0; p.rotY = Math.PI; p.tRotY = Math.PI;
-          p.isMoving = false; p.isSitting = p.seatIdx < 12; p.headInflateTimer = 0; p.headInflateBoost = 0; p.bananaCd = 0;
-        });
-        setClassroomVisualMode('class');
-        if (state.isHost) {
-          state.turnIdx = 0; state.currentRound++;
-          hostStartTurn();
-        }
-      }, 2300);
-    }
-
-    // Improved Sliding + Push-Out Collision (Zero Getting Stuck / Clipping)
-    function moveClassroomCollision(ent, nx, nz) {
-      const limX = 8.95, limZ = 5.95, cr = 0.28;
-      let tx = Math.max(-limX, Math.min(limX, nx));
-      let tz = Math.max(-limZ, Math.min(limZ, nz));
-      for (let pass = 0; pass < 2; pass++) {
-        for (let i = 0; i < CLASS_OBSTACLES.length; i++) {
-          const b = CLASS_OBSTACLES[i];
-          const cx = Math.max(b.x - b.hw, Math.min(b.x + b.hw, tx));
-          const cz = Math.max(b.z - b.hd, Math.min(b.z + b.hd, tz));
-          const dx = tx - cx, dz = tz - cz;
-          const distSq = dx * dx + dz * dz;
-          if (distSq < cr * cr) {
-            if (distSq > 1e-6) {
-              const dist = Math.sqrt(distSq);
-              const push = cr - dist;
-              tx += (dx / dist) * push;
-              tz += (dz / dist) * push;
-            } else {
-              // Inside AABB: push out along nearest edge
-              const penX = (b.hw + cr) - Math.abs(tx - b.x);
-              const penZ = (b.hd + cr) - Math.abs(tz - b.z);
-              if (penX < penZ) tx += (tx >= b.x ? 1 : -1) * penX;
-              else tz += (tz >= b.z ? 1 : -1) * penZ;
-            }
-          }
-        }
-      }
-      ent.x = Math.max(-limX, Math.min(limX, tx));
-      ent.z = Math.max(-limZ, Math.min(limZ, tz));
-    }
-
-    function launchBananaShot(p) {
-      if (!state.classroom3d) return;
-      const dirX = Math.sin(p.rotY || 0), dirZ = Math.cos(p.rotY || 0);
-      const sx = p.x + dirX * 0.5, sz = p.z + dirZ * 0.5;
-      const ex = Math.max(-8.5, Math.min(8.5, p.x + dirX * 2.2));
-      const ez = Math.max(-5.5, Math.min(5.5, p.z + dirZ * 2.2));
-      const mesh = createDetailedBananaPeelMesh();
-      mesh.position.set(sx, 0.7, sz);
-      state.classroom3d.scene.add(mesh);
-      state.bananaProjectiles.push({ sx, sz, ex, ez, t: 0, dur: 0.28, ownerId: p.id, mesh });
-    }
-
-    function launchThrownProp(p, type) {
-      if (!state.classroom3d) return;
-      const dirX = Math.sin(p.rotY || 0), dirZ = Math.cos(p.rotY || 0);
-      const sx = p.x + dirX * 0.4, sz = p.z + dirZ * 0.4;
-      const mesh = createRecessToolMesh(type);
-      mesh.position.set(sx, 0.85, sz);
-      state.classroom3d.scene.add(mesh);
-      state.thrownProps.push({
-        type, ownerId: p.id, x: sx, y: 0.85, z: sz,
-        vx: dirX * 7.8, vy: 4.2, vz: dirZ * 7.8, mesh
-      });
-    }
-
-    function handleRecessAction(p, kind) {
-      if (state.classroomMode !== 'recess' || !p) return;
-      if (kind === 'dismount') {
-        if (p.ridingId) {
-          const hostP = state.players[p.ridingId];
-          if (hostP && hostP.riderId === p.id) hostP.riderId = null;
-          p.ridingId = null; p.z += 0.45; p.y = 0.6; p.vy = 2.0;
-          state.recessFloatingTexts.push({ text: `${p.name} nhảy xuống!`, life: 1.0, color: '#38bdf8' });
-        }
-        return;
-      }
-      if (kind === 'jump') {
-        if (p.ridingId) { handleRecessAction(p, 'dismount'); return; }
-        if ((p.y || 0) <= 0.02) { p.vy = 6.8; playSfx('boing'); }
-        return;
-      }
-      if (kind === 'throw') {
-        if (p.holding) {
-          const itemType = p.holding;
-          p.holding = null;
-          launchThrownProp(p, itemType);
-          playSfx('whoosh');
-          state.recessFloatingTexts.push({ text: `${p.name} ném ${itemType === 'banana_gun' ? 'Súng Chuối' : 'Búa Hơi'}!`, life: 0.9, color: '#fb923c' });
-        }
-        return;
-      }
-      if (p.ridingId) { handleRecessAction(p, 'dismount'); return; }
-
-      // Using held toy
-      if (p.holding === 'banana_gun') {
-        if ((p.bananaCd || 0) > 0) {
-          playSfx('click');
-          state.recessFloatingTexts.push({ text: `🍌 Đang nạp đạn (${p.bananaCd.toFixed(1)}s)...`, life: 0.7, color: '#94a3b8' });
-          return;
-        }
-        p.bananaCd = 6.0;
-        p.recoilTimer = 0.22;
-        launchBananaShot(p);
-        playSfx('pickup');
-        state.recessFloatingTexts.push({ text: '🍌 PÉW! Vỏ chuối bay!', life: 0.9, color: '#facc15' });
-        return;
-      }
-      if (p.holding === 'air_hammer') {
-        if ((p.swingTimer || 0) > 0) return;
-        p.swingTimer = 0.40;
-        playSfx('whoosh');
-        setTimeout(() => {
-          if (state.classroomMode !== 'recess') return;
-          const target = Object.values(state.players).find(o => o.id !== p.id && Math.hypot(o.x - p.x, o.z - p.z) < 2.45);
-          if (target) {
-            target.headInflateBoost = Math.min(0.35, (target.headInflateBoost || 0) + 0.05);
-            target.headInflateTimer = 15.0;
-            playSfx('boing');
-            const pct = Math.round(target.headInflateBoost * 100);
-            state.recessFloatingTexts.push({ text: `🔨 BỐP! Đầu ${target.name} +${pct}%`, life: 1.1, color: '#f472b6' });
-          }
-        }, 150);
-        return;
-      }
-      if (p.holding === 'water_balloon') {
-        p.holding = null;
-        launchThrownProp(p, 'water_balloon', true);
-        playSfx('whoosh');
-        state.recessFloatingTexts.push({ text: '🎈 Ném bóng nước!', life: 0.9, color: '#38bdf8' });
-        return;
-      }
-      if (p.holding === 'spring_glove') {
-        if ((p.gloveCd || 0) > 0) {
-          playSfx('click');
-          state.recessFloatingTexts.push({ text: `🥊 Hồi chiêu (${p.gloveCd.toFixed(1)}s)...`, life: 0.7, color: '#94a3b8' });
-          return;
-        }
-        p.gloveCd = 4.5;
-        p.swingTimer = 0.42;
-        setTimeout(() => {
-          if (state.classroomMode !== 'recess') return;
-          const target = Object.values(state.players).find(o => o.id !== p.id && Math.hypot(o.x - p.x, o.z - p.z) < 2.55);
-          if (target) {
-            const ang = Math.atan2(target.x - p.x, target.z - p.z);
-            target.slipTimer = 1.8;
-            target.slipRollDir = ang;
-            target.slipVx = Math.sin(ang) * 6.5;
-            target.slipVz = Math.cos(ang) * 6.5;
-            playSfx('boom');
-            state.recessFloatingTexts.push({ text: `🥊 ĐẤM BAY ${target.name}!`, life: 1.1, color: '#ef4444' });
-          } else {
-            playSfx('whoosh');
-          }
-        }, 120);
-        return;
-      }
-
-      // Empty hands: pick up item OR mount onto someone's head!
-      const nearItem = state.recessItems.find(it => Math.hypot(it.x - p.x, it.z - p.z) < 1.55);
-      if (nearItem) {
-        p.holding = nearItem.type;
-        if (state.classroom3d) { state.classroom3d.scene.remove(nearItem.mesh); AssetManager.disposeObject(nearItem.mesh); }
-        state.recessItems = state.recessItems.filter(x => x.id !== nearItem.id);
-        playSfx('pickup');
-        return;
-      }
-      if (!p.riderId) {
-        const targetP = Object.values(state.players).find(o => o.id !== p.id && !o.riderId && !o.ridingId && Math.hypot(o.x - p.x, o.z - p.z) < 1.65);
-        if (targetP) {
-          p.ridingId = targetP.id; targetP.riderId = p.id;
-          playSfx('boing');
-          state.recessFloatingTexts.push({ text: `🤠 ${p.name} leo lên đầu ${targetP.name}!`, life: 1.2, color: '#38bdf8' });
-        }
-      }
-    }
-
-    function applyRecessSync(msg) {
-      if (msg.hold) Object.keys(msg.hold).forEach(pid => { if (state.players[pid]) state.players[pid].holding = msg.hold[pid]; });
-      if (msg.ride) Object.keys(msg.ride).forEach(pid => {
-        if (state.players[pid]) {
-          state.players[pid].ridingId = msg.ride[pid].r;
-          state.players[pid].riderId = msg.ride[pid].c;
-          state.players[pid].headInflateTimer = msg.ride[pid].hi;
-          state.players[pid].slipTimer = msg.ride[pid].sl;
-          if (msg.ride[pid].sw > (state.players[pid].swingTimer || 0)) state.players[pid].swingTimer = msg.ride[pid].sw;
-        }
-      });
-      if (msg.items && state.classroom3d) {
-        const keep = new Set(msg.items.map(i => i.id));
-        for (let i = state.recessItems.length - 1; i >= 0; i--) {
-          if (!keep.has(state.recessItems[i].id)) { state.classroom3d.scene.remove(state.recessItems[i].mesh); AssetManager.disposeObject(state.recessItems[i].mesh); state.recessItems.splice(i, 1); }
-        }
-        msg.items.forEach(it => { if (!state.recessItems.some(x => x.id === it.id)) spawnRecessItem(it.type, it.x, it.z, it.id); });
-      }
-      if (msg.peels && state.classroom3d) {
-        const keepP = new Set(msg.peels.map(p => p.id));
-        for (let i = state.bananaPeels.length - 1; i >= 0; i--) {
-          if (!keepP.has(state.bananaPeels[i].id)) { state.classroom3d.scene.remove(state.bananaPeels[i].mesh); AssetManager.disposeObject(state.bananaPeels[i].mesh); state.bananaPeels.splice(i, 1); }
-        }
-        msg.peels.forEach(bp => { if (!state.bananaPeels.some(x => x.id === bp.id)) spawnBananaPeel(bp.x, bp.z, bp.ownerId, bp.id); });
-      }
     }
 
     function loopClassroom3D(now) {
@@ -3441,158 +3081,6 @@
             p.rotY = Math.atan2(dx, dz); p.isMoving = true; p.isSitting = false;
           } else {
             p.x = seat.x; p.z = seat.z; p.rotY = Math.PI; p.isMoving = false; p.isSitting = p.seatIdx < 12;
-          }
-        });
-      } else if (state.classroomMode === 'recess') {
-        if (me) {
-          if ((me.y || 0) > 0 || (me.vy || 0) > 0) {
-            me.y = (me.y || 0) + (me.vy || 0) * dt;
-            me.vy = (me.vy || 0) - 18.0 * dt;
-            if (me.y <= 0) { me.y = 0; me.vy = 0; }
-          }
-          if (me.slipTimer > 0) {
-            me.slipTimer = Math.max(0, me.slipTimer - dt);
-            me.slipRollAngle = (me.slipRollAngle || 0) + 11 * dt;
-            if (me.slipVx || me.slipVz) {
-              moveClassroomCollision(me, me.x + me.slipVx * dt, me.z + me.slipVz * dt);
-              me.slipVx *= Math.exp(-2.8 * dt); me.slipVz *= Math.exp(-2.8 * dt);
-            }
-            me.isMoving = false;
-          } else if (!me.ridingId) {
-            let dx = state.joyMove.dx, dz = state.joyMove.dy;
-            if (state.keys['KeyW'] || state.keys['ArrowUp']) dz -= 1;
-            if (state.keys['KeyS'] || state.keys['ArrowDown']) dz += 1;
-            if (state.keys['KeyA'] || state.keys['ArrowLeft']) dx -= 1;
-            if (state.keys['KeyD'] || state.keys['ArrowRight']) dx += 1;
-            if (dx !== 0 || dz !== 0) {
-              const l = Math.hypot(dx, dz); dx /= l; dz /= l;
-              const isSprint = Boolean(state.keys['ShiftLeft'] || state.keys['ShiftRight']);
-              const baseSpd = isSprint ? 6.4 : 4.5;
-              const spd = me.riderId ? baseSpd * 0.75 : baseSpd;
-              moveClassroomCollision(me, me.x + dx * spd * dt, me.z + dz * spd * dt);
-              me.rotY = Math.atan2(dx, dz); me.isMoving = true;
-            } else {
-              me.isMoving = false;
-            }
-          }
-          const mvKey = `${me.x.toFixed(1)}|${(me.y || 0).toFixed(1)}|${me.z.toFixed(1)}|${me.rotY.toFixed(1)}|${me.isMoving ? 1 : 0}`;
-          if (state.mqttConnected && now - (state.lastRecessMove || 0) > 120 && mvKey !== state._lastMvKey) {
-            state.lastRecessMove = now;
-            state._lastMvKey = mvKey;
-            sendNet('recess_move', { pid: state.myId, x: Number(me.x.toFixed(1)), y: Number((me.y || 0).toFixed(1)), z: Number(me.z.toFixed(1)), rotY: Number(me.rotY.toFixed(1)), mv: me.isMoving });
-          }
-        }
-        // Remote player interpolation
-        Object.values(state.players).forEach(p => {
-          if (p.id !== state.myId && !p.isBot && p.tx !== undefined && !p.ridingId) {
-            p.x += (p.tx - p.x) * Math.min(1, dt * 14);
-            p.z += (p.tz - p.z) * Math.min(1, dt * 14);
-            p.y = (p.y || 0) + ((p.ty || 0) - (p.y || 0)) * Math.min(1, dt * 14);
-            p.rotY = p.tRotY || 0;
-          }
-        });
-        // Banana peel projectiles
-        for (let i = state.bananaProjectiles.length - 1; i >= 0; i--) {
-          const bp = state.bananaProjectiles[i];
-          bp.t += dt;
-          const p = Math.min(1, bp.t / bp.dur);
-          bp.mesh.position.set(
-            bp.sx + (bp.ex - bp.sx) * p,
-            0.7 * (1 - p) + Math.sin(p * Math.PI) * 0.85,
-            bp.sz + (bp.ez - bp.sz) * p
-          );
-          bp.mesh.rotation.y += dt * 14;
-          if (p >= 1) {
-            c3.scene.remove(bp.mesh); AssetManager.disposeObject(bp.mesh);
-            spawnBananaPeel(bp.ex, bp.ez, bp.ownerId);
-            state.bananaProjectiles.splice(i, 1);
-          }
-        }
-        // Thrown held props (Q)
-        for (let i = state.thrownProps.length - 1; i >= 0; i--) {
-          const tp = state.thrownProps[i];
-          tp.x += tp.vx * dt; tp.z += tp.vz * dt;
-          tp.y += tp.vy * dt; tp.vy -= 16 * dt;
-          tp.mesh.position.set(tp.x, Math.max(0.18, tp.y), tp.z);
-          tp.mesh.rotation.x += dt * 10; tp.mesh.rotation.z += dt * 8;
-          // Hit player mid-flight
-          const hitP = Object.values(state.players).find(o => o.id !== tp.ownerId && !o.ridingId && Math.hypot(o.x - tp.x, o.z - tp.z) < 0.7);
-          if (hitP) {
-            hitP.slipTimer = 0.85;
-            playSfx('splat');
-            state.recessFloatingTexts.push({ text: `💫 ${hitP.name} bị ném trúng!`, life: 1.0, color: '#fb923c' });
-            tp.y = 0;
-          }
-          if (tp.y <= 0.18 || Math.abs(tp.x) > 8.8 || Math.abs(tp.z) > 5.8) {
-            const lx = Math.max(-8.5, Math.min(8.5, tp.x)), lz = Math.max(-5.5, Math.min(5.5, tp.z));
-            c3.scene.remove(tp.mesh); AssetManager.disposeObject(tp.mesh);
-            if (tp.type !== 'water_balloon') spawnRecessItem(tp.type, lx, lz);
-            else playSfx('splat');
-            state.thrownProps.splice(i, 1);
-          }
-        }
-        // Host updates bots, banana peel slips, head inflate timers & sync
-        if (state.isHost) {
-          Object.values(state.players).forEach(p => {
-            if (p.bananaCd > 0) p.bananaCd = Math.max(0, p.bananaCd - dt);
-            if (p.gloveCd > 0) p.gloveCd = Math.max(0, p.gloveCd - dt);
-            if (p.headInflateTimer > 0) { p.headInflateTimer = Math.max(0, p.headInflateTimer - dt); if (p.headInflateTimer === 0) p.headInflateBoost = 0; }
-            if (p.slipTimer > 0 && p.id !== state.myId) p.slipTimer = Math.max(0, p.slipTimer - dt);
-            if (p.isBot && !p.ridingId && p.slipTimer <= 0) {
-              p.botRecessT = (p.botRecessT || 0) - dt;
-              if (p.botRecessT <= 0) { p.botRecessT = 1.2 + Math.random() * 1.5; p.botDir = Math.random() * Math.PI * 2; }
-              const bSpd = p.riderId ? 3.2 * 0.75 : 3.2;
-              moveClassroomCollision(p, p.x + Math.sin(p.botDir || 0) * bSpd * dt, p.z + Math.cos(p.botDir || 0) * bSpd * dt);
-              p.rotY = p.botDir || 0; p.isMoving = true;
-            }
-            if (!p.ridingId && p.slipTimer <= 0 && (p.y || 0) < 0.35) {
-              const hitPeel = state.bananaPeels.find(bp => bp.ownerId !== p.id && Math.hypot(bp.x - p.x, bp.z - p.z) < 0.72);
-              if (hitPeel) {
-                p.slipTimer = 3.0;
-                p.slipRollDir = p.rotY || 0;
-                p.slipVx = Math.sin(p.slipRollDir) * 5.2;
-                p.slipVz = Math.cos(p.slipRollDir) * 5.2;
-                if (c3.scene) { c3.scene.remove(hitPeel.mesh); AssetManager.disposeObject(hitPeel.mesh); }
-                state.bananaPeels = state.bananaPeels.filter(x => x.id !== hitPeel.id);
-                playSfx('slip');
-                state.recessFloatingTexts.push({ text: `🍌 ${p.name} trượt vỏ chuối!`, life: 1.1, color: '#facc15' });
-              }
-            }
-          });
-          if (state.mqttConnected && now - (state.lastRecessSync || 0) > 120) {
-            const hold = {}, ride = {};
-            Object.values(state.players).forEach(p => {
-              hold[p.id] = p.holding || null;
-              ride[p.id] = { r: p.ridingId || null, c: p.riderId || null, hi: Number((p.headInflateTimer || 0).toFixed(1)), sl: Number((p.slipTimer || 0).toFixed(1)), sw: Number((p.swingTimer || 0).toFixed(2)) };
-            });
-            const syncObj = { hold, ride, items: state.recessItems.map(i => ({ id: i.id, type: i.type, x: Number(i.x.toFixed(1)), z: Number(i.z.toFixed(1)) })), peels: state.bananaPeels.map(b => ({ id: b.id, x: Number(b.x.toFixed(1)), z: Number(b.z.toFixed(1)), ownerId: b.ownerId })) };
-            const syncKey = JSON.stringify(syncObj);
-            if (syncKey !== state._lastRecessSyncKey || now - (state.lastRecessSync || 0) > 900) {
-              state.lastRecessSync = now;
-              state._lastRecessSyncKey = syncKey;
-              sendNet('recess_sync', syncObj);
-            }
-          }
-        }
-        // Player-vs-Player / NPC solid hitboxes
-        const activeList = Object.values(state.players).filter(p => !p.ridingId);
-        for (let i = 0; i < activeList.length; i++) {
-          for (let j = i + 1; j < activeList.length; j++) {
-            const a = activeList[i], b = activeList[j];
-            const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz), minD = 0.62;
-            if (d > 0.001 && d < minD) {
-              const push = (minD - d) * 0.5;
-              const nx = dx / d, nz = dz / d;
-              moveClassroomCollision(a, a.x - nx * push, a.z - nz * push);
-              moveClassroomCollision(b, b.x + nx * push, b.z + nz * push);
-            }
-          }
-        }
-        // Rider sticks onto carrier's head
-        Object.values(state.players).forEach(p => {
-          if (p.ridingId && state.players[p.ridingId]) {
-            const carrier = state.players[p.ridingId];
-            p.x = carrier.x; p.z = carrier.z; p.y = carrier.y || 0; p.rotY = carrier.rotY || 0;
           }
         });
       }
@@ -3737,66 +3225,6 @@
       c3.raf = requestAnimationFrame(loopClassroom3D);
     }
 
-    // Recess Keyboard & Touch Input (Shift Sprint, E Interact, Q Throw, Space Jump/Dismount)
-    window.addEventListener('keydown', (e) => {
-      if (state.phase !== 'game' || state.classroomMode !== 'recess') return;
-      if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
-      if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
-      state.keys[e.code] = true;
-      const me = state.players[state.myId]; if (!me) return;
-      if (e.code === 'KeyE' && !e.repeat) {
-        if (state.isHost) handleRecessAction(me, 'act'); else sendNet('recess_act', { pid: state.myId, kind: 'act' });
-      }
-      if (e.code === 'KeyQ' && !e.repeat) {
-        if (state.isHost) handleRecessAction(me, 'throw'); else sendNet('recess_act', { pid: state.myId, kind: 'throw' });
-      }
-      if (e.code === 'Space' && !e.repeat) {
-        if (state.isHost) handleRecessAction(me, 'jump'); else sendNet('recess_act', { pid: state.myId, kind: 'jump' });
-      }
-    });
-    window.addEventListener('keyup', (e) => { state.keys[e.code] = false; });
-
-    const recOv = $('recessOverlayCanvas');
-    if (recOv) {
-      const updJoy = (tx, ty) => {
-        const jm = state.joyMove; const dx = tx - jm.baseX, dy = ty - jm.baseY, d = Math.hypot(dx, dy);
-        if (d > 36) { jm.curX = jm.baseX + (dx / d) * 36; jm.curY = jm.baseY + (dy / d) * 36; } else { jm.curX = tx; jm.curY = ty; }
-        jm.dx = d > 5 ? dx / Math.max(36, d) : 0; jm.dy = d > 5 ? dy / Math.max(36, d) : 0;
-      };
-      recOv.addEventListener('touchstart', (e) => {
-        if (state.classroomMode !== 'recess') return;
-        e.preventDefault(); const r = recOv.getBoundingClientRect(); const me = state.players[state.myId]; if (!me) return;
-        Array.from(e.changedTouches).forEach(t => {
-          const tx = t.clientX - r.left, ty = t.clientY - r.top;
-          if (Math.hypot(tx - state.joyBtns.act.x, ty - state.joyBtns.act.y) <= 44) {
-            state.joyBtns.act.pressed = true;
-            if (state.isHost) handleRecessAction(me, 'act'); else sendNet('recess_act', { pid: state.myId, kind: 'act' });
-          } else if (me.holding && Math.hypot(tx - state.joyBtns.thr.x, ty - state.joyBtns.thr.y) <= 32) {
-            state.joyBtns.thr.pressed = true;
-            if (state.isHost) handleRecessAction(me, 'throw'); else sendNet('recess_act', { pid: state.myId, kind: 'throw' });
-          } else if (Math.hypot(tx - state.joyBtns.jump.x, ty - state.joyBtns.jump.y) <= 40) {
-            state.joyBtns.jump.pressed = true;
-            if (state.isHost) handleRecessAction(me, 'jump'); else sendNet('recess_act', { pid: state.myId, kind: 'jump' });
-          } else if (tx < r.width * 0.5 && !state.joyMove.active) {
-            state.joyMove.active = true; state.joyMove.touchId = t.identifier; updJoy(tx, ty);
-          }
-        });
-      }, { passive: false });
-      recOv.addEventListener('touchmove', (e) => {
-        if (state.classroomMode !== 'recess') return; e.preventDefault();
-        const r = recOv.getBoundingClientRect();
-        Array.from(e.changedTouches).forEach(t => { if (state.joyMove.active && t.identifier === state.joyMove.touchId) updJoy(t.clientX - r.left, t.clientY - r.top); });
-      }, { passive: false });
-      const endJoy = (e) => {
-        Array.from(e.changedTouches).forEach(t => {
-          if (state.joyMove.active && t.identifier === state.joyMove.touchId) { state.joyMove.active = false; state.joyMove.dx = 0; state.joyMove.dy = 0; }
-        });
-        state.joyBtns.act.pressed = false; state.joyBtns.jump.pressed = false; state.joyBtns.thr.pressed = false;
-      };
-      recOv.addEventListener('touchend', endJoy); recOv.addEventListener('touchcancel', endJoy);
-    }
-
-
     // ==================== 3D END-GAME WALKOUT, BLACK FLASH & 3D PODIUM ====================
     function triggerEndGameWalkout(playersSnap) {
       if (playersSnap) state.players = playersSnap;
@@ -3828,6 +3256,12 @@
         setTimeout(() => {
           disposeClassroom3D();
           enterFinalView();
+          playTrack('yeee', { fallback: 'fanfare' });
+          if (typeof confetti === 'function') {
+            confetti({ particleCount: 95, spread: 85, origin: { y: 0.65 } });
+            setTimeout(() => confetti({ particleCount: 70, angle: 60, spread: 70, origin: { x: 0.1, y: 0.7 } }), 280);
+            setTimeout(() => confetti({ particleCount: 70, angle: 120, spread: 70, origin: { x: 0.9, y: 0.7 } }), 520);
+          }
           setTimeout(() => { if (flash) flash.style.opacity = '0'; }, 120);
         }, 380);
       }, 1750);
@@ -3993,7 +3427,7 @@
           tm.mesh.rotation.x += 0.25; tm.mesh.rotation.y += 0.2;
           if (p >= 1) {
             scene.remove(tm.mesh); AssetManager.disposeObject(tm.mesh); tomatoes.splice(i, 1);
-            playSfx('splat');
+            playTrack('squish_tomato', { fallback: 'splat' });
             for (let k = 0; k < 10; k++) {
               const sp = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 6), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
               sp.position.set(4.15, 1.25, 0.75);
